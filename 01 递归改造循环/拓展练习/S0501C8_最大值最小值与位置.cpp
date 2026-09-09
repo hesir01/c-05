@@ -17,10 +17,14 @@ int main() {
     for (int i = 1; i <= n; ++i) {
         cin >> x;
         if (i == 1) {
-            mx = mn = x;           // 以第一个元素初始化
+            mx = mn = x; // 以第一个元素初始化
         } else {
-            if (x > mx) { mx = x; pos = i; }   // 严格大于，保证记录首次出现
-            if (x < mn) mn = x;
+            if (x > mx) {
+                mx = x;
+                pos = i;
+            } // 严格大于，保证记录首次出现
+            if (x < mn)
+                mn = x;
         }
     }
     cout << mx << " " << mn << " " << pos << endl;

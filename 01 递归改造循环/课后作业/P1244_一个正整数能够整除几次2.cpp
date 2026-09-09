@@ -12,8 +12,9 @@ int n;
 
 // 递归求 x 能整除几次 2
 int cnt2(int x) {
-    if (x % 2 != 0) return 0;    // 出口：不是偶数
-    return 1 + cnt2(x / 2);      // 除了一次 2，继续递归
+    if (x % 2 != 0)
+        return 0;           // 出口：不是偶数
+    return 1 + cnt2(x / 2); // 除了一次 2，继续递归
 }
 
 int main() {
