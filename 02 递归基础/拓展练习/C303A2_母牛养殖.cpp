@@ -11,17 +11,26 @@ using namespace std;
 验证：f(5) = f(4)+f(2) = 4+2 = 6，符合样例。
 */
 long long n;
-
+long long a[110];
 // 递归求第 n 年的母牛总数
 long long cow(long long x) {
-    if (x == 1) return 1;               // 第一年 1 头
-    if (x == 2) return 2;               // 第二年 2 头
-    if (x == 3) return 3;               // 第三年 3 头
-    return cow(x - 1) + cow(x - 3);     // 去年总数 + 三年前出生的牛开始生
+    if (x == 1)
+        return a[1]; // 第一年 1 头
+    if (x == 2)
+        return a[2]; // 第二年 2 头
+    if (x == 3)
+        return a[3]; // 第三年 3 头
+    if (a[x] != 0)
+        return a[x];
+    a[x] = cow(x - 1) + cow(x - 3);
+    return a[x]; // 去年总数 + 三年前出生的牛开始生
 }
 
 int main() {
     cin >> n;
+    a[1] = 1;
+    a[2] = 2;
+    a[3] = 3;
     cout << cow(n) << endl;
     return 0;
 }

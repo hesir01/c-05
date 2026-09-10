@@ -16,7 +16,7 @@ long long n;
 
 // 递归求走 n 级楼梯的走法数（每次 2 级或 3 级）
 long long ways(long long x) {
-    if (x == 0) return 1;               // 边界：0 级算 1 种
+    //if (x == 0) return 1;               // 边界：0 级算 1 种
     if (x == 1) return 0;               // 1 级无法走
     if (x == 2) return 1;               // 走一次 2 级
     if (x == 3) return 1;               // 走一次 3 级

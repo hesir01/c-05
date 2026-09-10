@@ -14,7 +14,8 @@ long long fz, fm;
 
 // 递归求最大公约数
 long long gcd(long long a, long long b) {
-    if (b == 0) return a;
+    if (b == 0)
+        return a;
     return gcd(b, a % b);
 }
 
@@ -27,16 +28,24 @@ int main() {
     for (int i = 2; i <= n; ++i) {
         long long p, q;
         cin >> p >> c >> q;
-        fz = fz * q + p * fm;       // 通分后分子相加
-        fm = fm * q;                // 新分母
-        long long g = gcd(fz, fm);  // 约分
+        // 通分规则： 我的分子 * 分母 + 你的分子 * 我的分母
+        fz = fz * q + p * fm; // 通分后分子相加
+        // 分母 * 分母 = 新的分母
+        fm = fm * q; // 新分母
+        // 找到最大公因数，同时除以它，约分
+        long long g = gcd(fz, fm); // 约分
         fz /= g;
         fm /= g;
     }
+    //在过滤一遍
+    long long g = gcd(fz, fm); // 约分
+    fz /= g;
+    fm /= g;
     // 输出最简形式
     if (fm == 1) {
-        cout << fz << endl;         // 分母为 1 输出整数
+        cout << fz << endl; // 分母为 1 输出整数
     } else {
+
         cout << fz << "/" << fm << endl;
     }
     return 0;

@@ -13,8 +13,9 @@ int n;
 
 // 递归求 n 个盘的汉诺塔最少移动次数
 long long moves(int k) {
-    if (k == 1) return 1;                   // 出口：1 个盘移动 1 次
-    return 2 * moves(k - 1) + 1;            // 先移 n-1 个，再移最大盘，再移 n-1 个
+    if (k == 1)
+        return 1;                // 出口：1 个盘移动 1 次
+    return 2 * moves(k - 1) + 1; // 先移 n-1 个，再移最大盘，再移 n-1 个
 }
 
 int main() {
