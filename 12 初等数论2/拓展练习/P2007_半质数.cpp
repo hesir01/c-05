@@ -22,11 +22,13 @@ int main() {
             }
         }
     }
-    // 递推质因子总数
+    // 递推质因子总数（必须从 2 开始，保证 f[x/spf[x]] 已算好；f[1]=0 为基准）
     f[1] = 0;
+    for (int x = 2; x <= E; ++x) {
+        f[x] = f[x / spf[x]] + 1;
+    }
     int cnt = 0;
     for (int x = S; x <= E; ++x) {
-        f[x] = f[x / spf[x]] + 1;           // 质因子总数
         if (f[x] == 2) cnt++;               // 恰好两个质因子 = 半质数
     }
     cout << cnt << endl;
