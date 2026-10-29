@@ -16,14 +16,17 @@ char p1, p2, p3;
 
 // 递归：把 k 个盘从 a 借助 b 移到 c，打印移动记录
 void hanoi(int k, char a, char b, char c) {
-    if (k == 0) return;                     // 出口
-    hanoi(k - 1, a, c, b);                  // ① k-1 个盘 a->b
-    cout << a << "->" << k << "->" << c << endl;  // ② 第 k 个盘 a->c
-    hanoi(k - 1, b, a, c);                  // ③ k-1 个盘 b->c
+    if (k == 1) {
+        cout << a << "->" << k << "->" << c << endl;
+        return;
+    } // 出口
+    hanoi(k - 1, a, c, b);                       // ① k-1 个盘 a->b
+    cout << a << "->" << k << "->" << c << endl; // ② 第 k 个盘 a->c
+    hanoi(k - 1, b, a, c);                       // ③ k-1 个盘 b->c
 }
 
 int main() {
-    cin >> n >> p1 >> p2 >> p3;             // 盘数 + 三个柱子的编号
-    hanoi(n, p1, p2, p3);
+    cin >> n >> p1 >> p2 >> p3; // 盘数 + 三个柱子的编号
+    hanoi(n, p1, p3, p2); // 注意 p2 是目标柱子
     return 0;
 }

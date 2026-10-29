@@ -11,11 +11,11 @@ using namespace std;
 */
 int N, M, x, a[100005];
 
-// 递归二分：求第一个 >= x 的位置
+// 递归二分：求第一个 >= x 的位置（都小于 x 时返回 n+1）
 int lower(int l, int r) {
-    if (l == r) return l;
+    if (l > r) return l;                    // 出口：x 比所有数都大时返回 n+1
     int mid = (l + r) / 2;
-    if (a[mid] >= x) return lower(l, mid);
+    if (a[mid] >= x) return lower(l, mid - 1);
     return lower(mid + 1, r);
 }
 
@@ -33,7 +33,8 @@ int main() {
     sort(a + 1, a + N + 1);                 // 排序
     for (int i = 1; i <= M; ++i) {
         scanf("%d", &x);
-        printf("%d ", upper(1, N) - lower(1, N));  // 出现次数
+        if (i > 1) printf(" ");             // 空格分隔，无尾随空格
+        printf("%d", upper(1, N) - lower(1, N));
     }
     printf("\n");
     return 0;

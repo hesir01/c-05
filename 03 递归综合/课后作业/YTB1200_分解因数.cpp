@@ -9,25 +9,56 @@ using namespace std;
    每进入一层"以 d 开头"就产生一种分解；
 3、递归出口：x == 1 时返回 1（这一种分解成立）；
 4、main 读入多组 a，输出每组分解种数。
-*/
-int t, a;
 
-// 递归：把 x 分解成非降序因子乘积的种数，最小因子为 start
-int dfs(int x, int start) {
-    int ways = 1;                           // x 本身作为最后一项
-    for (int d = start; d * d <= x; ++d) {
-        if (x % d == 0) {
-            ways += dfs(x / d, d);          // 用 d 继续分解 x/d
+
+函数的功能： 讲 x 用 start 拆的方法数 ， 这能默认就是一种
+
+
+*/
+// int t, a;
+
+// // 递归：把 x 分解成非降序因子乘积的种数，最小因子为 start
+// int dfs(int x, int start) {
+//     int ways = 1;                           // x 本身作为最后一项
+//     for (int d = start; d * d <= x; ++d) {
+//         if (x % d == 0) {
+//             ways += dfs(x / d, d);          // 用 d 继续分解 x/d
+//         }
+//     }
+//     return ways;
+// }
+
+// int main() {
+//     cin >> t;
+//     while (t--) {
+//         cin >> a;
+//         cout << dfs(a, 2) << endl;
+//     }
+//     return 0;
+// }
+
+int n, a, ans;
+
+void fun(int x, int k) {
+    // 递归边界
+    // if (k >= x)
+    //     return;
+    for (int i = k; i * i <= x; i++) {
+        if (x % i == 0) {
+            ans++;         // 找到了一种分解方法
+            fun(x / i, i); // 接下来继续用 x/ i ,以i为起点继续分解
         }
     }
-    return ways;
 }
 
 int main() {
-    cin >> t;
-    while (t--) {
+    cin >> n;
+    while (n--) {
         cin >> a;
-        cout << dfs(a, 2) << endl;
+        ans = 1;   // 自己本身就是一种
+        fun(a, 2); // 分解a  从2开始
+        cout << ans << endl;
     }
+
     return 0;
 }

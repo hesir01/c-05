@@ -2,30 +2,27 @@
 using namespace std;
 /*
 思路：
-1、活动选择问题：想安排最多活动，每次选"结束时间最早"的活动
-   （贪心：结束早给后面留更多时间）；
-2、把所有活动按结束时间升序排序；
-3、从第一个活动开始，若下一个活动的开始时间 >= 当前活动的结束时间，
-   就选择它并更新结束时间；
-4、main 输出最多能安排的活动个数。
+1、同一时间礼堂只能一个活动，要安排尽量多的活动 -> 经典活动选择（贪心）。
+2、按结束时间从小到大排序，优先选结束早的，能给后面留出更多时间。
+3、依次扫描：若当前活动开始时间 >= 上一个被选活动的结束时间，就选它（结束=开始不算冲突）。
+4、计数即为最多活动数。
 */
-int n;
-struct Act {
-    int s, e;
-} a[1005];
+struct Act { long long b, e; } a[1005];
+long long n, i, ans, last;
+
+bool cmp(Act x, Act y) { return x.e < y.e; }   // 按结束时间升序
 
 int main() {
-    scanf("%d", &n);
-    for (int i = 1; i <= n; ++i) scanf("%d%d", &a[i].s, &a[i].e);
-    // 按结束时间升序排序
-    sort(a + 1, a + n + 1, [](Act u, Act v) { return u.e < v.e; });
-    int cnt = 0, now = -1;                  // now 是当前最后一个活动的结束时间
-    for (int i = 1; i <= n; ++i) {
-        if (a[i].s >= now) {                // 不冲突，选择该活动
-            cnt++;
-            now = a[i].e;
+    cin >> n;
+    for (i = 0; i < n; i++) cin >> a[i].b >> a[i].e;
+    sort(a, a + n, cmp);
+    last = -1;
+    for (i = 0; i < n; i++) {
+        if (a[i].b >= last) {         // 不与上一个冲突
+            ans++;
+            last = a[i].e;
         }
     }
-    printf("%d\n", cnt);
+    cout << ans << endl;
     return 0;
 }

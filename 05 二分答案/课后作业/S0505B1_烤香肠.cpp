@@ -7,11 +7,13 @@ using namespace std;
 */
 int n;
 long long k, a[100005], maxa;
+// L：表示在每段长度， 是否满足有 k 段
 bool check(long long L) {
     long long sum = 0;
     for (int i = 1; i <= n; ++i) {
         sum += a[i] / L;
-        if (sum >= k) return true;
+        if (sum >= k)
+            return true;
     }
     return false;
 }
@@ -24,15 +26,19 @@ int main() {
         cin >> a[i];
         maxa = max(maxa, a[i]);
     }
-    if (!check(1)) {
-        cout << 0 << endl;
-        return 0;
-    }
-    long long lo = 1, hi = maxa, ans = 1;
+    // if (!check(1)) {
+    //     cout << 0 << endl;
+    //     return 0;
+    // }
+    long long lo = 1, hi = maxa, ans = 0;
     while (lo <= hi) {
         long long mid = (lo + hi) / 2;
-        if (check(mid)) { ans = mid; lo = mid + 1; }
-        else hi = mid - 1;
+        // 如果可以，就找更大的L
+        if (check(mid)) {
+            ans = mid;
+            lo = mid + 1;
+        } else
+            hi = mid - 1;
     }
     cout << ans << endl;
     return 0;

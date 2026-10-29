@@ -11,26 +11,35 @@ bool check(long long X) {
     long long cur = 0;
     int seg = 1;
     for (int i = 1; i <= n; ++i) {
-        if (cur + a[i] > X) { seg++; cur = a[i]; }
-        else cur += a[i];
+        if (cur + a[i] > X) {
+            seg++; // 组数+1
+            cur = a[i];
+        } else
+            cur += a[i];
     }
-    return seg <= m;
+    return seg <= m; // 如果组数 <= m ，说明满足条件
 }
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(0);
     cin >> n >> m;
-    suma = 0; maxa = 0;
+    suma = 0; // 最大的数
+    maxa = 0; // 总和，就是一组的时候最大值
     for (int i = 1; i <= n; ++i) {
         cin >> a[i];
         suma += a[i];
         maxa = max(maxa, (long long)a[i]);
     }
     long long lo = maxa, hi = suma, ans = suma;
+    // 
     while (lo <= hi) {
+        // mid: 代表一组的最大值
         long long mid = (lo + hi) / 2;
-        if (check(mid)) { ans = mid; hi = mid - 1; }
-        else lo = mid + 1;
+        if (check(mid)) {
+            ans = mid;
+            hi = mid - 1;
+        } else
+            lo = mid + 1;
     }
     cout << ans << endl;
     return 0;

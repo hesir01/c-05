@@ -28,13 +28,8 @@ int main() {
         scanf("%lld", &a[i]);
         maxa = max(maxa, a[i]);
     }
-    // 长度为 1 都切不出 m 段，输出 0
-    if (!check(1)) {
-        printf("0\n");
-        return 0;
-    }
     // 二分找最大可行长度
-    long long lo = 1, hi = maxa, ans = 1;
+    long long lo = 1, hi = maxa, ans = 0;
     while (lo <= hi) {
         long long mid = (lo + hi) / 2;
         if (check(mid)) {

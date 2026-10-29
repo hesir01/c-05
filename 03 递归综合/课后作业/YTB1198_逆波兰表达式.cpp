@@ -15,7 +15,7 @@ string t;   // 预留（实际在 eval 内局部定义）
 // 递归读一个表达式并求值
 double eval() {
     string t;
-    cin >> t;                               // 读一个 token
+    cin >> t;                                // 读一个 token （词，每一个空格，读取一个）
     if (t == "+" || t == "-" || t == "*" || t == "/") {
         char op = t[0];                     // 先保存运算符（避免被后续输入覆盖）
         double a = eval();                  // 读左操作数
@@ -25,7 +25,7 @@ double eval() {
         if (op == '*') return a * b;
         return a / b;
     }
-    return atof(t.c_str());                 // 数字：转浮点数
+    return atof(t.c_str());                 // 数字：转浮点数，参与运算
 }
 
 int main() {

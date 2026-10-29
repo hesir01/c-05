@@ -7,8 +7,8 @@ using namespace std;
 3、循环结束 a[l] 即最小值。
 */
 int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(0);
+    // ios::sync_with_stdio(false);
+    // cin.tie(0);
     int n;
     cin >> n;
     long long a[100005];

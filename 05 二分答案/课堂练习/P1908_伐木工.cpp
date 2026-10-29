@@ -13,10 +13,11 @@ long long n, m, h[1000005], maxh;
 
 // 检查高度 H 能否得到至少 m 米木材
 bool check(long long H) {
-    long long s = 0;
+    long long s = 0; // 统计砍H高度的时候，可以砍到多少木材
     for (int i = 1; i <= n; ++i) {
-        if (h[i] > H) s += h[i] - H;
-        if (s >= m) return true;            // 提前结束
+        // 当前树的高度h[i]  > H (砍树的高度)
+        if (h[i] > H) s += h[i] - H; // 加上看下来的木材
+        if (s >= m) return true;            //当前木材量 >= m( 需要的木材量 ) 提前结束
     }
     return s >= m;
 }

@@ -31,6 +31,7 @@ int main() {
     }
     // 剩余的大质因子（大于 sqrt(n) 的部分）
     if (m > 1) {
+        // 不是第一个
         if (!first) cout << '*';
         cout << m;
     }

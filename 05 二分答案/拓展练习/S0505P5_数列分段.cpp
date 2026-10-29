@@ -14,12 +14,12 @@ long long sumw, maxw;
 
 // 检查最大段和不超过 x 时，分段数是否 <= m
 bool check(long long x) {
-    long long cur = 0;
+    long long cur = 0; // 下一段的起点
     int seg = 1;                            // 至少一段
     for (int i = 1; i <= n; ++i) {
         if (cur + w[i] > x) {               // 放不下，新开一段
             seg++;
-            cur = w[i];
+            cur = w[i]; // 下一段的起点
         } else {
             cur += w[i];
         }

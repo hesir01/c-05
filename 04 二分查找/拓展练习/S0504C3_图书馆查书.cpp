@@ -11,18 +11,17 @@ int main() {
     int n, q;
     cin >> n >> q;
     long long a[100005];
-    for (int i = 0; i < n; ++i) cin >> a[i];
+    for (int i = 1; i <= n; ++i) cin >> a[i];
     while (q--) {
         long long x;
         cin >> x;
-        int l = 0, r = n - 1, ans = -1;
+        int l = 1, r = n , ans = -1;
         while (l <= r) {
             int mid = (l + r) / 2;
             if (a[mid] == x) { ans = mid; r = mid - 1; }
             else if (a[mid] < x) l = mid + 1;
             else r = mid - 1;
         }
-        if (ans != -1) ans++;
         cout << ans << "\n";
     }
     return 0;

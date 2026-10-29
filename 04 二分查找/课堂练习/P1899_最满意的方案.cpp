@@ -9,7 +9,7 @@ using namespace std;
    出口：l == r 返回 l；
 3、main 对每个学生输出最小差值。
 */
-int n, m, a[1000005];
+int n, m, a[1000005],ans = 0;
 
 // 递归二分：在 a[l..r] 中找第一个 >= b 的位置
 int lower(int l, int r, int b) {
@@ -29,7 +29,8 @@ int main() {
         int p = lower(1, m, b);                 // 第一个 >= b 的分数线
         int diff = abs(a[p] - b);               // 与 a[p] 的差
         if (p > 1) diff = min(diff, abs(a[p - 1] - b));  // 与 a[p-1] 的差
-        printf("%d\n", diff);
+        ans += diff;
     }
+    printf("%d\n", ans);
     return 0;
 }
