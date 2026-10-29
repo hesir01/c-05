@@ -17,7 +17,9 @@ struct Act {
 };
 
 bool cmp(const Act& x, const Act& y) {
-    return x.e < y.e;   // 按结束时间升序
+    if (x.e != y.e) return x.e < y.e;   // 1. 主要按结束时间升序
+    return x.s < y.s;                    // 2. 结束相同则开始早的在前
+                                         //   （零长度活动如 [7,7] 才能接在 [4,7] 之后一起选上）
 }
 
 Act a[MAXN];

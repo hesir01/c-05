@@ -3,9 +3,10 @@
  * 思路：
  * 1. 用数组模拟队列：head 指向队首下标，tail 指向"下一个入队位置"，
  *    队中元素个数为 tail - head。
- * 2. push x：que[tail++] = x；pop：若空输出 EMPTY，否则 head++（出队不用真的清数据）；
- *    front：若空输出 EMPTY，否则输出 que[head]。
- * 3. 全部指令处理完后，输出剩余元素个数 tail - head。
+ * 2. push x：que[tail++] = x，元素入队尾。
+ * 3. pop：队列为空则输出 EMPTY；否则先输出队首元素值，再 head++（出队）。
+ * 4. front：队列为空则输出 EMPTY；否则输出队首元素值（不出队）。
+ * 5. 全部指令处理完后，输出剩余元素个数 tail - head。
  */
 #include <bits/stdc++.h>
 using namespace std;
@@ -26,8 +27,12 @@ int main() {
             scanf("%lld", &x);
             que[tail++] = x;                        // 1. 入队
         } else if (cmd[0] == 'p') {                 // pop：出队
-            if (head >= tail) printf("EMPTY\n");    // 队列为空
-            else head++;                            // 2. 队首出队
+            if (head >= tail) {
+                printf("EMPTY\n");                  // 队列为空
+            } else {
+                printf("%lld\n", que[head]);        // 2. 输出被弹出的队首
+                head++;                             //    再出队
+            }
         } else {                                    // front：查询队首
             if (head >= tail) printf("EMPTY\n");    // 队列为空
             else printf("%lld\n", que[head]);       // 3. 输出队首元素

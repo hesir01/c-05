@@ -1,55 +1,53 @@
 /*
  * 题目：倒数第 k 个伙伴（S0509C3）
  * 思路：
- * 1. 定义链表节点 Node，读入 n 个编号用尾插法建表。
- * 2. 先遍历一遍链表求出长度 len（链表只能从头沿指针走）。
- * 3. 每次询问给 k：倒数第 k 个就是正数第 len-k+1 个，
- *    从 head 出发走 len-k 步即可到达该节点，输出它的值。
+ * 1. 把 n 个伙伴按输入顺序用「静态数组链表」串起来：val[i] 存编号，nxt[i] 存下一个下标。
+ * 2. 链表只能从头往后走，所以先从头遍历一遍链表，把节点值依次存进数组 b[1..n]。
+ * 3. 倒数第 k 个 = 正数第 (n - k + 1) 个，直接取 b[n - k + 1] 即可，O(1) 回答每次询问。
+ * 4. 若每问都重新走链表，最坏 O(n*q) 会超时，所以必须先把链表遍历成数组再回答。
  */
 #include <bits/stdc++.h>
 using namespace std;
 
-// 链表节点
-struct Node {
-    long long val;  // 节点存储的值
-    Node* next;     // 指向下一个节点的指针
-};
+const int MAXN = 100005;
+long long val[MAXN];   // 节点值（伙伴编号）
+int nxt[MAXN];         // 下一个节点下标，0 表示结尾
+int head = 0, tail = 0, tot = 0;
+long long b[MAXN];     // 把链表从头到尾"抄"进数组，便于 O(1) 查询
+
+// 尾插建表
+void insertTail(long long v) {
+    val[++tot] = v;
+    nxt[tot] = 0;
+    if (head == 0) head = tail = tot;
+    else { nxt[tail] = tot; tail = tot; }
+}
 
 int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
     int n;
     cin >> n;
-    Node* head = nullptr;  // 头指针
-    Node* tail = nullptr;  // 尾指针，方便尾插
-    // 尾插法建表
-    for (int i = 0; i < n; i++) {
+    for (int i = 1; i <= n; i++) {
         long long x;
         cin >> x;
-        Node* p = new Node;
-        p->val = x;
-        p->next = nullptr;
-        if (head == nullptr) head = p;
-        else tail->next = p;
-        tail = p;
+        insertTail(x);       // 1. 建链表
     }
-    // 先遍历一遍求出链表长度
-    int len = 0;
-    for (Node* p = head; p != nullptr; p = p->next) len++;
-    // 处理 q 次询问
+
+    // 2. 从头遍历链表，依次存入数组 b[1..n]
+    int idx = 0;
+    for (int p = head; p != 0; p = nxt[p]) {
+        b[++idx] = val[p];
+    }
+
+    // 3. 回答询问：倒数第 k 个 = 正数第 n-k+1 个
     int q;
     cin >> q;
     while (q--) {
         int k;
         cin >> k;
-        // 倒数第 k 个 = 正数第 len-k+1 个，从头走 len-k 步
-        Node* p = head;
-        for (int i = 0; i < len - k; i++) p = p->next;
-        cout << p->val << '\n';
-    }
-    // 释放所有节点
-    while (head != nullptr) {
-        Node* t = head;
-        head = head->next;
-        delete t;
+        cout << b[n - k + 1] << '\n';
     }
     return 0;
 }
