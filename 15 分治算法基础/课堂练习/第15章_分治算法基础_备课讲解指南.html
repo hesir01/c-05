@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>:root{--ink:#1b2430;--muted:#5d6875;--line:#e4e9ef;--accent:#1a5fb4;--accent-soft:#eaf2fc;--bg:#f3f5f8;--code-bg:#1b2230;--radius:12px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;font:16px/1.8 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg)}
+aside.side{position:fixed;top:0;left:0;bottom:0;width:264px;padding:22px 14px 24px 18px;background:#fff;border-right:1px solid var(--line);overflow-y:auto}
+.side-title{font-weight:700;font-size:12px;letter-spacing:.25em;color:var(--muted);padding:0 10px 10px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+nav#TOC>ul{padding-left:0;margin:0}
+nav#TOC ul{list-style:none;padding-left:12px;margin:0}
+nav#TOC a{display:block;font-size:13.5px;line-height:1.5;padding:5px 10px;border-radius:6px;color:var(--muted);text-decoration:none;border-left:2px solid transparent;margin:1px 0}
+nav#TOC>ul>li>a{font-weight:600;color:var(--ink);font-size:14px;margin-top:8px}
+nav#TOC a:hover{background:var(--bg);color:var(--ink)}
+nav#TOC a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent)}
+main{margin-left:264px;padding:40px 48px 96px}
+.page{max-width:900px;margin:0 auto}
+h1{font-size:32px;line-height:1.3;margin:0 0 18px;letter-spacing:.01em}
+h1+blockquote,.lead{margin:0 0 36px;padding:16px 22px;background:var(--accent-soft);border-radius:10px;color:#1f3b5c;font-size:15px;line-height:1.8}
+blockquote p{margin:2px 0}
+blockquote{margin:16px 0;padding:10px 18px;border-left:3px solid var(--accent);background:#fafbfd;color:var(--muted)}
+h2{font-size:24px;margin:64px 0 20px;padding:0 0 14px;border-bottom:2px solid var(--ink);line-height:1.4}
+h2:first-of-type{margin-top:0}
+h3{font-size:20px;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--line);line-height:1.4}
+section.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px 28px 20px;margin:20px 0;box-shadow:0 1px 3px rgba(20,30,50,.04)}
+section.card>h3{margin-bottom:16px}
+section.card>:last-child{margin-bottom:0}
+p{margin:10px 0}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{display:none}
+strong{color:#0f172a}
+code{white-space:normal;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.88em;background:#eef2f6;color:#1e3a5f;padding:2px 6px;border-radius:5px}
+pre{background:var(--code-bg);color:#e8eef6;padding:18px 22px;border-radius:10px;overflow-x:auto;margin:14px 0;font-size:13.5px;line-height:1.7;tab-size:4}
+pre code{background:none;color:inherit;padding:0;font-size:inherit;white-space:pre}
+pre a{color:#5a6577}
+pre .kw,pre .cf,pre .ot{color:#c792ea}
+pre .dt,pre .fu{color:#82aaff}
+pre .dv{color:#f78c6c}
+pre .st{color:#c3e88d}
+pre .co{color:#6b778c;font-style:italic}
+pre .op{color:#89ddff}
+pre .va{color:#e8eef6}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px;background:#fff}
+th,td{text-align:left;vertical-align:top;padding:9px 14px;border-bottom:1px solid var(--line)}
+th{background:var(--accent-soft);color:#1f3b5c;font-weight:600}
+tbody tr:nth-child(even) td{background:#fafbfd}
+td code,th code{white-space:nowrap}
+table code{white-space:nowrap}
+.ans{display:inline-block;min-width:24px;padding:0 7px;margin:2px 0 0 6px;border-radius:6px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;text-align:center;vertical-align:2px;line-height:1.6}
+/* 「标签 | 内容」两栏 */
+.kv{margin:12px 0}
+.kv dl{display:grid;grid-template-columns:96px 1fr;column-gap:18px;margin:0}
+.kv dt{grid-column:1;font-weight:700;color:var(--accent);font-size:14.5px;padding:10px 0;border-top:1px solid var(--line)}
+.kv dd{grid-column:2;overflow-wrap:anywhere;min-width:0;margin:0;padding:10px 0;border-top:1px solid var(--line)}
+.kv dt:first-of-type,.kv dd:first-of-type{border-top:0;padding-top:0}
+.kv dd>*:first-child{margin-top:0}
+.kv dd>*:last-child{margin-bottom:0}
+.kv dd p{margin:6px 0}
+a{color:var(--accent)}
+/* 客观题卡片 */
+.q{padding:14px 0 12px;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0;padding-top:0}
+.q-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}
+.qno{font-weight:700;color:var(--muted);font-size:14px;white-space:nowrap}
+.q-stem{flex:1 1 200px;min-width:0;font-weight:600;color:var(--ink)}
+.q-head .ans{margin:0 2px;align-self:center}
+ul.opts{list-style:none;padding:0;margin:8px 0 0 0}
+ul.opts li.opt{display:flex;overflow-wrap:anywhere;gap:10px;align-items:flex-start;font-size:15px;line-height:1.75;padding:4px 10px;border-radius:6px;color:var(--ink)}
+ul.opts li.opt.free{padding-left:0;color:var(--muted)}
+ul.opts li.opt.is-ans{background:var(--accent-soft)}
+.opt-letter{flex:0 0 22px;height:22px;margin-top:4px;border-radius:50%;border:1.5px solid #b7c3d0;color:var(--muted);font-size:12px;font-weight:700;line-height:19px;text-align:center}
+li.is-ans .opt-letter{border-color:var(--accent);background:var(--accent);color:#fff}
+@media (max-width:1100px){main{padding:24px}.page{padding:0}}
+@media (max-width:860px){table{display:block;overflow-x:auto;white-space:nowrap}aside.side{position:static;width:auto;border-right:0;border-bottom:1px solid var(--line)}main{margin-left:0;padding:20px 14px}section.card{padding:18px 16px}.kv dl{grid-template-columns:1fr}.kv dt{padding-bottom:0;border-top:1px solid var(--line)}.kv dd{padding-top:2px}}
+@media print{aside.side{display:none}main{margin:0;padding:0}section.card{border:0;box-shadow:none;padding:0}pre{white-space:pre-wrap}h2{break-before:page}}
+</style>
+<title>第 15 章 分治算法基础 · 教师备课讲解指南</title>
+</head>
+<body>
+<aside class="side">
+  <div class="side-title">目录</div>
+  <nav id="TOC" role="doc-toc"><ul>
+<li><a href="#第-15-章-分治算法基础-教师备课讲解指南"
+id="toc-第-15-章-分治算法基础-教师备课讲解指南">第 15 章 分治算法基础 ·
+教师备课讲解指南</a>
+<ul>
+<li><a href="#题单与课堂安排" id="toc-题单与课堂安排">1.
+题单与课堂安排</a>
+<ul>
+<li><a href="#题单按-oj-顺序" id="toc-题单按-oj-顺序">题单（按 OJ
+顺序）</a></li>
+<li><a href="#课时安排建议共-3-课时"
+id="toc-课时安排建议共-3-课时">课时安排建议（共 3 课时）</a></li>
+</ul></li>
+<li><a href="#核心知识速查" id="toc-核心知识速查">2.
+核心知识速查</a></li>
+<li><a href="#编程题逐题详解" id="toc-编程题逐题详解">3.
+编程题逐题详解</a>
+<ul>
+<li><a href="#s0517a-最大的石头堆" id="toc-s0517a-最大的石头堆">S0517A ·
+最大的石头堆</a></li>
+<li><a href="#s0517d-队伍是否排好序"
+id="toc-s0517d-队伍是否排好序">S0517D · 队伍是否排好序</a></li>
+<li><a href="#s0517c5-合并有序序列"
+id="toc-s0517c5-合并有序序列">S0517C5 · 合并有序序列</a></li>
+<li><a href="#s0517b2-身高站队" id="toc-s0517b2-身高站队">S0517B2 ·
+身高站队</a></li>
+<li><a href="#s0517e-交换次数" id="toc-s0517e-交换次数">S0517E ·
+交换次数</a></li>
+<li><a href="#s0517c1-划分大赛" id="toc-s0517c1-划分大赛">S0517C1 ·
+划分大赛</a></li>
+</ul></li>
+<li><a href="#客观题逐题详解" id="toc-客观题逐题详解">4.
+客观题逐题详解</a>
+<ul>
+<li><a href="#答案速查" id="toc-答案速查">答案速查</a></li>
+<li><a href="#gx5lfz01-分治的概念答案-b-a-a-a-a-a-d-d-c-b"
+id="toc-gx5lfz01-分治的概念答案-b-a-a-a-a-a-d-d-c-b">GX5LFZ01 ·
+分治的概念</a></li>
+<li><a href="#gx5lfz02-最大子段和汉诺塔归并排序答案-b-b-a-b-c-a-c-a-c-a"
+id="toc-gx5lfz02-最大子段和汉诺塔归并排序答案-b-b-a-b-c-a-c-a-c-a">GX5LFZ02
+· 最大子段和、汉诺塔、归并排序</a></li>
+<li><a href="#gx5lfz03-归并排序答案-b-a-c-b-b-a-a-b-a-d"
+id="toc-gx5lfz03-归并排序答案-b-a-c-b-b-a-a-b-a-d">GX5LFZ03 ·
+归并排序</a></li>
+<li><a href="#gx5lfz04-归并排序逆序对稳定性答案-c-b-b-b-a-a-d-a-c-b"
+id="toc-gx5lfz04-归并排序逆序对稳定性答案-c-b-b-b-a-a-d-a-c-b">GX5LFZ04
+· 归并排序、逆序对、稳定性</a></li>
+<li><a href="#gx5lfz05-快速排序答案-b-d-c-a-b-b-d-d-c-a"
+id="toc-gx5lfz05-快速排序答案-b-d-c-a-b-b-d-d-c-a">GX5LFZ05 ·
+快速排序</a></li>
+<li><a href="#gx5lfz06-快速排序与排序的稳定性答案-c-b-b-a-b-b-b-b-a-b"
+id="toc-gx5lfz06-快速排序与排序的稳定性答案-c-b-b-a-b-b-b-b-a-b">GX5LFZ06
+· 快速排序与排序的稳定性</a></li>
+<li><a href="#gx5lfz07-排序的稳定性与复杂度对比答案-b-b-b-b-a-a-b-a-b-b"
+id="toc-gx5lfz07-排序的稳定性与复杂度对比答案-b-b-b-b-a-a-b-a-b-b">GX5LFZ07
+· 排序的稳定性与复杂度对比</a></li>
+<li><a href="#gx5lfz08-分治与贪心的辨析答案-b-a-a-c-d-c-b-a共-8-题"
+id="toc-gx5lfz08-分治与贪心的辨析答案-b-a-a-c-d-c-b-a共-8-题">GX5LFZ08 ·
+分治与贪心的辨析</a></li>
+</ul></li>
+<li><a href="#学生常见错误清单" id="toc-学生常见错误清单">5.
+学生常见错误清单</a></li>
+<li><a href="#讲评时需要留意的题目问题"
+id="toc-讲评时需要留意的题目问题">6. 讲评时需要留意的题目问题</a></li>
+</ul></li>
+</ul></nav>
+</aside>
+<main>
+<h1 id="第-15-章-分治算法基础-教师备课讲解指南">第 15 章 分治算法基础 ·
+教师备课讲解指南</h1>
+<blockquote>
+<p>对应 OJ 第 15 章「分治算法基础」全部 14 题：6 道编程题 + 8
+套客观题（共 78 道小题）。 客观题答案与 OJ 官方 <code>config.yaml</code>
+一致，已全部提交并满分（章节 14/14 绿）。</p>
+</blockquote>
+<hr />
+<h2 id="题单与课堂安排">1. 题单与课堂安排</h2>
+<section class="card"><h3 id="题单按-oj-顺序">题单（按 OJ 顺序）</h3>
+<table>
+<thead>
+<tr>
+<th>题号</th>
+<th>题目</th>
+<th>类型</th>
+<th>考查点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S0517A</td>
+<td>最大的石头堆</td>
+<td>编程</td>
+<td>分治求区间最大值（分治入门）</td>
+</tr>
+<tr>
+<td>S0517D</td>
+<td>队伍是否排好序</td>
+<td>编程</td>
+<td>分治判断区间有序</td>
+</tr>
+<tr>
+<td>S0517C5</td>
+<td>合并有序序列</td>
+<td>编程</td>
+<td>双指针合并两个有序数组</td>
+</tr>
+<tr>
+<td>S0517B2</td>
+<td>身高站队</td>
+<td>编程</td>
+<td>归并排序</td>
+</tr>
+<tr>
+<td>S0517E</td>
+<td>交换次数</td>
+<td>编程</td>
+<td>归并排序统计逆序对</td>
+</tr>
+<tr>
+<td>S0517C1</td>
+<td>划分大赛</td>
+<td>编程</td>
+<td>快速排序（含大量重复元素）</td>
+</tr>
+<tr>
+<td>GX5LFZ01</td>
+<td>分治客观题·01</td>
+<td>客观题</td>
+<td>分治的概念与辨析</td>
+</tr>
+<tr>
+<td>GX5LFZ02</td>
+<td>分治客观题·02</td>
+<td>客观题</td>
+<td>最大子段和、汉诺塔、归并排序</td>
+</tr>
+<tr>
+<td>GX5LFZ03</td>
+<td>分治客观题·03</td>
+<td>客观题</td>
+<td>归并排序</td>
+</tr>
+<tr>
+<td>GX5LFZ04</td>
+<td>分治客观题·04</td>
+<td>客观题</td>
+<td>归并排序、逆序对、排序的稳定性</td>
+</tr>
+<tr>
+<td>GX5LFZ05</td>
+<td>分治客观题·05</td>
+<td>客观题</td>
+<td>快速排序</td>
+</tr>
+<tr>
+<td>GX5LFZ06</td>
+<td>分治客观题·06</td>
+<td>客观题</td>
+<td>快速排序、排序的稳定性</td>
+</tr>
+<tr>
+<td>GX5LFZ07</td>
+<td>分治客观题·07</td>
+<td>客观题</td>
+<td>排序的稳定性、时间复杂度对比</td>
+</tr>
+<tr>
+<td>GX5LFZ08</td>
+<td>分治客观题·08</td>
+<td>客观题</td>
+<td>分治与贪心的辨析</td>
+</tr>
+</tbody>
+</table>
+</section><section class="card"><h3 id="课时安排建议共-3-课时">课时安排建议（共 3 课时）</h3>
+<ul>
+<li>第 1 课时：分治三步法 → 最大的石头堆 → 队伍是否排好序 →
+合并有序序列</li>
+<li>第 2 课时：归并排序（身高站队）→ 逆序对（交换次数）→
+快速排序（划分大赛）</li>
+<li>第 3 课时：客观题讲评（GX5LFZ01–08），按「分治概念 → 归并 → 快排 →
+稳定性 → 贪心对比」的顺序</li>
+</ul>
+<p>建议的讲解顺序就是 OJ
+的题单顺序：先写两个「只会切和合」的分治，再学合并，最后落到归并和快排。</p>
+<hr />
+</section><h2 id="核心知识速查">2. 核心知识速查</h2>
+<p><strong>分治三步法</strong>：① 分（把区间从中间切开）→ ②
+治（递归解决左右两半）→ ③ 合（把两半的结果合成整个区间的结果）。</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>对比项</th>
+<th>归并排序</th>
+<th>快速排序</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>怎么分</td>
+<td>从中点切开，两半长度固定</td>
+<td>选基准，按「比基准小 / 大」划分，两半长度不固定</td>
+</tr>
+<tr>
+<td>什么时候做事</td>
+<td>先分后合，主要工作在「合并」</td>
+<td>先划分，再递归，「划分」本身就是主要工作</td>
+</tr>
+<tr>
+<td>时间复杂度</td>
+<td>最好、最坏、平均都是 O(n log n)</td>
+<td>平均 O(n log n)，最坏 O(n²)</td>
+</tr>
+<tr>
+<td>空间</td>
+<td>需要 O(n) 的辅助数组</td>
+<td>原地排序，只需 O(log n) 的递归栈</td>
+</tr>
+<tr>
+<td>稳定性</td>
+<td>稳定（合并时相等取左边）</td>
+<td>不稳定</td>
+</tr>
+</tbody>
+</table>
+<p><strong>稳定性</strong>：值相同的两个元素，排序后相对顺序不变，就是稳定排序。稳定的有冒泡、插入、归并；不稳定的有选择、快速、堆排序。</p>
+<p><strong>归并排序的递推式</strong>：T(n) = 2T(n/2) + O(n)，解出来是
+O(n log n)。可以记成「每层合并总共 O(n)，一共 log n 层」。</p>
+<p><strong>逆序对</strong>：i &lt; j 且 a[i] &gt;
+a[j]。归并合并时，如果右边的 a[j] 比左边的 a[i] 小，那么左边从 i 到 mid
+的数都比 a[j] 大，一次就能数出 mid − i + 1 个逆序对。</p>
+<p><strong>分治与贪心的区别</strong>：分治是把问题拆成多个子问题分别解决再合并；贪心是每一步都选当前看起来最优的，选了就不回头。</p>
+<hr />
+<h2 id="编程题逐题详解">3. 编程题逐题详解</h2>
+<p>讲解顺序：S0517A → S0517D → S0517C5 → S0517B2 → S0517E →
+S0517C1。</p>
+<section class="card"><h3 id="s0517a-最大的石头堆">S0517A · 最大的石头堆</h3>
+<div class="kv">
+<dl>
+<dt>题意</dt>
+<dd>
+<p>给 n 堆石头，用分治求最多的一堆有多少块。</p>
+</dd>
+<dt>数据范围</dt>
+<dd>
+<p>1 ≤ n ≤ 100，每堆 1 ∼ 10000。</p>
+</dd>
+<dt>分治思路</dt>
+<dd>
+<ul>
+<li>分：从 mid 处把区间 [l, r] 切成 [l, mid] 和 [mid + 1, r]。</li>
+<li>治：递归求左右两半各自的最大值。</li>
+<li>合：整个区间的最大值 = max(左半最大值, 右半最大值)。</li>
+<li>边界：区间只剩一个数时（l == r），它就是最大值。</li>
+</ul>
+</dd>
+</dl>
+</div>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> solve<span class="op">(</span><span class="dt">int</span> l<span class="op">,</span> <span class="dt">int</span> r<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>l <span class="op">==</span> r<span class="op">)</span> <span class="cf">return</span> a<span class="op">[</span>l<span class="op">];</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> mid <span class="op">=</span> <span class="op">(</span>l <span class="op">+</span> r<span class="op">)</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> max<span class="op">(</span>solve<span class="op">(</span>l<span class="op">,</span> mid<span class="op">),</span> solve<span class="op">(</span>mid <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> r<span class="op">));</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="kv">
+<dl>
+<dt>样例手推</dt>
+<dd>
+<p><code>3 10 8 20 12 9</code>，mid 把数组切成 <code>[3 10 8]</code> 和
+<code>[20 12 9]</code>。左边：<code>[3 10]</code> 和 <code>[8]</code> →
+<code>3</code> 和 <code>10</code> 合成 10，再和 8 合成
+10。右边：<code>[20 12]</code> 和 <code>[9]</code> → 20 和 9 合成
+20。最后 max(10, 20) = 20。</p>
+</dd>
+<dt>怎么讲</dt>
+<dd>
+<p>先让学生用循环一遍求最大值，再问「如果不允许从头到尾扫一遍，只允许把问题交给两个人分别做，怎么办」。两个人各报自己那一半的最大值，你只需要比较这两个数。</p>
+</dd>
+<dt>易错点</dt>
+<dd>
+<ul>
+<li>忘写边界 l == r，递归停不下来。</li>
+<li>右半写成 solve(mid, r)，mid 被算了两遍，n = 2 时会无限递归。</li>
+</ul>
+</dd>
+<dt>板书</dt>
+<dd>
+<p><code>区间最大值 = max(左半最大值, 右半最大值)</code>，这是本章所有分治题的模板。</p>
+</dd>
+</dl>
+</div>
+</section><section class="card"><h3 id="s0517d-队伍是否排好序">S0517D · 队伍是否排好序</h3>
+<div class="kv">
+<dl>
+<dt>题意</dt>
+<dd>
+<p>用分治判断数组是否非递减（后面的数不比前面的小），输出 YES 或
+NO。</p>
+</dd>
+<dt>数据范围</dt>
+<dd>
+<p>1 ≤ n ≤ 100。</p>
+</dd>
+<dt>分治思路</dt>
+<dd>
+<ul>
+<li>治：递归判断左右两半各自是否有序。</li>
+<li>合：整个区间有序，要同时满足三件事：左半有序、右半有序、并且中间接缝处
+a[mid] ≤ a[mid + 1]。</li>
+<li>边界：只有一个数时一定有序，返回 true。</li>
+</ul>
+</dd>
+</dl>
+</div>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> solve<span class="op">(</span><span class="dt">int</span> l<span class="op">,</span> <span class="dt">int</span> r<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>l <span class="op">==</span> r<span class="op">)</span> <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> mid <span class="op">=</span> <span class="op">(</span>l <span class="op">+</span> r<span class="op">)</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> solve<span class="op">(</span>l<span class="op">,</span> mid<span class="op">)</span> <span class="op">&amp;&amp;</span> solve<span class="op">(</span>mid <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> r<span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="op">(</span>a<span class="op">[</span>mid<span class="op">]</span> <span class="op">&lt;=</span> a<span class="op">[</span>mid <span class="op">+</span> <span class="dv">1</span><span class="op">]);</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="kv">
+<dl>
+<dt>样例手推</dt>
+<dd>
+<p><code>1 3 2 4 5</code>，mid = 3。左半 <code>[1 3 2]</code>：再切成
+<code>[1 3]</code> 和 <code>[2]</code>，<code>[1 3]</code>
+有序，<code>[2]</code> 有序，但接缝 a[2] = 3 &gt; a[3] =
+2，所以左半无序，整个数组输出 NO。</p>
+</dd>
+<dt>易错点</dt>
+<dd>
+<p>只判断两半各自有序，漏掉接缝。反例：<code>[3 1]</code> 左半
+<code>[3]</code> 有序、右半 <code>[1]</code> 有序，但接缝 3 &gt;
+1，整体无序。</p>
+</dd>
+<dt>怎么讲</dt>
+<dd>
+<p>两个班各自是按身高排好的，合成一个队伍时不一定有序——还要看左边最高的和右边最矮的那个接缝。</p>
+</dd>
+<dt>延伸提问</dt>
+<dd>
+<p>「左半有序、右半有序、接缝不降」三个条件缺一不可吗？让学生自己举反例。</p>
+</dd>
+</dl>
+</div>
+</section><section class="card"><h3 id="s0517c5-合并有序序列">S0517C5 · 合并有序序列</h3>
+<div class="kv">
+<dl>
+<dt>题意</dt>
+<dd>
+<p>给两个已经升序的数组，用双指针把它们合并成一个升序数组，相同元素都要保留，时间
+O(n + m)。</p>
+</dd>
+<dt>数据范围</dt>
+<dd>
+<p>1 ≤ n, m ≤ 10⁵，元素范围 −10⁹ ∼ 10⁹。</p>
+</dd>
+<dt>思路（双指针）</dt>
+<dd>
+<p>i 指向 a 数组，j 指向 b 数组，每次比较 a[i] 和
+b[j]，把较小的放进结果，并把那一侧的指针往后移。一边取完后，把另一边剩下的全部接到后面。</p>
+</dd>
+</dl>
+</div>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> j <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> k <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span>i <span class="op">&lt;=</span> n <span class="op">&amp;&amp;</span> j <span class="op">&lt;=</span> m<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>a<span class="op">[</span>i<span class="op">]</span> <span class="op">&lt;=</span> b<span class="op">[</span>j<span class="op">])</span> c<span class="op">[++</span>k<span class="op">]</span> <span class="op">=</span> a<span class="op">[</span>i<span class="op">++];</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>              c<span class="op">[++</span>k<span class="op">]</span> <span class="op">=</span> b<span class="op">[</span>j<span class="op">++];</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span>i <span class="op">&lt;=</span> n<span class="op">)</span> c<span class="op">[++</span>k<span class="op">]</span> <span class="op">=</span> a<span class="op">[</span>i<span class="op">++];</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span>j <span class="op">&lt;=</span> m<span class="op">)</span> c<span class="op">[++</span>k<span class="op">]</span> <span class="op">=</span> b<span class="op">[</span>j<span class="op">++];</span></span></code></pre></div>
+<div class="kv">
+<dl>
+<dt>样例手推</dt>
+<dd>
+<p><code>a = [1 3 5]</code>，<code>b = [2 4 6]</code>。比较 1 和 2，取
+1；比较 3 和 2，取 2；比较 3 和 4，取 3；比较 5 和 4，取 4；比较 5 和
+6，取 5；a 取完，把 b 剩下的 6 接上。结果 <code>1 2 3 4 5 6</code>。</p>
+</dd>
+<dt>易错点</dt>
+<dd>
+<ul>
+<li>一边取完后忘记把另一边剩下的接上。</li>
+<li>直接把两个数组拼起来再
+sort，虽然能过，但没有练到本题要考的合并。</li>
+<li>输出末尾多一个空格。</li>
+</ul>
+</dd>
+<dt>怎么讲</dt>
+<dd>
+<p>两排已经排好队的人合成一排，每次只看两队排在最前面的人，谁矮谁先出来。因为每一轮只有一个指针移动，最多移动
+n + m 次，所以是 O(n + m)。</p>
+</dd>
+<dt>延伸提问</dt>
+<dd>
+<p>相等时取哪边都行，但归并排序里统一「相等取左边」，这正是归并排序稳定的原因，为后面的题做铺垫。</p>
+</dd>
+</dl>
+</div>
+</section><section class="card"><h3 id="s0517b2-身高站队">S0517B2 · 身高站队</h3>
+<div class="kv">
+<dl>
+<dt>题意</dt>
+<dd>
+<p>给 n 个正整数，用归并排序从小到大排序后输出。</p>
+</dd>
+<dt>数据范围</dt>
+<dd>
+<p>1 ≤ n ≤ 2 × 10⁵，1 ≤ a[i] ≤ 10⁹。冒泡排序是 O(n²)，约 4 × 10¹⁰
+次操作，会超时。</p>
+</dd>
+<dt>思路（归并排序）</dt>
+<dd>
+<ul>
+<li>分：从 mid 处切成两半。</li>
+<li>治：递归排好左半和右半。</li>
+<li>合：用上一题的双指针把两个有序的半区间合并，再写回原数组。</li>
+</ul>
+</dd>
+</dl>
+</div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> merge_sort<span class="op">(</span><span class="dt">int</span> l<span class="op">,</span> <span class="dt">int</span> r<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>l <span class="op">&gt;=</span> r<span class="op">)</span> <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> mid <span class="op">=</span> <span class="op">(</span>l <span class="op">+</span> r<span class="op">)</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    merge_sort<span class="op">(</span>l<span class="op">,</span> mid<span class="op">);</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    merge_sort<span class="op">(</span>mid <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> r<span class="op">);</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> i <span class="op">=</span> l<span class="op">,</span> j <span class="op">=</span> mid <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> k <span class="op">=</span> l<span class="op">;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>i <span class="op">&lt;=</span> mid <span class="op">&amp;&amp;</span> j <span class="op">&lt;=</span> r<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>a<span class="op">[</span>i<span class="op">]</span> <span class="op">&lt;=</span> a<span class="op">[</span>j<span class="op">])</span> tmp<span class="op">[</span>k<span class="op">++]</span> <span class="op">=</span> a<span class="op">[</span>i<span class="op">++];</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>              tmp<span class="op">[</span>k<span class="op">++]</span> <span class="op">=</span> a<span class="op">[</span>j<span class="op">++];</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>i <span class="op">&lt;=</span> mid<span class="op">)</span> tmp<span class="op">[</span>k<span class="op">++]</span> <span class="op">=</span> a<span class="op">[</span>i<span class="op">++];</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>j <span class="op">&lt;=</span> r<span class="op">)</span>   tmp<span class="op">[</span>k<span class="op">++]</span> <span class="op">=</span> a<span class="op">[</span>j<span class="op">++];</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> p <span class="op">=</span> l<span class="op">;</span> p <span class="op">&lt;=</span> r<span class="op">;</span> p<span class="op">++)</span> a<span class="op">[</span>p<span class="op">]</span> <span class="op">=</span> tmp<span class="op">[</span>p<span class="op">];</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="kv">
+<dl>
+<dt>样例手推</dt>
+<dd>
+<p><code>150 132 150 128 165</code>，mid = 3，左半
+<code>[150 132 150]</code>、右半 <code>[128 165]</code>。</p>
+<ul>
+<li>左半再切：<code>[150 132]</code> 合并成
+<code>[132 150]</code>，<code>[150]</code> 不用动，两者合并成
+<code>[132 150 150]</code>。</li>
+<li>右半 <code>[128 165]</code> 合并成 <code>[128 165]</code>。</li>
+<li>最后合并：128，132，150，150，165。</li>
+</ul>
+</dd>
+<dt>易错点</dt>
+<dd>
+<ul>
+<li>合并的结果写在 tmp 里，忘记写回 a 数组。</li>
+<li>边界写成 l == r 才返回，空区间（l &gt; r）时不会停。</li>
+<li>n 达到 2 × 10⁵ 时用 cin 读入会慢，需要加
+<code>ios::sync_with_stdio(false); cin.tie(0);</code>。</li>
+<li>数组开小，tmp 也要和 a 一样大。</li>
+</ul>
+</dd>
+<dt>怎么讲</dt>
+<dd>
+<p>把合并有序序列 «
+包一层递归»，就是归并排序。强调「分开时什么都不做，所有排序工作都在合并时完成」。</p>
+</dd>
+<dt>时间复杂度</dt>
+<dd>
+<p>每层合并总共 O(n)，一共 log n 层，所以是 O(n log n)。n = 10⁵ 时大约
+1.7 × 10⁶ 次操作，远小于冒泡的 10¹⁰。</p>
+</dd>
+</dl>
+</div>
+</section><section class="card"><h3 id="s0517e-交换次数">S0517E · 交换次数</h3>
+<div class="kv">
+<dl>
+<dt>题意</dt>
+<dd>
+<p>求一个序列中逆序对的数量。i &lt; j 且 a[i] &gt; a[j]
+就是一个逆序对。</p>
+</dd>
+<dt>数据范围</dt>
+<dd>
+<p>1 ≤ n ≤ 10⁵。直接枚举所有 i、j 是 O(n²)，会超时。</p>
+</dd>
+<dt>思路（归并排序顺便数逆序对）</dt>
+<dd>
+<p>总逆序对 = 左半内部的 + 右半内部的 +
+跨越左右的。前两部分由递归解决；第三部分在合并时统计：合并两个有序数组时，如果左边当前的
+a[i] 大于右边当前的 a[j]，因为左边已经有序，左边从 i 到 mid
+的所有数都大于 a[j]，一次就数出 mid − i + 1 个逆序对。</p>
+</dd>
+</dl>
+</div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> merge_count<span class="op">(</span><span class="dt">int</span> l<span class="op">,</span> <span class="dt">int</span> r<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>l <span class="op">&gt;=</span> r<span class="op">)</span> <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> mid <span class="op">=</span> <span class="op">(</span>l <span class="op">+</span> r<span class="op">)</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    merge_count<span class="op">(</span>l<span class="op">,</span> mid<span class="op">);</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    merge_count<span class="op">(</span>mid <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> r<span class="op">);</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> i <span class="op">=</span> l<span class="op">,</span> j <span class="op">=</span> mid <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> k <span class="op">=</span> l<span class="op">;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>i <span class="op">&lt;=</span> mid <span class="op">&amp;&amp;</span> j <span class="op">&lt;=</span> r<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>a<span class="op">[</span>i<span class="op">]</span> <span class="op">&lt;=</span> a<span class="op">[</span>j<span class="op">])</span> tmp<span class="op">[</span>k<span class="op">++]</span> <span class="op">=</span> a<span class="op">[</span>i<span class="op">++];</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>            tmp<span class="op">[</span>k<span class="op">++]</span> <span class="op">=</span> a<span class="op">[</span>j<span class="op">++];</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>            ans <span class="op">+=</span> mid <span class="op">-</span> i <span class="op">+</span> <span class="dv">1</span><span class="op">;</span>   <span class="co">// 左边从 i 到 mid 都比 a[j] 大</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>i <span class="op">&lt;=</span> mid<span class="op">)</span> tmp<span class="op">[</span>k<span class="op">++]</span> <span class="op">=</span> a<span class="op">[</span>i<span class="op">++];</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>j <span class="op">&lt;=</span> r<span class="op">)</span>   tmp<span class="op">[</span>k<span class="op">++]</span> <span class="op">=</span> a<span class="op">[</span>j<span class="op">++];</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> p <span class="op">=</span> l<span class="op">;</span> p <span class="op">&lt;=</span> r<span class="op">;</span> p<span class="op">++)</span> a<span class="op">[</span>p<span class="op">]</span> <span class="op">=</span> tmp<span class="op">[</span>p<span class="op">];</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="kv">
+<dl>
+<dt>样例手推</dt>
+<dd>
+<p><code>3 1 4 5 2</code>，mid = 3。</p>
+<ul>
+<li>左半 <code>[3 1 4]</code>：先切出 <code>[3 1]</code>，合并时 3 &gt;
+1，ans 加 1，变成 <code>[1 3]</code>；再和 <code>[4]</code>
+合并，没有新的逆序对。此时 ans = 1。</li>
+<li>右半 <code>[5 2]</code>：合并时 5 &gt; 2，ans 加 1，变成
+<code>[2 5]</code>。此时 ans = 2。</li>
+<li>最后合并 <code>[1 3 4]</code> 和 <code>[2 5]</code>：1 ≤ 2，取 1；3
+&gt; 2，左边从 3 到 4 这两个数都比 2 大，ans 加 mid − i + 1 = 2。此时
+ans = 4。接下来 3 ≤ 5、4 ≤ 5，取完。</li>
+<li>结果 4，和样例给出的 (3,1)、(3,2)、(4,2)、(5,2) 一致。</li>
+</ul>
+</dd>
+<dt>易错点</dt>
+<dd>
+<ul>
+<li>只在合并时统计跨越左右的逆序对，忘记递归统计两半内部的。</li>
+<li>把 <code>a[i] &lt;= a[j]</code> 写成
+<code>&lt;</code>，相等的数会被误判成逆序对。</li>
+<li>答案可能到约 5 × 10⁹（n = 10⁵ 的完全倒序），必须用 long long。</li>
+</ul>
+</dd>
+<dt>怎么讲</dt>
+<dd>
+<p>先让学生用 O(n²)
+写出暴力，再问「归并排序时左右两半都已经有序，能不能顺便把逆序对数出来」。关键是让学生理解「左边有序」带来的批量计数。</p>
+</dd>
+</dl>
+</div>
+</section><section class="card"><h3 id="s0517c1-划分大赛">S0517C1 · 划分大赛</h3>
+<div class="kv">
+<dl>
+<dt>题意</dt>
+<dd>
+<p>手写快速排序，把 n
+个整数从小到大排序。数据里有大量重复元素，要防止退化成 O(n²)。</p>
+</dd>
+<dt>数据范围</dt>
+<dd>
+<p>1 ≤ n ≤ 2 × 10⁵，−10⁹ ≤ a[i] ≤ 10⁹，含大量重复元素。</p>
+</dd>
+<dt>思路（三路快排）</dt>
+<dd>
+<p>每趟划分把区间分成「小于基准」「等于基准」「大于基准」三段，等于基准的那一段不再参与递归。这样即使全部元素都相同，一趟划分就结束，不会退化。</p>
+<ul>
+<li>基准取区间中点的值。</li>
+<li>用三个下标扫描：p 是「等于基准」这一段的左端，i 是当前扫描位置，j
+是「大于基准」这一段的右端。</li>
+</ul>
+</dd>
+</dl>
+</div>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> quickSort3<span class="op">(</span><span class="dt">int</span> l<span class="op">,</span> <span class="dt">int</span> r<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>l <span class="op">&gt;=</span> r<span class="op">)</span> <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> pivot <span class="op">=</span> a<span class="op">[(</span>l <span class="op">+</span> r<span class="op">)</span> <span class="op">/</span> <span class="dv">2</span><span class="op">];</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> i <span class="op">=</span> l<span class="op">,</span> j <span class="op">=</span> r<span class="op">,</span> p <span class="op">=</span> l<span class="op">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>i <span class="op">&lt;=</span> j<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>a<span class="op">[</span>i<span class="op">]</span> <span class="op">&lt;</span> pivot<span class="op">)</span>      <span class="op">{</span> swap<span class="op">(</span>a<span class="op">[</span>i<span class="op">],</span> a<span class="op">[</span>p<span class="op">]);</span> i<span class="op">++;</span> p<span class="op">++;</span> <span class="op">}</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>a<span class="op">[</span>i<span class="op">]</span> <span class="op">&gt;</span> pivot<span class="op">)</span> <span class="op">{</span> swap<span class="op">(</span>a<span class="op">[</span>i<span class="op">],</span> a<span class="op">[</span>j<span class="op">]);</span> j<span class="op">--;</span> <span class="op">}</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span> i<span class="op">++;</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    quickSort3<span class="op">(</span>l<span class="op">,</span> p <span class="op">-</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    quickSort3<span class="op">(</span>j <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> r<span class="op">);</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="kv">
+<dl>
+<dt>样例手推</dt>
+<dd>
+<p>用 <code>5 3 2 5 8 5 1</code> 演示一趟划分（下标从 1 开始）。区间是
+[1, 7]，中点 (1 + 7) / 2 = 4，基准是 a[4] = 5。</p>
+</dd>
+</dl>
+</div>
+<table>
+<thead>
+<tr>
+<th>扫描到</th>
+<th>判断</th>
+<th>操作</th>
+<th>数组变成</th>
+<th>i, p, j</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a[1] = 5</td>
+<td>等于</td>
+<td>跳过</td>
+<td><code>5 3 2 5 8 5 1</code></td>
+<td>2, 1, 7</td>
+</tr>
+<tr>
+<td>a[2] = 3</td>
+<td>小于</td>
+<td>和 a[p] = a[1] 交换</td>
+<td><code>3 5 2 5 8 5 1</code></td>
+<td>3, 2, 7</td>
+</tr>
+<tr>
+<td>a[3] = 2</td>
+<td>小于</td>
+<td>和 a[2] 交换</td>
+<td><code>3 2 5 5 8 5 1</code></td>
+<td>4, 3, 7</td>
+</tr>
+<tr>
+<td>a[4] = 5</td>
+<td>等于</td>
+<td>跳过</td>
+<td><code>3 2 5 5 8 5 1</code></td>
+<td>5, 3, 7</td>
+</tr>
+<tr>
+<td>a[5] = 8</td>
+<td>大于</td>
+<td>和 a[j] = a[7] 交换</td>
+<td><code>3 2 5 5 1 5 8</code></td>
+<td>5, 3, 6</td>
+</tr>
+<tr>
+<td>a[5] = 1</td>
+<td>小于</td>
+<td>和 a[3] 交换</td>
+<td><code>3 2 1 5 5 5 8</code></td>
+<td>6, 4, 6</td>
+</tr>
+<tr>
+<td>a[6] = 5</td>
+<td>等于</td>
+<td>跳过</td>
+<td><code>3 2 1 5 5 5 8</code></td>
+<td>7, 4, 6</td>
+</tr>
+</tbody>
+</table>
+<p>扫描结束时 i = 7 &gt; j = 6。结果：<code>[3 2 1]</code>（小于
+5）、<code>[5 5 5]</code>（等于 5）、<code>[8]</code>（大于
+5）。接着只对 <code>[3 2 1]</code> 和 <code>[8]</code>
+递归，<code>[5 5 5]</code> 不用再排。</p>
+<div class="kv">
+<dl>
+<dt>易错点</dt>
+<dd>
+<ul>
+<li>用「第一个元素作基准 +
+小于等于放左边」的普通写法，遇到全部相同的数，每趟只固定一个元素，退化成
+O(n²) 超时。</li>
+<li>递归边界写成 l == r 才返回，空区间时不会停。</li>
+<li>a[i] 的范围是 ±10⁹，int 够存，但排序中间过程最好统一用 long
+long，避免和别的题混用。</li>
+<li>递归深度：中点基准 + 三路划分，随机数据下约 log n
+层，不会爆栈。</li>
+</ul>
+</dd>
+<dt>怎么讲</dt>
+<dd>
+<p>先复习客观题里出现的普通划分（见 GX5LFZ05 第 8
+题），再问「如果所有数都一样，每趟划分后一边是空的，会发生什么」。由此引出「等于基准的放中间，不再参与递归」。</p>
+</dd>
+</dl>
+</div>
+<hr />
+</section><h2 id="客观题逐题详解">4. 客观题逐题详解</h2>
+<section class="card"><h3 id="答案速查">答案速查</h3>
+<table>
+<thead>
+<tr>
+<th>题号</th>
+<th>答案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GX5LFZ01</td>
+<td><span class="ans">B</span><span class="ans">A</span><span class="ans">A</span><span class="ans">A</span><span class="ans">A</span><span class="ans">A</span><span class="ans">D</span><span class="ans">D</span><span class="ans">C</span><span class="ans">B</span></td>
+</tr>
+<tr>
+<td>GX5LFZ02</td>
+<td><span class="ans">B</span><span class="ans">B</span><span class="ans">A</span><span class="ans">B</span><span class="ans">C</span><span class="ans">A</span><span class="ans">C</span><span class="ans">A</span><span class="ans">C</span><span class="ans">A</span></td>
+</tr>
+<tr>
+<td>GX5LFZ03</td>
+<td><span class="ans">B</span><span class="ans">A</span><span class="ans">C</span><span class="ans">B</span><span class="ans">B</span><span class="ans">A</span><span class="ans">A</span><span class="ans">B</span><span class="ans">A</span><span class="ans">D</span></td>
+</tr>
+<tr>
+<td>GX5LFZ04</td>
+<td><span class="ans">C</span><span class="ans">B</span><span class="ans">B</span><span class="ans">B</span><span class="ans">A</span><span class="ans">A</span><span class="ans">D</span><span class="ans">A</span><span class="ans">C</span><span class="ans">B</span></td>
+</tr>
+<tr>
+<td>GX5LFZ05</td>
+<td><span class="ans">B</span><span class="ans">D</span><span class="ans">C</span><span class="ans">A</span><span class="ans">B</span><span class="ans">B</span><span class="ans">D</span><span class="ans">D</span><span class="ans">C</span><span class="ans">A</span></td>
+</tr>
+<tr>
+<td>GX5LFZ06</td>
+<td><span class="ans">C</span><span class="ans">B</span><span class="ans">B</span><span class="ans">A</span><span class="ans">B</span><span class="ans">B</span><span class="ans">B</span><span class="ans">B</span><span class="ans">A</span><span class="ans">B</span></td>
+</tr>
+<tr>
+<td>GX5LFZ07</td>
+<td><span class="ans">B</span><span class="ans">B</span><span class="ans">B</span><span class="ans">B</span><span class="ans">A</span><span class="ans">A</span><span class="ans">B</span><span class="ans">A</span><span class="ans">B</span><span class="ans">B</span></td>
+</tr>
+<tr>
+<td>GX5LFZ08</td>
+<td><span class="ans">B</span><span class="ans">A</span><span class="ans">A</span><span class="ans">C</span><span class="ans">D</span><span class="ans">C</span><span class="ans">B</span><span class="ans">A</span>（共 8 题）</td>
+</tr>
+</tbody>
+</table>
+<p>判断题的两个选项固定是 A 正确、B 错误。</p>
+<hr />
+</section><section class="card"><h3 id="gx5lfz01-分治的概念答案-b-a-a-a-a-a-d-d-c-b">GX5LFZ01 ·
+分治的概念（答案 <span class="ans">B</span><span class="ans">A</span><span class="ans">A</span><span class="ans">A</span><span class="ans">A</span><span class="ans">A</span><span class="ans">D</span><span class="ans">D</span><span class="ans">C</span><span class="ans">B</span>）</h3>
+<div class="q"><div class="q-head"><span class="qno">第 1 题</span><span class="ans">B</span><span class="q-stem">归并排序里的两次 <code>mergeSort</code>
+递归调用属于什么算法？</span></div><ul class="opts"><li class="opt free">分治算法。两次调用分别处理左半和右半，这就是「分」。</li><li class="opt free">题干里的「上题」指原试卷的前一题，本题单没有收录，讲解时可以直接告诉学生：这两行代码就是归并排序切分左右两半的地方。</li><li class="opt free">递推是从小到大一步步算过去，没有「分解再合并」的过程；贪心是每步选当前最优；搜索算法是查找目标。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 2 题</span><span class="ans">A</span><span class="q-stem">分治的核心思想是把大问题分解成相同或相似的子问题，最后合并得到原问题的解。</span></div><ul class="opts"><li class="opt free">正确。这正是分治三步法：分解、解决、合并。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 3 题</span><span class="ans">A</span><span class="q-stem">关于分治算法，哪个说法正确？</span></div><ul class="opts"><li class="opt is-ans"><span class="opt-letter">A</span>
+正确：分成子问题，分别解决，最后合并。</li><li class="opt"><span class="opt-letter">B</span>
+错：归并排序是分治最典型的应用。</li><li class="opt"><span class="opt-letter">C</span>
+错：分治适合解决规模较大的问题，小规模问题直接算就行。</li><li class="opt"><span class="opt-letter">D</span>
+错：分治的复杂度取决于怎么分、怎么合，不总是优于 O(n log
+n)，比如汉诺塔是 O(2ⁿ)。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 4 题</span><span class="ans">A</span><span class="q-stem">全国人口普查分解到每个省市县乡来进行，是分治策略。</span></div><ul class="opts"><li class="opt free">正确。把全国的大任务拆成各地的小任务，最后把结果汇总。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 5 题</span><span class="ans">A</span><span class="q-stem">与第 3
+题是同一道题的另一次考查，答案相同。</span></div></div>
+<div class="q"><div class="q-head"><span class="qno">第 6 题</span><span class="ans">A</span><span class="q-stem">引入分治往往可以提升算法效率：一方面减少了操作数量，另一方面有利于并行优化。</span></div><ul class="opts"><li class="opt free">正确。以归并排序为例，O(n log n) 比 O(n²)
+的操作数量少得多；各个子问题互不影响，可以交给多个处理器同时做。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 7 题</span><span class="ans">D</span><span class="q-stem">关于分治，哪个说法不正确？</span></div><ul class="opts"><li class="opt is-ans"><span class="opt-letter">D</span>
+不正确：冒泡排序是相邻元素两两比较、逐趟扫描，没有分解和合并，不属于分治。</li><li class="opt free">归并排序和快速排序都采用了分治思想。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 8 题</span><span class="ans">D</span><span class="q-stem"><code>findMax</code>
+计算数组最大值，哪段代码正确实现了分治？</span></div><ul class="opts"><li class="opt is-ans"><span class="opt-letter">D</span>
+正确：边界是区间只剩一个元素；从中点切开；左右各递归求最大值；最后取两者的较大值。</li><li class="opt"><span class="opt-letter">A</span> 错：直接返回 a[mid]，没有求两边的最大值。</li><li class="opt"><span class="opt-letter">B</span> 错：左右区间划分成
+[low, mid − 1] 和 [mid, high]，而且返回的是 leftMax +
+rightMax，不是求最大值。右半写成了 [mid,
+high]，和原区间只差一半，当区间只有两个元素时，右半和原区间完全相同，会无限递归。</li><li class="opt"><span class="opt-letter">C</span> 错：返回 leftMax * rightMax，是相乘不是求最大值。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 9 题</span><span class="ans">C</span><span class="q-stem">下面的递归求最大值的代码，说法错误的是？</span></div><ul class="opts"><li class="opt is-ans"><span class="opt-letter">C</span>
+错误：这个算法是分治，不是贪心。它把数组切成两半分别求最大值，再合并结果。</li><li class="opt free">其他三项都对：采用分治、用递归实现、不是递推算法。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 10 题</span><span class="ans">B</span><span class="q-stem">分治算法的效率通常比直接求解原问题的效率低。</span></div><ul class="opts"><li class="opt free">错误。分治恰恰是提升效率的手段，比如归并排序把 O(n²) 降到了 O(n log
+n)。</li></ul></div>
+<hr />
+</section><section class="card"><h3
+id="gx5lfz02-最大子段和汉诺塔归并排序答案-b-b-a-b-c-a-c-a-c-a">GX5LFZ02
+· 最大子段和、汉诺塔、归并排序（答案 <span class="ans">B</span><span class="ans">B</span><span class="ans">A</span><span class="ans">B</span><span class="ans">C</span><span class="ans">A</span><span class="ans">C</span><span class="ans">A</span><span class="ans">C</span><span class="ans">A</span>）</h3>
+<div class="q"><div class="q-head"><span class="qno">第 1 题</span><span class="ans">B</span><span class="q-stem">用分治求最大子段和的代码，说法错误的是？</span></div><ul class="opts"><li class="opt is-ans"><span class="opt-letter">B</span>
+错误：这是分治算法，不是贪心算法。它把数组切成左右两半，分别求最大子段和，还要算跨越中点的最大子段和，三者取最大。</li><li class="opt free">其余三项都对：时间复杂度 O(n log n)，采用递归实现。</li><li class="opt free">可以顺带讲：第
+16 章分治综合里会专门练最大子段和。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 2 题</span><span class="ans">B</span><span class="q-stem">用分治求解 n 层汉诺塔，时间复杂度是 O(n
+log n)。</span></div><ul class="opts"><li class="opt free">错误。汉诺塔的递推式是 T(n) = 2T(n − 1) + 1，最少移动 2ⁿ − 1
+次，复杂度是 O(2ⁿ)。</li><li class="opt free">n log n
+是归并排序这类「每次把问题对半切」的算法才有的复杂度。汉诺塔每层递归要调用两次规模只减
+1 的子问题，增长速度完全不同。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 3 题</span><span class="ans">A</span><span class="q-stem">若 T(n) = 2T(n/2) +
+O(n)，则时间复杂度为 O(n log n)。</span></div><ul class="opts"><li class="opt free">正确。这是归并排序的递推式。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 4 题</span><span class="ans">B</span><span class="q-stem">下面用分治求最大连续子段和的代码，时间复杂度是？</span></div><ul class="opts"><li class="opt free">O(n log
+n)。每次把区间对半切，每一层的两个 for 循环合起来是 O(n)。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 5 题</span><span class="ans">C</span><span class="q-stem">快速幂 <code>power(x, n)</code>
+体现的编程思想是？</span></div><ul class="opts"><li class="opt free">分治。把 xⁿ 拆成 (x^(n/2))²
+这个规模减半的子问题，求一次子问题，再把结果和自己相乘，这就是「分」和「合」。</li><li class="opt free">复杂度是 O(log n)，比逐个相乘的 O(n) 快得多。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 6 题</span><span class="ans">A</span><span class="q-stem">分治法通常把大问题拆成规模较小、结构相似的子问题，分别求解后再合并结果。</span></div><ul class="opts"><li class="opt free">正确。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 7 题</span><span class="ans">C</span><span class="q-stem">归并排序 <code>1 3 2 7 11 5 3</code>（7
+个数），merge 函数被调用多少次？</span></div><ul class="opts"><li class="opt free">6 次，即 n − 1 次。</li><li class="opt free">讲法一：n = 1
+时调用 0 次；每merge一次，有序的段数就少 1，从 7 段合并成 1 段，需要 6
+次。</li><li class="opt free">讲法二：数递归树，7 个元素的归并树有 6
+个内部结点，每个内部结点调用一次 merge。</li><li class="opt free">快速记忆：n
+个数的归并排序，merge 调用 n − 1 次。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 8 题</span><span class="ans">A</span><span class="q-stem">归并排序的基本思想是？</span></div><ul class="opts"><li class="opt free">将数组分成两个子数组，分别排序后再合并。</li><li class="opt free">B
+是快速排序（枢轴就是基准）。C 的描述和冒泡排序接近，D 是冒泡排序。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 9 题</span><span class="ans">C</span><span class="q-stem">递归归并排序中，横线处应填什么？</span></div><ul class="opts"><li class="opt free"><code>mergeSort(SList, T2, s, m, len), mergeSort(SList, T2, m+1, t, len)</code>。</li><li class="opt free">左半是 [s, m]，右半是 [m + 1, t]。A 的右半从 m 开始，m 被算了两次；B
+的左半到 m − 1，漏了 m；D 的左右范围都错了。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 10 题</span><span class="ans">A</span><span class="q-stem">归并排序的时间复杂度是 O(N log N)。</span></div><ul class="opts"><li class="opt free">正确。</li></ul></div>
+<hr />
+</section><section class="card"><h3 id="gx5lfz03-归并排序答案-b-a-c-b-b-a-a-b-a-d">GX5LFZ03 ·
+归并排序（答案 <span class="ans">B</span><span class="ans">A</span><span class="ans">C</span><span class="ans">B</span><span class="ans">B</span><span class="ans">A</span><span class="ans">A</span><span class="ans">B</span><span class="ans">A</span><span class="ans">D</span>）</h3>
+<div class="q"><div class="q-head"><span class="qno">第 1 题</span><span class="ans">B</span><span class="q-stem">归并排序的基本思想是？</span></div><ul class="opts"><li class="opt free">分治。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 2 题</span><span class="ans">A</span><span class="q-stem">归并排序的时间复杂度是 O(N log N)。</span></div><ul class="opts"><li class="opt free">正确。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 3 题</span><span class="ans">C</span><span class="q-stem">两个长度为 n
+的有序数组合并成一个有序数组，最坏情况下至少要做多少次比较？</span></div><ul class="opts"><li class="opt free">2n − 1
+次。</li><li class="opt free">最坏情况是两边交替取数，比如 <code>1 3 5</code> 和
+<code>2 4 6</code>，每次比较只取出一个数，直到最后一个数不需要再比较。共
+2n 个数，比较 2n − 1 次。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 4 题</span><span class="ans">B</span><span class="q-stem">对长度为 n 的数组执行归并排序，merge
+函数的调用次数大约是？</span></div><ul class="opts"><li class="opt free">O(n)。merge
+每调用一次，就把两个有序段合成一个，调用 n − 1 次后整个数组有序。</li><li class="opt free">题面是一张图片：标准的 <code>merge</code> 加 <code>merge_sort</code>
+代码（<code>merge_sort</code> 里先递归左右两半，再调用
+<code>merge</code>）。图片地址是
+https://www.keli365.com/images/gesp/oj/GESP202409C5T1/WPPusrAsxmBqzbZxT313Q.png，讲解时可以直接展示。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 5 题</span><span class="ans">B</span><span class="q-stem">关于归并排序，描述正确的是？</span></div><ul class="opts"><li class="opt is-ans"><span class="opt-letter">B</span>
+正确：归并排序在最好、最坏、平均情况下的时间复杂度都是 O(n log
+n)，因为它不管输入是什么，都固定地切分、合并。</li><li class="opt"><span class="opt-letter">A</span>
+错：归并排序是稳定的。</li><li class="opt"><span class="opt-letter">C</span> 错：归并排序需要 O(n)
+的额外空间存放合并结果。</li><li class="opt"><span class="opt-letter">D</span> 错：输入
+<code>12 11 13 5 6 7</code>，从小到大排序的结果是
+<code>5 6 7 11 12 13</code>。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 6 题</span><span class="ans">A</span><span class="q-stem">归并排序的时间复杂度与输入是否有序无关，始终稳定为 O(n log n)。</span></div><ul class="opts"><li class="opt free">正确。无论输入怎样，它都做同样的切分和合并。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 7 题</span><span class="ans">A</span><span class="q-stem">归并排序每次把数组分成大小大致相等的两半，分别排序后合并。</span></div><ul class="opts"><li class="opt free">正确。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 8 题</span><span class="ans">B</span><span class="q-stem">归并排序代码会输出一次 HERE，因为 merge
+函数只被调用一次。</span></div><ul class="opts"><li class="opt free">错误。只要区间里有两个以上的元素，每次合并前都会输出一次 HERE。n
+个数要合并 n − 1 次，所以 HERE 会被输出 n − 1 次。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 9 题</span><span class="ans">A</span><span class="q-stem">归并排序最好、最坏和平均时间复杂度均为
+O(n log n)。</span></div><ul class="opts"><li class="opt free">正确。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 10 题</span><span class="ans">D</span><span class="q-stem">合并函数中，处理右边剩余元素的 while
+条件应填什么？</span></div><ul class="opts"><li class="opt free"><code>j &lt;= right</code>。j
+是右边数组的下标，右半的范围是 [mid + 1, right]。</li><li class="opt free"><code>i &lt; mid</code> 和 <code>i &lt;= mid</code>
+是左边数组的下标范围，<code>j &lt; right</code> 会漏掉最后一个元素。</li></ul></div>
+<hr />
+</section><section class="card"><h3 id="gx5lfz04-归并排序逆序对稳定性答案-c-b-b-b-a-a-d-a-c-b">GX5LFZ04
+· 归并排序、逆序对、稳定性（答案 <span class="ans">C</span><span class="ans">B</span><span class="ans">B</span><span class="ans">B</span><span class="ans">A</span><span class="ans">A</span><span class="ans">D</span><span class="ans">A</span><span class="ans">C</span><span class="ans">B</span>）</h3>
+<div class="q"><div class="q-head"><span class="qno">第 1 题</span><span class="ans">C</span><span class="q-stem">关于归并排序的说法，不正确的是？</span></div><ul class="opts"><li class="opt is-ans"><span class="opt-letter">C</span>
+不正确：归并排序在最坏情况下的时间复杂度也是 O(n log n)，不是
+O(n²)。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 2 题</span><span class="ans">B</span><span class="q-stem">合并两组从小到大排好队的选手，横线处应填什么？</span></div><ul class="opts"><li class="opt free"><code>A[i] &lt;= B[j]</code>。A 组当前的人得分不高于 B 组当前的人，就让
+A 组的先进结果，这样结果才是从小到大。</li><li class="opt free">填 <code>A[i] &gt;= B[j]</code>
+时，相等或 A 组更大都先取 A
+组的，结果会变成从大到小；<code>i &gt;= j</code>、<code>i &lt;= j</code>
+比较的是下标，和分数无关，是错的。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 3 题</span><span class="ans">B</span><span class="q-stem">题目中的代码可以正确统计逆序对总数。</span></div><ul class="opts"><li class="opt free">错误。代码只比较，没有把两半合并成有序，而
+<code>cnt += (m</li><li class="opt free">i + 1)</code> 这个批量计数的前提是「左边从 i 到 m
+的数都比 a[j] 大」，也就是左边必须已经有序。</li><li class="opt free">反例：左半
+<code>[5 1]</code>，右半 <code>[2]</code>。5 &gt; 2 时代码认为 5 和 1
+都比 2 大，cnt 加 2；但 1 &lt; 2，不是逆序对，正确答案是 1。</li><li class="opt free">正确做法见编程题
+S0517E：合并时把数取走，合并完写回原数组，保证左右两半始终有序。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 4 题</span><span class="ans">B</span><span class="q-stem">哪句话最符合归并排序的思想？</span></div><ul class="opts"><li class="opt free">将数组分成两半分别排序，再合并两个有序部分。</li><li class="opt free">A 是选择排序，C
+是冒泡排序，D 是插入排序。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 5 题</span><span class="ans">A</span><span class="q-stem">对长度为 n（n ≥
+1）的数组归并排序，mergeArray 函数被调用的次数是？</span></div><ul class="opts"><li class="opt free">n − 1 次。理由与
+GX5LFZ02 第 7 题相同。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 6 题</span><span class="ans">A</span><span class="q-stem">题目中的 merge
+代码可以正确合并两个有序子数组。</span></div><ul class="opts"><li class="opt free">正确。先复制到 L、R
+两个数组，再用双指针合并，是标准的写法。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 7 题</span><span class="ans">D</span><span class="q-stem">要让排序保持稳定，横线处应填什么？</span></div><ul class="opts"><li class="opt free"><code>a[i] &lt;= a[j]</code>。左边 a[i] 来自前面，右边 a[j]
+来自后面。相等时先取左边的，原来在前面的元素仍然排在前面，这就是稳定。</li><li class="opt free">填 <code>a[i] &lt; a[j]</code>
+时相等元素会先取右边的，相对顺序被颠倒，排序变得不稳定。<code>a[i] &gt;= a[j]</code>、<code>a[i] &gt; a[j]</code>
+会把大的排在前面，是降序。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 8 题</span><span class="ans">A</span><span class="q-stem">归并排序的递推式为 T(n) = 2T(n/2) +
+O(n)，时间复杂度为 O(n log n)。</span></div><ul class="opts"><li class="opt free">正确。2T(n/2)
+表示两个规模减半的子问题，O(n) 表示合并的代价。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 9 题</span><span class="ans">C</span><span class="q-stem">下面是对 vector
+做快速排序的代码，横线处应填什么？</span></div><ul class="opts"><li class="opt free">本题选的是横线处的代码，答案是
+<code>(qSort(less) + (vector&lt;int&gt;)pivot + qSort(greater))</code>。</li><li class="opt free">排好的序列应该是「所有小于基准的数 + 基准本身 + 所有大于基准的数」。A
+把基准放在最后，B 把基准放在最前，位置都不对；D 写成
+<code>qSort(less) + pivot + qSort(greater)</code>，没有把 pivot 转成
+vector，程序中没有定义这种加法，编译不能通过。</li><li class="opt free">题目里的
+<code>operator+</code> 的作用是把两个 vector
+拼接起来，<code>(vector&lt;int&gt;)pivot</code> 是把整数 pivot
+转成只含一个元素的 vector。讲解时重点是「基准夹在中间」这个顺序。</li><li class="opt free">题面的代码有一处笔误：<code>qSort</code> 里分类的 for
+循环写了两遍。原题只写一遍，不影响答案。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 10 题</span><span class="ans">B</span><span class="q-stem">哪种排序算法不能保证在下一趟处理时从待处理数据中选出最大或最小的数据？</span></div><ul class="opts"><li class="opt free">快速排序。每一趟只是把比基准小的放左边、比基准大的放右边，并没有选出最大或最小的元素。</li><li class="opt free">选择排序、堆排序、冒泡排序每趟都能确定一个最大或最小的元素。</li></ul></div>
+<hr />
+</section><section class="card"><h3 id="gx5lfz05-快速排序答案-b-d-c-a-b-b-d-d-c-a">GX5LFZ05 ·
+快速排序（答案 <span class="ans">B</span><span class="ans">D</span><span class="ans">C</span><span class="ans">A</span><span class="ans">B</span><span class="ans">B</span><span class="ans">D</span><span class="ans">D</span><span class="ans">C</span><span class="ans">A</span>）</h3>
+<div class="q"><div class="q-head"><span class="qno">第 1 题</span><span class="ans">B</span><span class="q-stem">快速排序中选择的主元素（pivot）会影响算法的什么？</span></div><ul class="opts"><li class="opt free">时间复杂度。基准选得好，每次划分都接近对半，复杂度是 O(n log
+n)；基准选得差，比如有序数组总取第一个元素，复杂度退化成 O(n²)。</li><li class="opt free">递归深度也会受基准影响，但选项里标准答案是时间复杂度。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 2 题</span><span class="ans">D</span><span class="q-stem">以下面这种写法实现快速排序，do</span></div><ul class="opts"><li class="opt free">while
+的条件应填什么？</li><li class="opt free"><code>while (i &lt;= j)</code>。这是经典的左右指针向中间扫描的划分方法：i
+从左往右找不小于基准的数，j
+从右往左找不大于基准的数，两者没有相遇就继续扫描。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 3 题</span><span class="ans">C</span><span class="q-stem">输入是长度为 n
+的已排序数组，总是选第一个元素作基准，快速排序的表现是？</span></div><ul class="opts"><li class="opt free">时间复杂度是
+O(n²)。每次划分后，一边是空的，另一边是剩下的 n − 1 个数。每层的工作量是
+n + (n − 1) + … + 1，约 n² / 2。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 4 题</span><span class="ans">A</span><span class="q-stem">关于快速排序，说法正确的是？</span></div><ul class="opts"><li class="opt is-ans"><span class="opt-letter">A</span>
+正确：快速排序通过递归对子问题求解。</li><li class="opt"><span class="opt-letter">B</span> 错：最坏时间复杂度是 O(n²)。</li><li class="opt"><span class="opt-letter">C</span> 错：快速排序不稳定。</li><li class="opt"><span class="opt-letter">D</span> 错：最优情况下是 O(n log n)，不是 O(n)。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 5 题</span><span class="ans">B</span><span class="q-stem">划分函数中，横线处应填的最佳代码是？</span></div><ul class="opts"><li class="opt free">B：<code>if (arr[j] &lt; pivot) { i++; swap(arr[i], arr[j]); }</code>。先让
+i 后移，再把小于基准的数换到 i 的位置。</li><li class="opt free">A 的条件写反了。C 先交换再让 i
+后移，换错位置。D 只处理等于基准的数，漏掉了小于基准的数。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 6 题</span><span class="ans">B</span><span class="q-stem">快速排序的时间复杂度与输入是否有序无关，始终稳定为 O(n log n)。</span></div><ul class="opts"><li class="opt free">错误。以首元素为基准时，输入已经有序，每次划分后一边为空，复杂度是
+O(n²)。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 7 题</span><span class="ans">D</span><span class="q-stem">关于随机基准快速排序的代码，说法错误的是？</span></div><ul class="opts"><li class="opt is-ans"><span class="opt-letter">D</span>
+错误：快速排序不是稳定排序，划分时的交换会让相等的元素改变相对顺序。</li><li class="opt free">其余三项都可以接受：B 说明随机选基准可以避免最坏情况，C
+说明平均时间复杂度是 O(n log n)。A 的说法比较笼统，i
+的位置确实标志着「不大于基准」和「大于基准」两段的分界。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 8 题</span><span class="ans">D</span><span class="q-stem">关于以首元素为基准的快速排序代码，说法错误的是？</span></div><ul class="opts"><li class="opt is-ans"><span class="opt-letter">D</span> 错误：两个内层
+while 的顺序不能交换。基准存放在 a[low]，必须先让 j
+从右往左找到一个比基准小的数，如果先让 i 从左往右找，i 可能一路走到和 j
+重合的位置，最后 <code>swap(arr[i], arr[low])</code>
+会把基准换到错误的位置。</li><li class="opt free">反例：<code>[1 2]</code>，基准是 1。先让 i
+从左往右走，a[2] = 2 大于 1，i 停在下标 2，正好和 j 重合；再把 a[2]
+和基准 a[1] 交换，得到
+<code>[2 1]</code>，基准被放到了最后，划分出错。按正确顺序先让 j
+从右往左走，a[2] = 2 不小于 1，j 左移到和 i
+重合，基准留在原位，结果正确。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 9 题</span><span class="ans">C</span><span class="q-stem">以首元素为基准的快速排序，最坏时间复杂度是？</span></div><ul class="opts"><li class="opt free">O(n²)，比如输入已经有序时。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 10 题</span><span class="ans">A</span><span class="q-stem">用第一个、中间、最后一个元素三者中的中间值作为基准，可以降低落入最坏情况的概率。</span></div><ul class="opts"><li class="opt free">正确。这就是「三数取中」。</li></ul></div>
+<hr />
+</section><section class="card"><h3
+id="gx5lfz06-快速排序与排序的稳定性答案-c-b-b-a-b-b-b-b-a-b">GX5LFZ06 ·
+快速排序与排序的稳定性（答案 <span class="ans">C</span><span class="ans">B</span><span class="ans">B</span><span class="ans">A</span><span class="ans">B</span><span class="ans">B</span><span class="ans">B</span><span class="ans">B</span><span class="ans">A</span><span class="ans">B</span>）</h3>
+<div class="q"><div class="q-head"><span class="qno">第 1 题</span><span class="ans">C</span><span class="q-stem">已经从小到大排好序的成绩，以第一个元素为基准做快速排序，时间复杂度是？</span></div><ul class="opts"><li class="opt free">O(n²)。每次划分后左边是空的，右边还剩 n − 1 个数，与 GX5LFZ05 第 3
+题是同一种情况。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 2 题</span><span class="ans">B</span><span class="q-stem">快速排序只要每次都选中间元素作枢轴，就一定是稳定排序。</span></div><ul class="opts"><li class="opt free">错误。稳定性与基准怎么选无关，快速排序的划分会交换相等的元素，所以不稳定。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 3 题</span><span class="ans">B</span><span class="q-stem">以首元素为基准的划分函数，横线处应填什么？</span></div><ul class="opts"><li class="opt free"><code>swap(arr[low], arr[i])</code>。i
+是左右指针相遇的位置，把基准换到这里，基准左边都不比它大，右边都不比它小。</li><li class="opt free">用 <code>3 1 4 5 2</code> 演示一遍完整划分：基准是 3，最后得到
+<code>[2 1 3 5 4]</code>，基准 3 在下标 3（从 1 数）。</li><li class="opt free">j
+从右往左：a[5] = 2 小于 3，停在 5。i 从左往右：a[1] = 3、a[2] = 1
+都不大于 3，走到 a[3] = 4 停下。i &lt; j，交换 a[3] 和 a[5]，得到
+<code>3 1 2 5 4</code>。</li><li class="opt free">j 从 4 往左：a[4] = 5、a[3] = 2 中，5 不小于
+3，j 减到 3；a[3] = 2 小于 3，停下。此时 i = j = 3，交换 a[3] 和
+a[1]，得到 <code>2 1 3 5 4</code>。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 4 题</span><span class="ans">A</span><span class="q-stem">以 a[right]
+为枢轴，把不大于枢轴的元素移到左边的划分函数，横线处应填什么？</span></div><ul class="opts"><li class="opt free"><code>a[j] &lt;= pivot</code>。题干说「不大于枢轴的元素移动到左侧」，所以条件是不大于，也就是小于或等于。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 5 题</span><span class="ans">B</span><span class="q-stem">选区间第一个元素作枢轴，输入数组已经升序时，最坏时间复杂度仍为 O(n log
+n)。</span></div><ul class="opts"><li class="opt free">错误。是 O(n²)。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 6 题</span><span class="ans">B</span><span class="q-stem">归并排序和快速排序都采用递归实现，也都是不稳定排序。</span></div><ul class="opts"><li class="opt free">错误。两者都用递归，但归并排序是稳定的。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 7 题</span><span class="ans">B</span><span class="q-stem">快速排序和归并排序的平均时间复杂度均为
+O(n log n)，且都是稳定排序。</span></div><ul class="opts"><li class="opt free">错误。快速排序不稳定。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 8 题</span><span class="ans">B</span><span class="q-stem">与第 7
+题是同一道题的另一次考查，答案相同。</span></div></div>
+<div class="q"><div class="q-head"><span class="qno">第 9 题</span><span class="ans">A</span><span class="q-stem">下面的算法中，不稳定的是？</span></div><ul class="opts"><li class="opt free">选择排序。插入排序、归并排序、冒泡排序都是稳定的。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 10 题</span><span class="ans">B</span><span class="q-stem">快速排序和归并排序都是稳定的排序算法。</span></div><ul class="opts"><li class="opt free">错误。快速排序不稳定。</li></ul></div>
+<p><strong>本套题的讲法</strong>：稳定性是这一套的核心。可以总结成一句话：快排不稳定，归并稳定。前面五题讲快排的基准与划分，后面五题反复在考稳定性，学生只要记住这句话，后五题都不会错。</p>
+<hr />
+</section><section class="card"><h3
+id="gx5lfz07-排序的稳定性与复杂度对比答案-b-b-b-b-a-a-b-a-b-b">GX5LFZ07
+· 排序的稳定性与复杂度对比（答案 <span class="ans">B</span><span class="ans">B</span><span class="ans">B</span><span class="ans">B</span><span class="ans">A</span><span class="ans">A</span><span class="ans">B</span><span class="ans">A</span><span class="ans">B</span><span class="ans">B</span>）</h3>
+<div class="q"><div class="q-head"><span class="qno">第 1 题</span><span class="ans">B</span><span class="q-stem">关于排序的说法，正确的是？</span></div><ul class="opts"><li class="opt is-ans"><span class="opt-letter">B</span>
+正确：归并排序通常是稳定的。</li><li class="opt"><span class="opt-letter">A</span> 错：快速排序不稳定。C
+错：插入排序是稳定的。D
+错：冒泡排序是原地排序，只需要常数个额外变量。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 2 题</span><span class="ans">B</span><span class="q-stem">关于排序算法的描述，不正确的是？</span></div><ul class="opts"><li class="opt is-ans"><span class="opt-letter">B</span>
+不正确：归并排序是稳定的，只有快速排序不稳定。</li><li class="opt"><span class="opt-letter">A</span>
+正确：冒泡排序和插入排序都稳定。C 正确：两者的最好时间复杂度都是 O(n)。D
+正确。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 3 题</span><span class="ans">B</span><span class="q-stem">归并排序通常不稳定，而快速排序是稳定的。</span></div><ul class="opts"><li class="opt free">错误。正好说反了：归并排序稳定，快速排序不稳定。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 4 题</span><span class="ans">B</span><span class="q-stem">一般说来，冒泡排序算法优于归并排序。</span></div><ul class="opts"><li class="opt free">错误。冒泡排序是 O(n²)，归并排序是 O(n log n)，归并排序更快。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 5 题</span><span class="ans">A</span><span class="q-stem">C++ 语言中的 qsort 库函数是不稳定排序。</span></div><ul class="opts"><li class="opt free">正确。同理，<code>sort</code> 函数也不保证稳定；需要稳定排序时用
+<code>stable_sort</code>。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 6 题</span><span class="ans">A</span><span class="q-stem">插入排序有时比快速排序时间复杂度更低。</span></div><ul class="opts"><li class="opt free">正确。插入排序的最好时间复杂度是 O(n)，快速排序平均是 O(n log
+n)。当数据基本有序时，插入排序反而更快。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 7 题</span><span class="ans">B</span><span class="q-stem">插入排序的时间复杂度是 O(N log N)。</span></div><ul class="opts"><li class="opt free">错误。插入排序的时间复杂度是 O(N²)，最好情况是 O(N)。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 8 题</span><span class="ans">A</span><span class="q-stem">与第 6
+题是同一道题的另一次考查，答案相同。</span></div></div>
+<div class="q"><div class="q-head"><span class="qno">第 9 题</span><span class="ans">B</span><span class="q-stem">插入排序的时间复杂度总是比快速排序低。</span></div><ul class="opts"><li class="opt free">错误。「总是」不成立。插入排序平均是 O(n²)，比快速排序的 O(n log n)
+慢；只有在基本有序等情况下才更快。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 10 题</span><span class="ans">B</span><span class="q-stem">快速排序的时间复杂度总比插入排序的时间复杂度低。</span></div><ul class="opts"><li class="opt free">错误。与第 9
+题类似，「总」不成立：插入排序最好情况是 O(n)，快速排序平均是 O(n log
+n)。</li></ul></div>
+<hr />
+</section><section class="card"><h3 id="gx5lfz08-分治与贪心的辨析答案-b-a-a-c-d-c-b-a共-8-题">GX5LFZ08 ·
+分治与贪心的辨析（答案 B A A C D C B A，共 8 题）</h3>
+<div class="q"><div class="q-head"><span class="qno">第 1 题</span><span class="ans">B</span><span class="q-stem">小杨每次挑价格最低的商品买，目标是买到最多数量的商品，这体现了分治思想。</span></div><ul class="opts"><li class="opt free">错误。每次选当前价格最低的，这是贪心算法。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 2 题</span><span class="ans">A</span><span class="q-stem">硬币找零问题的代码，说法正确的是？</span></div><ul class="opts"><li class="opt is-ans"><span class="opt-letter">A</span>
+正确：每次都优先用面额最大的硬币，这是贪心算法。</li><li class="opt free">C、D
+错：代码既不是枚举，也不是分治。</li><li class="opt free">B「针对本题要求，代码总能找到最优解」不选。在一般的硬币面额下贪心不保证最优，例如面额
+1、3、4，找 6 元：贪心是 4 + 1 + 1 共 3 枚，而 3 + 3 只要 2
+枚。题干「规格都小于 10 角，且一定有 1
+角」并没有排除这类面额，所以不能说「总能」。</li><li class="opt free">题面代码有几处笔误：<code>coins</code> 是 const 却被
+<code>sort</code>，输出时用了未定义的
+<code>sorted_coins</code>。原题如此，不影响判断算法思想。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 3 题</span><span class="ans">A</span><span class="q-stem">贪心算法每一步都做出当前看来最优的局部选择，不回溯；分治算法把问题分解成子问题分别求解，再合并。</span></div><ul class="opts"><li class="opt free">正确。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 4 题</span><span class="ans">C</span><span class="q-stem">关于分治算法，下列说法错误的是？</span></div><ul class="opts"><li class="opt is-ans"><span class="opt-letter">C</span>
+错误：分治算法的时间复杂度不一定是 O(log
+N)，它取决于怎么分解、怎么合并。比如归并排序是 O(n log n)，二分查找是
+O(log n)。</li><li class="opt free">A、D
+正确。B「分治算法可以不使用递归实现」正确：递归只是最常见的实现方式，归并排序也可以用循环自底向上实现。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 5 题</span><span class="ans">D</span><span class="q-stem">下面 C++ 代码用于排序，说法中错误的是？</span></div><ul class="opts"><li class="opt is-ans"><span class="opt-letter">D</span> 错误。代码里的 <code>sortB</code>
+是归并排序，它把数组从中点分成两半分别排序，再合并两个有序的数组。归并排序的平均、最好时间复杂度都是
+O(N log N)，不是 O(log N)。</li><li class="opt"><span class="opt-letter">A</span> 正确：<code>sortA</code>
+是冒泡排序，时间复杂度 O(N²)，两者不同。C
+正确：冒泡排序不管输入如何，最好和最坏情况都是 O(N²)。</li><li class="opt free">注意：这道题的题面是一张图片，OJ 上这张图片目前无法打开（见第 6
+节）。这道题的选项和 GESP 五级样题第 12
+题完全一致，应就是同一道题：<code>sortA</code>
+是双重循环相邻比较交换的冒泡排序，<code>sortB</code>
+是递归切半再合并的归并排序。</li></ul></div>
+<div class="q"><div class="q-head"><span class="qno">第 6 题</span><span class="ans">C</span><span class="q-stem">上一题的 <code>sortB</code>
+函数，明显体现出的算法思想和编程方法包括？</span></div><ul class="opts"><li class="opt free">C：递归和分治都正确。<code>sortB</code>
+自己调用自己，这是递归；把数组切成两半分别排序再合并，这是分治。</li></ul></div>
+<hr />
+</section><h2 id="学生常见错误清单">5. 学生常见错误清单</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>错误</th>
+<th>出现在</th>
+<th>纠正方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分治递归忘记写边界条件</td>
+<td>S0517A、S0517D</td>
+<td>先写边界再写递归，边界就是「区间只剩一个数」</td>
+</tr>
+<tr>
+<td>右半写成 <code>solve(mid, r)</code>，mid 算了两遍</td>
+<td>S0517A、S0517D</td>
+<td>左半 [l, mid]，右半 [mid + 1, r]</td>
+</tr>
+<tr>
+<td>判断有序只看两半，漏掉中间接缝</td>
+<td>S0517D</td>
+<td>用 <code>[3 1]</code> 当反例</td>
+</tr>
+<tr>
+<td>合并时一边取完，忘记接上另一边剩下的</td>
+<td>S0517C5、S0517B2</td>
+<td>合并后面固定写两个 while</td>
+</tr>
+<tr>
+<td>合并结果忘记写回原数组</td>
+<td>S0517B2、S0517E</td>
+<td>最后 for 循环把 tmp 复制回 a</td>
+</tr>
+<tr>
+<td>用 <code>&lt;</code> 而不是 <code>&lt;=</code>，相等的数被误判</td>
+<td>S0517E、GX5LFZ04 第 7 题</td>
+<td>相等时取左边，既不多数逆序对，也保证稳定</td>
+</tr>
+<tr>
+<td>逆序对答案没用 long long</td>
+<td>S0517E</td>
+<td>最大约 5 × 10⁹，超出了 int</td>
+</tr>
+<tr>
+<td>快排遇到大量重复元素退化超时</td>
+<td>S0517C1</td>
+<td>用三路划分，等于基准的不再递归</td>
+</tr>
+<tr>
+<td>认为快速排序是稳定的</td>
+<td>GX5LFZ05–07</td>
+<td>快排不稳定，归并稳定</td>
+</tr>
+<tr>
+<td>认为归并排序最坏是 O(n²)</td>
+<td>GX5LFZ04 第 1 题</td>
+<td>归并排序任何情况都是 O(n log n)</td>
+</tr>
+<tr>
+<td>认为分治的复杂度总是 O(log n) 或总是更快</td>
+<td>GX5LFZ01 第 10 题、GX5LFZ08 第 4 题</td>
+<td>复杂度取决于怎么分、怎么合</td>
+</tr>
+<tr>
+<td>把贪心和分治混淆</td>
+<td>GX5LFZ01 第 9 题、GX5LFZ08</td>
+<td>看有没有「分解成子问题再合并」；每步选当前最优的是贪心</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="讲评时需要留意的题目问题">6. 讲评时需要留意的题目问题</h2>
+<ul>
+<li><strong>GX5LFZ08 第 5 题的图片打不开</strong>。题面图片的地址是
+<code>./images/gesp/samples/C5/en1s68mz.webp</code>，在 OJ
+上实际无法加载，学生做题时看不到代码。这张图应是 GESP 五级样题第 12
+题的代码（选项完全一致）。讲评时可以把代码贴到幻灯片上：</li>
+</ul>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> sortA<span class="op">(</span><span class="dt">int</span> arr<span class="op">[],</span> <span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> n <span class="op">-</span> i <span class="op">-</span> <span class="dv">1</span><span class="op">;</span> <span class="op">++</span>j<span class="op">)</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>arr<span class="op">[</span>j<span class="op">]</span> <span class="op">&gt;</span> arr<span class="op">[</span>j <span class="op">+</span> <span class="dv">1</span><span class="op">])</span> <span class="op">{</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>                <span class="dt">int</span> tmp <span class="op">=</span> arr<span class="op">[</span>j<span class="op">];</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>                arr<span class="op">[</span>j<span class="op">]</span> <span class="op">=</span> arr<span class="op">[</span>j <span class="op">+</span> <span class="dv">1</span><span class="op">];</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>                arr<span class="op">[</span>j <span class="op">+</span> <span class="dv">1</span><span class="op">]</span> <span class="op">=</span> tmp<span class="op">;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> sortB<span class="op">(</span><span class="dt">int</span> arr<span class="op">[],</span> <span class="dt">int</span> start<span class="op">,</span> <span class="dt">int</span> end<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>start <span class="op">&gt;=</span> end<span class="op">)</span> <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> middle <span class="op">=</span> <span class="op">(</span>start <span class="op">+</span> end<span class="op">)</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    sortB<span class="op">(</span>arr<span class="op">,</span> start<span class="op">,</span> middle<span class="op">);</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    sortB<span class="op">(</span>arr<span class="op">,</span> middle <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> end<span class="op">);</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 把左右两半复制到 left、right 两个数组，再用双指针合并回 arr</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<ul>
+<li><strong>GX5LFZ08 第 5 题的选项 B
+也值得商榷</strong>。冒泡排序只需要常数个额外变量，归并排序需要 O(N)
+的辅助数组，两者的空间复杂度并不一致，所以严格说 B 也不正确。官方答案是
+D，讲评时以 D 为准，同时告诉学生 B 的说法不严谨。</li>
+<li><strong>GX5LFZ08 第 2 题的选项
+B</strong>：见该题解析，一般面额下贪心不保证最优，所以不选。</li>
+<li><strong>GX5LFZ01 第 1
+题</strong>的题干「在上题的归并排序算法中」，「上题」在本题单里没有收录，讲解时需要先说明这两行代码是归并排序里的递归调用。</li>
+<li><strong>GX5LFZ04 第 9 题</strong>题面的分类 for
+循环写了两遍，是原题的笔误，不影响答案。</li>
+<li><strong>GX5LFZ05 第 7 题的选项 A</strong>表述笼统，官方答案是
+D，讲评时以 D 为准。</li>
+</ul>
+</main>
+<script>
+const links=[...document.querySelectorAll('#TOC a')],heads=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));links.find(l=>l.getAttribute('href')==='#'+e.target.id)?.classList.add('active')}})},{rootMargin:'0px 0px -70% 0px'});
+heads.forEach(h=>io.observe(h));
+</script></body>
+</html>

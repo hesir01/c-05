@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分治算法基础 · 第 15 章 动画课件</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap">
+
+<style>
+/* ===========================================
+   主题：深夜厨房 —— 暗紫夜色 + 琥珀刀光 + 青色/薰衣草两半
+   =========================================== */
+:root {
+    --bg: #15101f;
+    --bg2: #221934;
+    --ink: #f4ead8;
+    --dim: #9a93ad;
+    --amber: #ffb703;
+    --teal: #2ec4b6;
+    --lav: #a48bff;
+    --coral: #ff6b6b;
+    --line: rgba(244,234,216,.22);
+    --card: rgba(244,234,216,.06);
+    --stage-bg: #09060f;
+    --slide-bg: radial-gradient(1200px 700px at 78% 18%, #2a1d44 0%, transparent 60%), linear-gradient(160deg, #15101f 0%, #1c152b 100%);
+    --ease: cubic-bezier(.16,1,.3,1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--stage-bg); }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; }
+.deck-stage {
+    position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+    overflow: hidden; transform-origin: 0 0; background: var(--slide-bg);
+}
+.slide {
+    position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+    visibility: hidden; opacity: 0; pointer-events: none; background: var(--slide-bg);
+    padding: 72px 96px;
+}
+.slide.active { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+img, svg { max-width: 100%; }
+
+@media print {
+    html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+    .deck-viewport { position: static; overflow: visible; }
+    .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+    .slide { position: relative; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; break-after: page; }
+    .frag { opacity: 1 !important; transform: none !important; }
+    .deck-controls, #notes { display: none !important; }
+}
+
+/* ---------- 排版 ---------- */
+h1, h2 { font-family: 'Noto Serif SC', serif; }
+h2 { font-size: 60px; color: var(--ink); letter-spacing: 2px; line-height: 1.2; }
+h2 .no { color: var(--amber); font: 700 34px 'JetBrains Mono', monospace; vertical-align: 14px; margin-right: 16px; }
+h2 .en { font: 500 26px 'JetBrains Mono', monospace; color: var(--dim); margin-left: 18px; vertical-align: 16px; letter-spacing: 0; }
+.sub { color: var(--dim); font-size: 28px; margin-top: 8px; font-family: 'Noto Sans SC', sans-serif; }
+p, li, td, th, .btn, .narr { font-family: 'Noto Sans SC', sans-serif; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+b.t { color: var(--teal); } b.a { color: var(--amber); } b.c { color: var(--coral); } b.l { color: var(--lav); }
+
+/* 桌面木纹装饰线 + 页脚 */
+.track {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 56px;
+    background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 46px) 0 50px / 100% 3px no-repeat;
+    opacity: .4;
+}
+.footer { position: absolute; left: 96px; bottom: 64px; color: var(--dim); font: 500 21px 'Noto Sans SC'; letter-spacing: 3px; }
+.hint { position: absolute; right: 96px; bottom: 64px; color: var(--dim); font: 500 20px 'JetBrains Mono'; opacity: .7; }
+
+/* ---------- 入场动画与分步揭示 ---------- */
+@keyframes pop   { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
+@keyframes drift { from { opacity: 0; transform: translateX(-56px); } to { opacity: 1; transform: none; } }
+@keyframes rise  { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: none; } }
+@keyframes grow  { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: none; } }
+@keyframes glow  { 0%,100% { box-shadow: 0 0 0 rgba(255,183,3,0); } 50% { box-shadow: 0 0 30px rgba(255,183,3,.6); } }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes knife { 0% { transform: scaleY(0); opacity: 0; } 30% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+.a { animation-duration: .6s; animation-timing-function: var(--ease); animation-fill-mode: both; animation-delay: var(--d, 0s); }
+.slide.active .a-pop   { animation-name: pop; }
+.slide.active .a-drift { animation-name: drift; }
+.slide.active .a-rise  { animation-name: rise; }
+.slide.active .a-grow  { animation-name: grow; transform-origin: left center; }
+.slide.active .a-glow  { animation-name: glow; animation-duration: 2.2s; animation-iteration-count: 3; }
+.frag { opacity: 0; transform: translateY(26px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+.frag.on { opacity: 1; transform: none; }
+
+/* ---------- 组件 ---------- */
+.cols { display: flex; gap: 64px; align-items: flex-start; margin-top: 40px; }
+ul.pts { list-style: none; font-size: 30px; line-height: 1.6; color: var(--ink); }
+ul.pts li { padding-left: 40px; position: relative; margin-bottom: 22px; }
+ul.pts li::before { content: '▸'; position: absolute; left: 4px; color: var(--amber); font-weight: 700; }
+.note { border: 2px solid var(--line); border-radius: 16px; background: var(--card); padding: 22px 30px; color: var(--ink); font-size: 27px; line-height: 1.6; }
+.note.ask { border-color: rgba(255,183,3,.55); background: rgba(255,183,3,.08); }
+.note.ask::before { content: '🙋 提问  '; color: var(--amber); font-weight: 700; }
+.note b { color: var(--amber); }
+.code {
+    font: 400 28px/1.7 'JetBrains Mono', monospace; color: var(--ink);
+    background: rgba(0,0,0,.4); border-left: 6px solid var(--amber); border-radius: 12px; padding: 24px 34px; white-space: pre;
+}
+.code .cm { color: var(--dim); }
+.code .kw { color: var(--teal); }
+.code .hl { color: var(--amber); font-weight: 700; }
+.code .lv { color: var(--lav); }
+.code .line { display: inline; border-radius: 6px; padding: 0 10px; margin: 0 -10px; transition: background .4s; }
+.code .line.lit { background: rgba(255,183,3,.2); }
+table { border-collapse: collapse; width: 100%; font-size: 29px; }
+th, td { border-bottom: 2px solid var(--line); padding: 18px 26px; text-align: left; color: var(--ink); }
+th { color: var(--amber); font-weight: 700; background: rgba(255,183,3,.07); }
+td b { color: var(--teal); } td .bad { color: var(--coral); font-weight: 700; }
+
+/* 数字卡片 */
+.cells { display: flex; gap: 14px; }
+.bx {
+    position: relative; width: 150px; height: 110px; border-radius: 16px;
+    display: grid; place-items: center; font: 700 52px 'JetBrains Mono'; color: var(--ink);
+    background: var(--card); border: 3px solid var(--line); transition: all .35s var(--ease);
+}
+.bx.l { border-color: var(--teal); background: rgba(46,196,182,.14); }
+.bx.r { border-color: var(--lav); background: rgba(164,139,255,.16); }
+.bx.o { border-color: var(--amber); background: rgba(255,183,3,.16); color: var(--amber); }
+.bx.pk { border-color: var(--coral); background: rgba(255,107,107,.22); transform: translateY(-8px); }
+.bx.dim { opacity: .28; }
+.bx.pv { border-color: var(--amber); border-style: dashed; }
+.bx .pt { position: absolute; bottom: -52px; left: 50%; transform: translateX(-50%); font: 700 24px 'JetBrains Mono'; color: var(--coral); white-space: nowrap; }
+.bx .pt.j { color: var(--teal); }
+.bx .cap { position: absolute; top: -46px; left: 50%; transform: translateX(-50%); font: 700 22px 'Noto Sans SC'; color: var(--amber); white-space: nowrap; }
+
+/* 演示舞台 */
+.demo { border: 2px solid var(--line); border-radius: 20px; background: rgba(0,0,0,.25); padding: 40px 48px 26px; margin-top: 28px; }
+.drow { display: flex; align-items: center; gap: 28px; margin-bottom: 56px; }
+.center-v { display: flex; flex-direction: column; justify-content: center; }
+.center-v h2, .center-v .sub { flex: none; }
+.dlab { width: 190px; flex: none; font: 700 26px 'JetBrains Mono'; color: var(--dim); text-align: right; }
+.dlab.l { color: var(--teal); } .dlab.r { color: var(--lav); } .dlab.o { color: var(--amber); }
+.narr { margin-top: 18px; padding: 18px 26px; border-radius: 14px; border: 2px dashed var(--amber); background: rgba(255,183,3,.07); font-size: 29px; line-height: 1.55; min-height: 76px; color: var(--ink); }
+.narr b { color: var(--amber); }
+.dctl { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
+.btn {
+    border: 2px solid var(--amber); color: var(--amber); background: rgba(255,183,3,.08);
+    border-radius: 999px; padding: 12px 30px; font-size: 25px; font-weight: 700; cursor: pointer; transition: all .2s;
+}
+.btn:hover { background: var(--amber); color: var(--bg); transform: translateY(-2px); }
+.btn.ghost { border-color: var(--line); color: var(--dim); background: none; }
+.btn.ghost:hover { background: var(--card); color: var(--ink); transform: none; }
+.btn:disabled { opacity: .35; cursor: default; transform: none; }
+.stepno { font: 700 24px 'JetBrains Mono'; color: var(--dim); margin-left: auto; }
+
+/* 抢答 */
+.qq { font-size: 40px; line-height: 1.45; margin: 36px 0 30px; color: var(--ink); }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.opt {
+    text-align: left; border: 3px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 18px; padding: 24px 34px; font-size: 34px; cursor: pointer; transition: all .2s;
+}
+.opt:hover { border-color: var(--teal); transform: translateX(6px); }
+.opt.correct { border-color: var(--teal); background: rgba(46,196,182,.2); font-weight: 700; }
+.opt.wrong { border-color: var(--coral); background: rgba(255,107,107,.18); opacity: .8; }
+.opt:disabled { cursor: default; transform: none; }
+.ans { margin-top: 26px; padding: 20px 30px; border-radius: 16px; border: 2px solid var(--teal); background: rgba(46,196,182,.1); font-size: 29px; line-height: 1.55; display: none; }
+.ans.show { display: block; animation: rise .4s var(--ease); }
+.ans b { color: var(--teal); }
+.trophy { position: absolute; right: 96px; top: 64px; font-size: 120px; animation: float 3s ease-in-out infinite; }
+
+/* ---------- 封面 ---------- */
+.title-slide { display: flex; flex-direction: column; justify-content: center; }
+.title-slide .kicker { color: var(--teal); font: 700 30px 'JetBrains Mono'; letter-spacing: 6px; }
+.title-slide h1 { font-size: 150px; color: var(--ink); letter-spacing: 10px; line-height: 1.15; margin: 14px 0 6px; }
+.title-slide .meta { color: var(--dim); font-size: 30px; letter-spacing: 4px; }
+.cake { position: absolute; right: 150px; top: 200px; width: 520px; }
+.cake .piece { transform-origin: 260px 300px; }
+.slide.active .cake .cut { animation: knife .9s 1.6s var(--ease) both; transform-origin: center; }
+
+/* ---------- 排序大赛 ---------- */
+.race { display: flex; flex-direction: column; gap: 70px; margin-top: 56px; }
+.lane { display: grid; grid-template-columns: 300px 1fr 360px; align-items: center; gap: 30px; }
+.lane .who { font-size: 34px; font-weight: 700; color: var(--ink); }
+.lane .who small { display: block; font: 500 22px 'Noto Sans SC'; color: var(--dim); margin-top: 4px; }
+.lane .rail { height: 64px; border-radius: 12px; background: rgba(244,234,216,.08); overflow: hidden; }
+.lane .bar { height: 100%; width: 0; border-radius: 12px; transition: width 2.4s var(--ease); }
+.lane.slow .bar { background: linear-gradient(90deg, #ff6b6b, #ff9f43); }
+.lane.fast .bar { background: linear-gradient(90deg, #2ec4b6, #ffb703); }
+.lane .num { font: 700 40px 'JetBrains Mono'; color: var(--ink); }
+.lane.slow .num { color: var(--coral); } .lane.fast .num { color: var(--teal); }
+.lane.frag.on.slow .bar { width: 100%; }
+.lane.frag.on.fast .bar { width: 1.6%; min-width: 10px; }
+.vs { position: absolute; left: 930px; top: 296px; transform: translateX(-50%); font: 900 86px 'Noto Serif SC'; color: var(--amber); text-shadow: 0 0 40px rgba(255,183,3,.6); }
+
+/* ---------- 三步 ---------- */
+.three { display: flex; align-items: stretch; justify-content: center; gap: 40px; margin-top: 70px; }
+.phase { width: 440px; border-radius: 26px; padding: 46px 40px; text-align: center; border: 3px solid var(--line); background: var(--card); }
+.phase .ico { font-size: 120px; line-height: 1.2; display: block; }
+.phase h3 { font-size: 50px; margin: 14px 0 6px; color: var(--ink); font-family: 'Noto Serif SC'; }
+.phase .en { font: 700 24px 'JetBrains Mono'; letter-spacing: 4px; }
+.phase p { font-size: 27px; color: var(--dim); margin-top: 18px; line-height: 1.5; }
+.phase.d { border-color: var(--teal); } .phase.d .en { color: var(--teal); }
+.phase.c { border-color: var(--amber); } .phase.c .en { color: var(--amber); }
+.phase.m { border-color: var(--lav); } .phase.m .en { color: var(--lav); }
+.arrow { align-self: center; font-size: 70px; color: var(--dim); }
+
+/* ---------- 切分树 ---------- */
+.tree { display: flex; flex-direction: column; gap: 34px; margin-top: 30px; align-items: center; }
+.trow { display: flex; gap: 24px; justify-content: center; min-height: 100px; }
+.grp { display: flex; gap: 10px; padding: 8px; border-radius: 18px; border: 3px solid transparent; transition: all .6s var(--ease); }
+.grp.box { border-color: var(--line); background: rgba(244,234,216,.03); }
+.grp.sorted { border-color: var(--amber); background: rgba(255,183,3,.12); }
+.grp.sorted .bx { border-color: var(--amber); color: var(--amber); animation: pop .5s var(--ease); }
+.bx.sm { width: 124px; height: 80px; font-size: 38px; }
+.tlabel { width: 150px; flex: none; display: grid; place-items: center; font: 700 24px 'JetBrains Mono'; color: var(--dim); text-align: center; }
+
+/* ---------- 复杂度网格 ---------- */
+.grid16 { display: grid; grid-template-columns: repeat(16, 1fr); gap: 8px; }
+.gcell { height: 64px; border-radius: 8px; background: rgba(46,196,182,.45); border: 1px solid rgba(46,196,182,.6); }
+.grow { display: grid; grid-template-columns: 150px 1fr 220px; gap: 22px; align-items: center; margin-bottom: 18px; }
+.grow .gl { font: 700 24px 'JetBrains Mono'; color: var(--dim); text-align: right; }
+.grow .gr { font: 700 26px 'Noto Sans SC'; color: var(--teal); }
+
+/* ---------- 讲稿与控制条 ---------- */
+#notes {
+    position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 1001;
+    width: min(1100px, 92vw); display: none; border: 2px solid var(--amber); border-radius: 18px;
+    background: rgba(21,16,31,.97); color: var(--ink); padding: 18px 26px 20px; font: 500 18px/1.6 'Noto Sans SC';
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+}
+#notes.show { display: block; }
+#notes .nh { color: var(--amber); font-weight: 700; margin-bottom: 4px; }
+.deck-controls {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 1000;
+    display: flex; align-items: center; gap: 16px; background: rgba(16,12,25,.88);
+    border: 1px solid var(--line); border-radius: 999px; padding: 10px 24px; color: var(--ink);
+    font: 500 20px 'Noto Sans SC';
+}
+.deck-controls button { background: none; border: none; color: var(--amber); font-size: 26px; cursor: pointer; padding: 0 6px; }
+.deck-controls .tb { font-size: 18px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; color: var(--dim); }
+.deck-controls .tb:hover, .deck-controls .tb.on { color: var(--amber); border-color: var(--amber); }
+#progress { width: 220px; height: 6px; border-radius: 3px; background: rgba(244,234,216,.15); overflow: hidden; }
+#progressBar { height: 100%; background: var(--amber); width: 0; transition: width .3s var(--ease); }
+.pchip { font: 700 27px 'JetBrains Mono'; padding: 14px 26px; border-radius: 14px; border: 2px solid var(--amber); color: var(--amber); background: rgba(255,183,3,.08); }
+.pchip i { font-style: normal; font-family: 'Noto Sans SC'; font-weight: 500; color: var(--ink); font-size: 24px; margin-left: 10px; }
+.pchip.hard { border-color: var(--teal); color: var(--teal); background: rgba(46,196,182,.08); }
+.path { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 26px; }
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- ═══════════ 1 封面 ═══════════ -->
+<section class="slide title-slide" data-note="开场：问学生「一块蛋糕太大吃不下怎么办？」引出「切一半」。本课只抓一句话：分 → 治 → 合。操作：→ / 空格 / 鼠标单击 逐步展示，一页讲完再翻。按 T 看本页讲稿。">
+    <div class="kicker a a-drift">ALGORITHM · CHAPTER 15</div>
+    <h1 class="a a-drift" style="--d:.15s">分治算法基础</h1>
+    <div class="meta a a-drift" style="--d:.3s">切蛋糕思想 · 归并排序 · 快速排序 · O(n log n) 从哪来</div>
+    <svg class="cake" viewBox="0 0 520 600">
+        <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#f4a261"/></linearGradient></defs>
+        <ellipse cx="260" cy="330" rx="250" ry="70" fill="#3b2a1e"/>
+        <g class="piece"><path d="M260 120 L470 330 A250 110 0 0 0 260 120Z" fill="url(#cg)" transform="translate(28,-14)"/>
+        <path d="M260 120 L50 330 A250 110 0 0 0 260 120Z" fill="url(#cg)"/></g>
+        <ellipse cx="260" cy="330" rx="250" ry="70" fill="#fff3d6" opacity=".95"/>
+        <ellipse cx="260" cy="318" rx="250" ry="70" fill="url(#cg)"/>
+        <ellipse cx="260" cy="318" rx="170" ry="46" fill="#fff3d6" opacity=".9"/>
+        <ellipse cx="260" cy="318" rx="170" ry="46" fill="url(#cg)" transform="translate(0,-10)"/>
+        <text x="260" y="335" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="54" fill="#5a3b1e">8 8 8 8</text>
+        <rect class="cut" x="255" y="150" width="10" height="360" rx="5" fill="#f4ead8"/>
+        <text x="260" y="470" text-anchor="middle" font-family="Noto Sans SC" font-size="30" fill="#ffb703" font-weight="700">从中间切一刀</text>
+    </svg>
+    <div class="track"></div>
+</section>
+
+<!-- ═══════════ 2 目标 ═══════════ -->
+<section class="slide" data-note="三条目标逐条出现（每按一次 → 出一条）。读完告诉学生：今天的主角是归并和快排，它们都是「切蛋糕」的两种切法。">
+    <h2><span class="no">01</span>今天要学会什么？</h2>
+    <p class="sub">90 分钟 · 三个目标</p>
+    <ul class="pts" style="margin-top:50px; font-size:36px">
+        <li class="frag">说清分治三步：<b class="a">分 Divide</b> → <b class="t">治 Conquer</b> → <b class="l">合 Combine</b></li>
+        <li class="frag">写出<b class="a">归并排序</b>和<b class="a">快速排序</b>，讲明白为什么是 O(n log n)</li>
+        <li class="frag">会用分治求<b class="t">最大值 / 求和 / 判有序</b>，为「逆序对」打基础</li>
+    </ul>
+    <div class="track"></div><div class="footer">课程简介</div>
+</section>
+
+<!-- ═══════════ 3 回顾 ═══════════ -->
+<section class="slide" data-note="提问式回顾：先出三个老熟人，再出问题让学生答。答案：约 20 次；n-1 个盘移开→移大盘→移回来；O(n²)。最后一问顺势引出「有没有更快的排序」。">
+    <h2><span class="no">02</span>分治，我们早就用过</h2>
+    <p class="sub">三个老熟人，都是「大问题变小问题」</p>
+    <div class="three" style="margin-top:46px">
+        <div class="phase frag" style="width:500px"><span class="ico">🔁</span><h3>递归</h3><p>n 的问题 = n-1 的问题 + 一步</p></div>
+        <div class="phase frag" style="width:500px; border-color:var(--amber)"><span class="ico">🔍</span><h3>二分查找</h3><p>每次<b style="color:var(--amber)">扔掉一半</b>，答案在剩下的一半里</p></div>
+        <div class="phase frag" style="width:500px; border-color:var(--lav)"><span class="ico">🗼</span><h3>汉诺塔</h3><p>n 个盘 = <b class="l">n-1 个盘</b> + 最大的那个盘</p></div>
+    </div>
+    <div class="note ask frag" style="margin-top:40px; font-size:30px">n = 100 万，二分最多找几次？冒泡排序两层循环是 O(?)</div>
+    <div class="note frag" style="margin-top:18px; font-size:30px">答案：<b>约 20 次</b>（log₂10⁶ ≈ 20）；冒泡是 <b class="c">O(n²)</b> —— 今天要被打败的「慢速冠军」。</div>
+    <div class="track"></div><div class="footer">知识回顾</div>
+</section>
+
+<!-- ═══════════ 4 排序大赛 ═══════════ -->
+<section class="slide" data-note="先让学生猜「差几百倍还是几千倍」，再按 → 出结果。10 万个数：冒泡 10¹⁰ 次，归并约 10⁵×17≈170 万次，差近 6000 倍。点题：不是电脑变快，是方法变了。">
+    <h2><span class="no">03</span>排序大赛：给 10 万名学生排成绩</h2>
+    <p class="sub">同一条数据，两种方法，差多少倍？</p>
+    <div class="vs a a-pop" style="--d:.9s">VS</div>
+    <div class="race">
+        <div class="lane slow frag"><div class="who">🐢 冒泡排序<small>两层循环，每个数都比一遍</small></div><div class="rail"><div class="bar"></div></div><div class="num"><span data-count="10000000000">0</span> 次</div></div>
+        <div class="lane fast frag"><div class="who">🐇 切蛋糕（分治）<small>对半切到底，再两两合并</small></div><div class="rail"><div class="bar"></div></div><div class="num">≈ <span data-count="1700000">0</span> 次</div></div>
+    </div>
+    <div class="note frag" style="margin-top:34px; font-size:32px; text-align:center">差距不在代码行数，在<b>算法思想</b> —— 快了近 <b>6000 倍</b>，这就是今天要学的<b>分治</b>。</div>
+    <div class="track"></div><div class="footer">新知导入</div>
+</section>
+
+<!-- ═══════════ 5 三步 ═══════════ -->
+<section class="slide" data-note="板书：画一块蛋糕切两刀，写上 分 / 治 / 合。让学生齐读一遍口诀。提醒：后面每个算法都回来对这三步。">
+    <h2><span class="no">04</span>分治三步法：切蛋糕</h2>
+    <p class="sub">Divide and Conquer</p>
+    <div class="three">
+        <div class="phase d frag"><span class="ico">🍰</span><h3>分</h3><div class="en">DIVIDE</div><p>从中间切一刀<br>变成规模<b style="color:var(--teal)">减半</b>的两半</p></div>
+        <div class="arrow frag">→</div>
+        <div class="phase c frag"><span class="ico">⚔️</span><h3>治</h3><div class="en">CONQUER</div><p>每一半<b style="color:var(--amber)">递归</b>解决<br>还大就继续切</p></div>
+        <div class="arrow frag">→</div>
+        <div class="phase m frag"><span class="ico">🧩</span><h3>合</h3><div class="en">COMBINE</div><p>把两半的答案<b class="l">拼成</b><br>整体的答案</p></div>
+    </div>
+    <div class="note frag" style="margin-top:60px; font-size:31px; text-align:center">口诀：<b>分得动、治得了、合得起</b> —— 三问都答「是」，就是分治题。</div>
+    <div class="track"></div><div class="footer">新知讲解 · 2.1</div>
+</section>
+
+<!-- ═══════════ 6 热身 ═══════════ -->
+<section class="slide" data-note="指代码问三处对应分/治/合。追问：把 max 换成加号会怎样？—— 结构不变，只换「合」。这就是分治模板。">
+    <h2><span class="no">05</span>热身：用分治求区间最大值</h2>
+    <p class="sub">最小的分治，看清楚三步长什么样</p>
+    <div class="cols">
+        <div class="code" style="width:1060px; font-size:27px">int a[105];
+int fmax(int l, int r) {
+<span class="line lit">     if (l == r) return a[l];</span>  <span class="cm">// 只剩 1 个：直接返回</span>
+<span class="line">    int mid = (l + r) / 2;</span>       <span class="cm">// 分：从中点切</span>
+<span class="line">    return max(fmax(l, mid), fmax(mid + 1, r));</span>
+}                  <span class="cm">// 治：递归两半   合：取较大者</span></div>
+        <ul class="pts" style="flex:1; margin-top:6px">
+            <li class="frag"><b class="t">边界</b>：<span class="mono">l == r</span>，只剩一个数</li>
+            <li class="frag"><b class="a">分</b>：<span class="mono">mid = (l + r) / 2</span></li>
+            <li class="frag"><b class="l">合</b>：<span class="mono">max(左边的答案, 右边的答案)</span></li>
+        </ul>
+    </div>
+    <div class="track"></div><div class="footer">新知讲解 · 2.2</div>
+</section>
+
+<!-- ═══════════ 7 切分树 ═══════════ -->
+<section class="slide center-v" data-note="按「下一步」：先切 3 刀（分），再合 3 层（合）。每按一次先问学生「接下来切哪里 / 哪两组该合并」。注意：切到只剩 1 个数就不用排了，这就是边界。">
+    <h2><span class="no">06</span>归并排序：先切到底，再合回来</h2>
+    <p class="sub">8 个数 [5 2 4 7 1 3 8 6] · 每按一次「下一步」走一刀</p>
+    <div class="tree" id="tree"></div>
+    <div class="dctl" style="justify-content:center">
+        <button class="btn" id="treeNext">下一步 →</button>
+        <button class="btn ghost" id="treeReset">↺ 重来</button>
+        <span class="narr" id="treeN" style="margin:0; flex:1; min-height:0; padding:12px 22px; font-size:26px"></span>
+    </div>
+    <div class="track"></div><div class="footer">新知讲解 · 2.3</div>
+</section>
+
+<!-- ═══════════ 8 怎么合 ═══════════ -->
+<section class="slide" data-note="类比：两队按身高排好的小朋友合成一队，每次「矮的先出列」。强调前提：两半已经各自有序。提问：如果两队当前一样高，先出哪队？—— 左队（相等取左，保证稳定，五级常考）。">
+    <h2><span class="no">07</span>关键一步：两个有序队伍怎么合并？</h2>
+    <p class="sub">两队小朋友都按身高排好了，合成一队 —— 每次让「矮的先出列」</p>
+    <div class="cols" style="margin-top:60px; gap:30px">
+        <div style="flex:1">
+            <div class="cells frag" style="justify-content:center"><div class="bx l">2</div><div class="bx l">5</div></div>
+            <div class="cells frag" style="justify-content:center; margin-top:34px"><div class="bx r">4</div><div class="bx r">7</div></div>
+        </div>
+        <div class="frag" style="align-self:center; font-size:70px; color:var(--amber)">→</div>
+        <div style="flex:1.3">
+            <div class="cells frag" style="justify-content:center"><div class="bx o">2</div><div class="bx o">4</div><div class="bx o">5</div><div class="bx o">7</div></div>
+            <div class="note frag" style="margin-top:40px; font-size:27px"><b>i</b> 指左队、<b>j</b> 指右队：比较 <span class="mono">a[i]</span> 和 <span class="mono">a[j]</span>，<b>小的先放进 tmp</b>，它的指针往后走一步。</div>
+        </div>
+    </div>
+    <div class="note ask frag" style="margin-top:40px; font-size:30px">两个队当前的小朋友一样高，该先出哪一队？为什么？</div>
+    <div class="track"></div><div class="footer">新知讲解 · 2.3</div>
+</section>
+
+<!-- ═══════════ 9 merge 代码 ═══════════ -->
+<section class="slide" data-note="逐行出现。重点讲两处：① 为什么先放小的；② 「<=」为什么取等号 —— 相等取左边，保证稳定。剩余两段 while 是「一队出完了，另一队直接接上」。">
+    <h2><span class="no">08</span>合并函数 merge(l, mid, r)</h2>
+    <p class="sub">[l, mid] 和 [mid+1, r] 各自有序 → 合成有序的 [l, r]</p>
+    <div class="code" style="margin-top:36px; font-size:30px; line-height:1.55">void merge(int l, int mid, int r) {
+    int i = l, j = mid + 1, k = l;         <span class="cm">// i 左队  j 右队  k 写 tmp</span>
+<span class="line frag">     while (i &lt;= mid &amp;&amp; j &lt;= r) {</span>
+<span class="line frag">         if (a[i] &lt;= a[j]) tmp[k++] = a[i++];   <span class="cm">// 相等取左 → 稳定！</span></span>
+<span class="line frag">         else              tmp[k++] = a[j++];</span>
+<span class="line frag">     }</span>
+<span class="line frag">     while (i &lt;= mid) tmp[k++] = a[i++];      <span class="cm">// 左队没出完：直接接上</span></span>
+<span class="line frag">     while (j &lt;= r)   tmp[k++] = a[j++];      <span class="cm">// 右队没出完：直接接上</span></span>
+<span class="line frag">     for (int x = l; x &lt;= r; x++) a[x] = tmp[x]; <span class="cm">// 拷回原数组</span></span>
+}</div>
+    <div class="track"></div><div class="footer">新知讲解 · 2.3</div>
+</section>
+
+<!-- ═══════════ 10 mergeSort 代码 ═══════════ -->
+<section class="slide" data-note="对照三步：分 = 算 mid；治 = 两次递归；合 = merge。追问：如果没有 l >= r return 会怎样？—— 无限递归，程序崩溃。数组下标从 1 开始。">
+    <h2><span class="no">09</span>递归拆分 mergeSort(l, r)</h2>
+    <div class="cols">
+        <div class="code" style="width:1010px; font-size:26px; line-height:1.55">int a[100005], tmp[100005];
+
+void mergeSort(int l, int r) {
+<span class="line lit">     if (l &gt;= r) return;</span>          <span class="cm">// 边界：1 个数天然有序</span>
+    int mid = (l + r) / 2;         <span class="cm">// 分</span>
+    mergeSort(l, mid);             <span class="cm">// 治：左半</span>
+    mergeSort(mid + 1, r);         <span class="cm">// 治：右半</span>
+    merge(l, mid, r);              <span class="cm">// 合</span>
+}
+int main() {
+    int n; cin &gt;&gt; n;
+    for (int i = 1; i &lt;= n; i++) cin &gt;&gt; a[i];
+    mergeSort(1, n);
+    for (int i = 1; i &lt;= n; i++) cout &lt;&lt; a[i] &lt;&lt; " ";
+}</div>
+        <ul class="pts" style="flex:1; margin-top:10px; font-size:28px">
+            <li class="frag"><b class="a">边界</b>：<span class="mono">l &gt;= r</span> —— 只剩 0 个或 1 个数，不用排</li>
+            <li class="frag"><b class="t">先递归、后 merge</b>：所以是「先切到底，再合回来」</li>
+            <li class="frag">需要 <span class="mono">tmp[]</span> 临时数组 → 空间 O(n)</li>
+        </ul>
+    </div>
+    <div class="track"></div><div class="footer">新知讲解 · 2.3</div>
+</section>
+
+<!-- ═══════════ 11 归并动画 ═══════════ -->
+<section class="slide center-v" data-note="每按一次「下一步」前先问：现在比较谁和谁？该取谁？取完哪个指针移动？第 5 步强调：一队空了，另一队剩下的直接接上。">
+    <h2><span class="no">10</span>看一遍：合并 [2, 5] 和 [4, 7]</h2>
+    <div class="demo">
+        <div class="drow"><span class="dlab l">左队 a[i]</span><div class="cells" id="mgL"></div></div>
+        <div class="drow"><span class="dlab r">右队 a[j]</span><div class="cells" id="mgR"></div></div>
+        <div class="drow" style="margin-bottom:10px"><span class="dlab o">tmp[k]</span><div class="cells" id="mgO"></div></div>
+        <div class="narr" id="mgN"></div>
+        <div class="dctl"><button class="btn" id="mgNext">下一步 →</button><button class="btn ghost" id="mgReset">↺ 重来</button><span class="stepno" id="mgS"></span></div>
+    </div>
+    <div class="track"></div><div class="footer">新知讲解 · 2.3</div>
+</section>
+
+<!-- ═══════════ 12 O(n log n) ═══════════ -->
+<section class="slide" data-note="带学生数格子：每一行 = 一层合并，每个数都被放一次 = n 个格子；一共有 log n 行。所以总数 = n × log n。强调：归并排序最坏也是 O(n log n)，有保证。">
+    <h2><span class="no">11</span>为什么是 O(n log n)？</h2>
+    <p class="sub">n = 16 个数 · 每一行是「一层合并」，数一数一共几个格子</p>
+    <div style="display:flex; gap:60px; margin-top:40px; align-items:flex-start">
+        <div style="flex:1" id="logGrid"></div>
+        <div style="width:640px">
+            <div class="note frag" style="font-size:29px">每一层：每个数恰好被放进 tmp <b>一次</b> → <b class="t">O(n)</b> 个格子</div>
+            <div class="note frag" style="font-size:29px; margin-top:18px">一共 <b class="a">log₂n 层</b>：16 → 8 → 4 → 2 → 1</div>
+            <div class="note frag" style="font-size:36px; margin-top:26px; text-align:center; border-color:var(--amber)">O(n) × log n 层 = <b>O(n log n)</b></div>
+        </div>
+    </div>
+    <div class="track"></div><div class="footer">新知讲解 · 2.4</div>
+</section>
+
+<!-- ═══════════ 13 快排思路 ═══════════ -->
+<section class="slide" data-note="和归并对比：归并「随便切、认真合」，快排「认真切、不用合」。基准取中间位置的值。划分目标：左边都 ≤ pivot，右边都 ≥ pivot。">
+    <h2><span class="no">12</span>快速排序：换一种切法</h2>
+    <p class="sub">归并是「随便切、认真合」；快排是「认真切、不用合」</p>
+    <div class="cols" style="margin-top:44px">
+        <ul class="pts" style="flex:1; font-size:31px">
+            <li class="frag"><b class="a">选基准 pivot</b>：取中间位置的值</li>
+            <li class="frag"><b class="t">划分</b>：整理成「左边都 ≤ pivot，右边都 ≥ pivot」</li>
+            <li class="frag"><b class="l">递归</b>排左右两段</li>
+            <li class="frag"><b class="a">没有「合」</b>：划分完，整体自然有序</li>
+        </ul>
+        <div style="width:760px">
+            <div class="cells frag" style="justify-content:center"><div class="bx l">≤</div><div class="bx l">≤</div><div class="bx pv" style="margin:0 20px">pivot</div><div class="bx r">≥</div><div class="bx r">≥</div></div>
+            <div class="note frag" style="margin-top:40px; font-size:27px">划分后，pivot <b>左边都不比它大</b>，<b>右边都不比它小</b> —— 它的位置就「差不多定了」。</div>
+        </div>
+    </div>
+    <div class="track"></div><div class="footer">新知讲解 · 2.5</div>
+</section>
+
+<!-- ═══════════ 14 快排代码 ═══════════ -->
+<section class="slide" data-note="逐段出现。让学生自己找：边界在哪（l >= r）？「合」在哪？（没有）。i 往右找 ≥ pivot 的，j 往左找 ≤ pivot 的，没交叉就交换。递归用 qsort(l, j) 和 qsort(j+1, r)。">
+    <h2><span class="no">13</span>快速排序代码</h2>
+    <div class="code" style="margin-top:30px; font-size:28px; line-height:1.55">void qsort(int a[], int l, int r) {
+    if (l &gt;= r) return;                         <span class="cm">// 边界</span>
+    int pivot = a[(l + r) / 2];                  <span class="cm">// 基准：中间位置的值</span>
+    int i = l - 1, j = r + 1;
+<span class="line frag">     while (i &lt; j) {</span>
+<span class="line frag">         do i++; while (a[i] &lt; pivot);         <span class="cm">// i 向右，找第一个 ≥ pivot 的</span></span>
+<span class="line frag">         do j--; while (a[j] &gt; pivot);         <span class="cm">// j 向左，找第一个 ≤ pivot 的</span></span>
+<span class="line frag">         if (i &lt; j) swap(a[i], a[j]);        <span class="cm">// 一个该去左、一个该去右 → 交换</span></span>
+<span class="line frag">     }</span>
+<span class="line frag">     qsort(a, l, j);                           <span class="cm">// 递归排左边</span></span>
+<span class="line frag">     qsort(a, j + 1, r);                       <span class="cm">// 递归排右边 —— 没有 merge！</span></span>
+}</div>
+    <div class="track"></div><div class="footer">新知讲解 · 2.5</div>
+</section>
+
+<!-- ═══════════ 15 快排划分动画 ═══════════ -->
+<section class="slide center-v" data-note="每步先问「i 停在哪？j 停在哪？要不要交换？」再按下一步。结束强调：pivot=2 左边只有它自己，右边 [5,4,7] 接着递归。完整递归过程可打开同目录的《归并排序与快速排序_动画演示.html》。">
+    <h2><span class="no">14</span>看一趟划分：[5, 2, 4, 7]</h2>
+    <p class="sub">pivot = a[(0 + 3) / 2] = a[1] = 2</p>
+    <div class="demo">
+        <div class="drow" style="justify-content:center; margin-top:20px; margin-bottom:50px"><div class="cells" id="qsArr"></div></div>
+        <div class="narr" id="qsN"></div>
+        <div class="dctl"><button class="btn" id="qsNext">下一步 →</button><button class="btn ghost" id="qsReset">↺ 重来</button><span class="stepno" id="qsS"></span></div>
+    </div>
+    <div class="track"></div><div class="footer">新知讲解 · 2.5</div>
+</section>
+
+<!-- ═══════════ 16 对比 ═══════════ -->
+<section class="slide" data-note="四行逐行出现，每出一行让学生说理由。口诀：归并「稳、费空间、最坏有保证」；快排「快、省空间、最坏 O(n²)、不稳定」。">
+    <h2><span class="no">15</span>归并排序 vs 快速排序</h2>
+    <p class="sub">五级选择题高频 · 一行一行对比</p>
+    <table style="margin-top:30px; font-size:32px">
+        <tr><th style="width:26%"></th><th>归并排序</th><th>快速排序</th></tr>
+        <tr class="frag"><td>时间复杂度</td><td>O(n log n) <b>最坏也有保证</b></td><td>期望 O(n log n)，<span class="bad">最坏 O(n²)</span></td></tr>
+        <tr class="frag"><td>空间复杂度</td><td>O(n) 临时数组</td><td><b>O(log n)</b> 递归栈，原地排序</td></tr>
+        <tr class="frag"><td>稳定性</td><td><b>稳定</b>（相等取左）</td><td><span class="bad">不稳定</span></td></tr>
+        <tr class="frag"><td>实际速度</td><td>稍慢（要拷贝）</td><td><b>通常更快</b></td></tr>
+    </table>
+    <div class="note frag" style="margin-top:34px; font-size:30px; text-align:center">记忆：归并<b>「稳」</b>，快排<b>「快」</b>；快排最坏什么时候出现？—— 每次都选到最大或最小值当基准</div>
+    <div class="track"></div><div class="footer">新知讲解 · 2.5</div>
+</section>
+
+<!-- ═══════════ 17-19 抢答 ═══════════ -->
+<section class="slide quiz" data-note="先举手报选项，再点按钮。点错不要急着否定，让另一个学生说理由，再看解析。">
+    <div class="trophy">🥇</div>
+    <h2><span class="no">16</span>抢答 ①</h2>
+    <div class="qq">归并排序的时间复杂度是？</div>
+    <div class="opts">
+        <button class="opt" data-a="0">A. O(n)</button><button class="opt" data-a="0">B. O(n log n)</button>
+        <button class="opt" data-a="0">C. O(n²)</button><button class="opt" data-a="0">D. O(2ⁿ)</button>
+    </div>
+    <div class="ans" data-ans="B" data-exp="log n 层合并 × 每层 O(n)。"></div>
+    <div class="track"></div><div class="footer">GESP 抢答 1 / 3</div>
+</section>
+<section class="slide quiz" data-note="判断题。追问：最坏时每次只解决掉 1 个数，要递归几层？（n 层）→ n 层 × O(n) = O(n²)，让学生自己推。">
+    <div class="trophy">🥈</div>
+    <h2><span class="no">17</span>抢答 ②</h2>
+    <div class="qq">判断：快速排序在最坏情况下（每次基准都选到当前段的最大或最小值），时间复杂度退化为 O(n²)。</div>
+    <div class="opts">
+        <button class="opt" data-a="1">✓ 正确</button><button class="opt" data-a="0">✗ 错误</button>
+    </div>
+    <div class="ans" data-ans="✓" data-exp="每次只切掉 1 个元素，退化成 n 层 × O(n) 划分。"></div>
+    <div class="track"></div><div class="footer">GESP 抢答 2 / 3</div>
+</section>
+<section class="slide quiz" data-note="回头指第 08 页 merge 代码里的「a[i] <= a[j]」，让学生自己说出「相等取左 → 稳定」。">
+    <div class="trophy">🥉</div>
+    <h2><span class="no">18</span>抢答 ③</h2>
+    <div class="qq">下列哪个排序算法是<b style="color:var(--amber)">稳定</b>的（相等元素排序后相对顺序不变）？</div>
+    <div class="opts">
+        <button class="opt" data-a="0">A. 快速排序</button><button class="opt" data-a="1">B. 归并排序</button>
+        <button class="opt" data-a="0">C. 选择排序</button><button class="opt" data-a="0">D. 堆排序</button>
+    </div>
+    <div class="ans" data-ans="B" data-exp="归并合并时「相等取左边」；快排的划分会跨越交换相等元素。"></div>
+    <div class="track"></div><div class="footer">GESP 抢答 3 / 3</div>
+</section>
+
+<!-- ═══════════ 20 进阶 ═══════════ -->
+<section class="slide" data-note="逆序对只做预告：合并时右边的数先被取走，说明左边剩下的都比它大 —— 一次贡献 mid - i + 1 对。自检三问让学生抄到笔记本。练习 5（交换次数）让学生体验。">
+    <h2><span class="no">19</span>进阶：归并还能数「逆序对」</h2>
+    <div class="cols">
+        <div style="flex:1">
+            <div class="cells frag" style="justify-content:center"><div class="bx l">5</div><div class="bx l">8</div><div class="bx r pk">4</div></div>
+            <div class="note frag" style="margin-top:44px; font-size:28px">合并时右边的 <b>4</b> 先被取走 → 左边还没取走的 <b>5、8</b> 都比它大 → 它们都是<b>逆序对</b>，一次贡献 <span class="mono">mid - i + 1</span> 个。</div>
+        </div>
+        <div style="width:760px">
+            <p class="sub" style="font-size:30px; color:var(--ink); margin-bottom:18px">📋 分治解题自检三问（抄下来）</p>
+            <ul class="pts">
+                <li class="frag">能不能<b class="t">切</b>？规模减半、切法自然</li>
+                <li class="frag">什么时候<b class="a">停</b>？只剩 1 个 / 空区间</li>
+                <li class="frag">两半怎么<b class="l">拼</b>？max？求和？合并？</li>
+            </ul>
+        </div>
+    </div>
+    <div class="track"></div><div class="footer">进阶扩展</div>
+</section>
+
+<!-- ═══════════ 21 小结 ═══════════ -->
+<section class="slide" data-note="让学生用三句话复述「分 / 治 / 合」，再逐条出现核对。">
+    <h2><span class="no">20</span>今天学到了什么？</h2>
+    <ul class="pts" style="margin-top:44px; font-size:34px">
+        <li class="frag"><b class="a">分治三步</b>：分（对半切）→ 治（递归解决）→ 合（拼答案）</li>
+        <li class="frag"><b class="a">归并排序</b>：O(n log n) · 稳定 · 需要 O(n) 辅助数组</li>
+        <li class="frag"><b class="a">快速排序</b>：期望 O(n log n) · 最坏 O(n²) · 原地 · 不稳定</li>
+        <li class="frag"><b class="t">复杂度来源</b>：log n 层 × 每层 O(n)</li>
+    </ul>
+    <div class="note frag" style="margin-top:40px; font-size:34px; text-align:center; border-color:var(--amber)">下节课：分治综合 —— 最大子段和 · 逆序对 · 稳定排序实战</div>
+    <div class="track"></div><div class="footer">课堂小结</div>
+</section>
+
+<!-- ═══════════ 22 作业 ═══════════ -->
+<section class="slide" data-note="布置上机：A 组基础、C 组核心（C1 划分、C5 合并必做）、E 组进阶。提醒先在动画演示页复习再写代码。">
+    <h2><span class="no">21</span>课后作业：按这条路线走</h2>
+    <p class="sub">配套 OJ 第 15 章 · 课堂练习</p>
+    <div class="path frag"><span class="pchip">A 最大的石头堆</span><span class="parr" style="color:var(--dim); font-size:30px">→</span><span class="pchip">B2 身高站队</span><span style="color:var(--dim); font-size:30px">→</span><span class="pchip">C3 汉诺塔步数</span><span style="color:var(--dim); font-size:30px">→</span><span class="pchip">C4 二分查找模拟器</span></div>
+    <div class="path frag"><span class="pchip hard">C1 划分大赛</span><span style="color:var(--dim); font-size:30px">→</span><span class="pchip hard">C2 第 k 小的编号</span><span style="color:var(--dim); font-size:30px">→</span><span class="pchip hard">C5 合并有序序列<i>必做</i></span></div>
+    <div class="path frag"><span class="pchip" style="border-color:var(--coral); color:var(--coral); background:rgba(255,107,107,.08)">D 队伍是否排好序</span><span style="color:var(--dim); font-size:30px">→</span><span class="pchip" style="border-color:var(--coral); color:var(--coral); background:rgba(255,107,107,.08)">E 交换次数<i>进阶·逆序对</i></span></div>
+    <div class="note frag" style="margin-top:44px; font-size:30px">复习资料：同目录《归并排序与快速排序_动画演示.html》—— 自己输入数据，看递归树怎么长出来。</div>
+    <div class="track"></div><div class="footer">课后作业</div>
+</section>
+
+</main>
+</div>
+
+<div id="notes"><div class="nh">📝 教师讲稿（按 T 或点「讲稿」关闭）</div><div id="notesBody"></div></div>
+<div class="deck-controls">
+    <button id="prev" title="上一页">‹</button>
+    <span id="pageNo">1 / 22</span>
+    <button id="next" title="下一页">›</button>
+    <div id="progress"><div id="progressBar"></div></div>
+    <button class="tb" id="tocBtn">目录</button>
+    <button class="tb" id="notesBtn">讲稿 T</button>
+</div>
+
+<script>
+/* ===========================================
+   控制器：缩放舞台 + 分步揭示 + 键盘/鼠标/滚轮/触摸
+   =========================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const stage = $('#deckStage'), slides = $$('.slide');
+let cur = 0;
+
+function fit() {
+    const f = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(${(innerWidth - 1920 * f) / 2}px, ${(innerHeight - 1080 * f) / 2}px) scale(${f})`;
+}
+addEventListener('resize', fit); fit();
+
+function frags(s) { return $$('.frag', s); }
+function show(i, revealAll = true) {
+    cur = Math.max(0, Math.min(i, slides.length - 1));
+    slides.forEach((s, k) => s.classList.toggle('active', k === cur));
+    const s = slides[cur];
+    // 重新触发入场动画
+    $$('.a', s).forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+    frags(s).forEach(f => f.classList.toggle('on', revealAll));
+    if (revealAll) countUp(s);
+    $('#pageNo').textContent = `${cur + 1} / ${slides.length}`;
+    $('#progressBar').style.width = ((cur + 1) / slides.length * 100) + '%';
+    $('#notesBody').textContent = s.dataset.note || '';
+}
+function next() {
+    const f = frags(slides[cur]).find(x => !x.classList.contains('on'));
+    if (f) { f.classList.add('on'); countUp(f); } else show(cur + 1, false);
+}
+function prev() {
+    const on = frags(slides[cur]).filter(x => x.classList.contains('on'));
+    if (on.length) on[on.length - 1].classList.remove('on'); else show(cur - 1, true);
+}
+function countUp(root) {
+    $$('[data-count]', root).forEach(el => {
+        const to = +el.dataset.count, t0 = performance.now();
+        (function tick(t) {
+            const p = Math.min(1, (t - t0) / 1800), v = Math.round(to * (1 - Math.pow(1 - p, 3)));
+            el.textContent = to >= 1e8 ? (v / 1e8).toFixed(1) + ' 亿' : v.toLocaleString();
+            if (p < 1) requestAnimationFrame(tick);
+        })(t0);
+    });
+}
+addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') show(0, false);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 't' || e.key === 'T') toggleNotes();
+});
+stage.addEventListener('click', e => { if (!e.target.closest('button')) next(); });
+let lastWheel = 0;
+addEventListener('wheel', e => { if (Date.now() - lastWheel < 500) return; lastWheel = Date.now(); e.deltaY > 0 ? next() : prev(); }, { passive: true });
+let sx = 0;
+addEventListener('touchstart', e => sx = e.touches[0].clientX, { passive: true });
+addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 60) dx < 0 ? next() : prev(); }, { passive: true });
+$('#next').onclick = next; $('#prev').onclick = prev;
+function toggleNotes() { $('#notes').classList.toggle('show'); $('#notesBtn').classList.toggle('on'); }
+$('#notesBtn').onclick = toggleNotes;
+$('#tocBtn').onclick = () => {
+    const list = slides.map((s, i) => `${i + 1}. ${$('h2', s)?.textContent.trim() || '封面'}`).join('\n');
+    const n = +prompt('输入页码跳转：\n' + list) || 0;
+    if (n) show(n - 1);
+};
+show(0, false);
+
+/* ===========================================
+   抢答
+   =========================================== */
+$$('.quiz').forEach(q => {
+    const ans = $('.ans', q), opts = $$('.opt', q);
+    opts.forEach(b => b.onclick = () => {
+        const ok = b.dataset.a === '1';
+        b.classList.add(ok ? 'correct' : 'wrong');
+        opts.forEach(o => o.disabled = true);
+        if (ok) { ans.innerHTML = `答案：<b>${ans.dataset.ans}</b>　${ans.dataset.exp}`; ans.classList.add('show'); }
+    });
+});
+
+/* ===========================================
+   切分树：[5 2 4 7 1 3 8 6]
+   =========================================== */
+const T0 = [5, 2, 4, 7, 1, 3, 8, 6];
+const sorted = a => [...a].sort((x, y) => x - y);
+const split = a => a.length === 1 ? [[a]] : [split(a.slice(0, a.length / 2)), split(a.slice(a.length / 2))].flat();
+function levelArrays(d) { return Array.from({ length: 1 << d }, (_, g) => T0.slice(g * (8 >> d), (g + 1) * (8 >> d))); }
+const treeEl = $('#tree'), treeN = $('#treeN');
+let tStep = 0;
+const T_MAX = 6;
+function renderTree() {
+    // 0~3 步：往下切；4~6 步：从底往上一层一层合并（第 3-h 层排好）
+    const dividing = tStep <= 3, d = Math.min(3, tStep), h = Math.max(0, tStep - 3);
+    let html = '';
+    for (let k = 0; k <= 3; k++) {
+        const groups = levelArrays(k), isSorted = !dividing && k === 3 - h;
+        const mark = dividing ? (k === d ? '👉 ' : '') : (isSorted ? '✨ ' : '');
+        html += `<div class="trow"><span class="tlabel">${mark}${['8 个数', '切 1 刀', '切 2 刀', '切 3 刀'][k]}</span>` +
+            groups.map(g => `<div class="grp ${k > 0 ? 'box' : ''} ${isSorted ? 'sorted' : ''}">` +
+                (isSorted ? sorted(g) : g).map(v => `<div class="bx sm ${dividing && k > d ? 'dim' : ''}">${v}</div>`).join('') + `</div>`).join('') + `</div>`;
+    }
+    treeEl.innerHTML = html;
+    const msgs = ['一开始：8 个数乱成一团。按「下一步」切第一刀。',
+        '分：从中间切一刀 → 左半 [5 2 4 7]，右半 [1 3 8 6]。',
+        '分：每一半再切 → 四组，每组 2 个数。',
+        '分：再切 → 每组只剩 1 个数。1 个数天然有序，这就是边界，不用再排了！',
+        '合：相邻两组两两合并 → [2 4] [5 7] [1 3] [6 8]。',
+        '合：再合并 → [2 4 5 7] 和 [1 3 6 8]。',
+        '合：最后一次合并 → [1 2 3 4 5 6 7 8] ✅ 排好了！'];
+    treeN.innerHTML = msgs[tStep];
+    $('#treeNext').disabled = tStep >= T_MAX;
+    $('#treeReset').disabled = tStep === 0;
+}
+$('#treeNext').onclick = () => { if (tStep < T_MAX) { tStep++; renderTree(); } };
+$('#treeReset').onclick = () => { tStep = 0; renderTree(); };
+renderTree();
+
+/* ===========================================
+   归并动画：[2,5] + [4,7]
+   =========================================== */
+const mgL = [2, 5], mgR = [4, 7];
+const mgSteps = [
+    { i: 0, j: 0, out: [], n: 'i 指向左队的 <b>2</b>，j 指向右队的 <b>4</b>。谁小？' },
+    { i: 1, j: 0, out: [2], n: '2 &lt; 4，取 <b>2</b> 放进 tmp；左队的 i 往右走一步。' },
+    { i: 1, j: 1, out: [2, 4], n: '5 &gt; 4，取 <b>4</b> 放进 tmp；右队的 j 往右走一步。' },
+    { i: 2, j: 1, out: [2, 4, 5], n: '5 &lt; 7，取 <b>5</b> 放进 tmp；<b>左队出完了</b>（i 越过队尾）。' },
+    { i: 2, j: 2, out: [2, 4, 5, 7], n: '左队空了，右队剩下的 <b>7</b> 直接接上 → tmp = [2 4 5 7] ✅' }
+];
+let mgI = 0;
+function renderMg() {
+    const s = mgSteps[mgI];
+    const cell = (v, cls, pt) => `<div class="bx ${cls}">${v}${pt ? `<span class="pt ${pt === 'j' ? 'j' : ''}">${pt}</span>` : ''}</div>`;
+    $('#mgL').innerHTML = mgL.map((v, k) => cell(v, k < s.i ? 'l dim' : (k === s.i ? 'l pk' : 'l'), k === s.i ? 'i' : '')).join('');
+    $('#mgR').innerHTML = mgR.map((v, k) => cell(v, k < s.j ? 'r dim' : (k === s.j ? 'r pk' : 'r'), k === s.j ? 'j' : '')).join('');
+    $('#mgO').innerHTML = [0, 1, 2, 3].map(k => k < s.out.length ? cell(s.out[k], 'o') : cell('', '')).join('');
+    $('#mgN').innerHTML = s.n; $('#mgS').textContent = `${mgI + 1} / ${mgSteps.length}`;
+    $('#mgNext').disabled = mgI >= mgSteps.length - 1; $('#mgReset').disabled = mgI === 0;
+}
+$('#mgNext').onclick = () => { if (mgI < mgSteps.length - 1) { mgI++; renderMg(); } } ;
+$('#mgReset').onclick = () => { mgI = 0; renderMg(); };
+renderMg();
+
+/* ===========================================
+   复杂度网格
+   =========================================== */
+$('#logGrid').innerHTML = [0, 1, 2, 3].map(r =>
+    `<div class="grow"><span class="gl">第 ${r + 1} 层</span><div class="grid16">${'<div class="gcell"></div>'.repeat(16)}</div><span class="gr">n = 16 个格子</span></div>`
+).join('') + `<div class="grow"><span class="gl">…</span><div style="text-align:center; font: 700 26px 'JetBrains Mono'; color: var(--dim)">一直数到 log₂n 层</div><span class="gr"></span></div>`;
+// 每行是一个 frag（由控制器逐行揭示）
+$$('.grow', $('#logGrid')).slice(0, 4).forEach(r => r.classList.add('frag'));
+
+/* ===========================================
+   快排划分动画：[5,2,4,7] pivot=2
+   =========================================== */
+const qsSteps = [
+    { a: [5, 2, 4, 7], i: -1, j: 4, n: 'pivot = a[(0+3)/2] = a[1] = <b>2</b>。i 从 -1、j 从 4 出发，向中间靠。' },
+    { a: [5, 2, 4, 7], i: 0, j: 4, n: 'i 向右走，停在第一个 <b>≥ 2</b> 的数：<b>5</b>。' },
+    { a: [5, 2, 4, 7], i: 0, j: 1, n: 'j 向左走，跳过 7、4，停在第一个 <b>≤ 2</b> 的数：<b>2</b>。' },
+    { a: [2, 5, 4, 7], i: 0, j: 1, sw: true, n: 'i &lt; j，交换 a[0] 和 a[1] → <b>2 去左边，5 去右边</b>。' },
+    { a: [2, 5, 4, 7], i: 1, j: 0, n: '再走：i 停在 5，j 停在 2 —— <b>i &gt; j 交叉</b>，这一趟划分结束。' },
+    { a: [2, 5, 4, 7], i: null, j: null, n: '左段 [2] 都 ≤ 2，右段 [5 4 7] 都 ≥ 2。接着<b>递归排两边</b>，不需要合并！' }
+];
+let qsI = 0;
+function renderQs() {
+    const s = qsSteps[qsI];
+    $('#qsArr').innerHTML = s.a.map((v, k) => {
+        let cls = '', pt = '';
+        if (s.sw && (k === 0 || k === 1)) cls = 'o';
+        if (s.i !== null && k === s.i) { cls = 'pk'; pt = 'i'; }
+        if (s.j !== null && k === s.j && k !== s.i) { cls = 'pk'; pt = 'j'; }
+        if (k === 1 && !s.sw && qsI < 3) cls = 'pv';
+        const cap = (k === 1 && s.a[1] === 2) ? '<span class="cap">pivot</span>' : '';
+        return `<div class="bx ${cls}">${v}${cap}${pt ? `<span class="pt ${pt}">${pt}</span>` : ''}</div>`;
+    }).join('');
+    $('#qsN').innerHTML = s.n; $('#qsS').textContent = `${qsI + 1} / ${qsSteps.length}`;
+    $('#qsNext').disabled = qsI >= qsSteps.length - 1; $('#qsReset').disabled = qsI === 0;
+}
+$('#qsNext').onclick = () => { if (qsI < qsSteps.length - 1) { qsI++; renderQs(); } };
+$('#qsReset').onclick = () => { qsI = 0; renderQs(); };
+renderQs();
+</script>
+</body>
+</html>
