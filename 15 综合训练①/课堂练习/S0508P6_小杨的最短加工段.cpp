@@ -38,15 +38,15 @@ int main() {
         cout << -1 << "\n";
         return 0;
     }
-    int left = 1, right = n;
+    int l = 1, r = n;     // 二分段长，闭区间 [l, r]
     int ans = -1;
-    while (left <= right) {          // 闭区间 [left, right]
-        int mid = left + (right - left) / 2;
+    while (l <= r) {
+        int mid = l + (r - l) / 2;
         if (check(mid)) {
             ans = mid;        // mid 可行，记录答案，尝试更小
-            right = mid - 1;
+            r = mid - 1;
         } else {
-            left = mid + 1;   // mid 不可行，需要更大
+            l = mid + 1;      // mid 不可行，需要更大
         }
     }
     cout << ans << "\n";

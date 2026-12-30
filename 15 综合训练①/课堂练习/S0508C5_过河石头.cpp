@@ -52,15 +52,15 @@ int main() {
         cin >> x[i];
     }
     sort(x, x + n);   // 石头位置升序（题目保证互不相同，但排序更稳妥）
-    ll left = 1, right = L;
+    ll l = 1, r = L;      // 二分跳跃距离，闭区间 [l, r]
     ll ans = -1;
-    while (left <= right) {          // 闭区间 [left, right]
-        ll mid = left + (right - left) / 2;
+    while (l <= r) {
+        ll mid = l + (r - l) / 2;
         if (check(mid)) {
             ans = mid;        // mid 可行，记录答案，尝试更小
-            right = mid - 1;
+            r = mid - 1;
         } else {
-            left = mid + 1;   // mid 不可行，需要更大
+            l = mid + 1;      // mid 不可行，需要更大
         }
     }
     cout << ans << "\n";

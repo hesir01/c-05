@@ -34,20 +34,20 @@ int main() {
     ios::sync_with_stdio(false);
     cin.tie(0);
     cin >> n >> k;
-    ll left = 0, right = 0, ans = -1;
+    ll l = 0, r = 0, ans = -1;
     for (int i = 0; i < n; ++i) {
         cin >> a[i];
-        left = max(left, a[i]);   // 下界：最重的一件
-        right += a[i];            // 上界：全部重量之和
+        l = max(l, (ll)a[i]);    // 下界：最重的一件
+        r += a[i];               // 上界：全部重量之和
     }
-    // 二分最小可行的最大载量（闭区间 [left, right]）
-    while (left <= right) {
-        ll mid = left + (right - left) / 2;
+    // 二分最小可行的最大载量，闭区间 [l, r]
+    while (l <= r) {
+        ll mid = l + (r - l) / 2;
         if (check(mid)) {
             ans = mid;            // mid 可行，记录答案，尝试更小的上限
-            right = mid - 1;
+            r = mid - 1;
         } else {
-            left = mid + 1;       // mid 不可行，必须更大
+            l = mid + 1;          // mid 不可行，必须更大
         }
     }
     cout << ans << "\n";
