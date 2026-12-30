@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>综合训练① · 第 15 章 动画课件</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap">
+
+<style>
+/* ===========================================
+   主题：深夜厨房（与第 14 章课件同款视觉）
+   =========================================== */
+:root {
+    --bg: #15101f;
+    --bg2: #221934;
+    --ink: #f4ead8;
+    --dim: #9a93ad;
+    --amber: #ffb703;
+    --teal: #2ec4b6;
+    --lav: #a48bff;
+    --coral: #ff6b6b;
+    --line: rgba(244,234,216,.22);
+    --card: rgba(244,234,216,.06);
+    --stage-bg: #09060f;
+    --slide-bg: radial-gradient(1200px 700px at 78% 18%, #2a1d44 0%, transparent 60%), linear-gradient(160deg, #15101f 0%, #1c152b 100%);
+    --ease: cubic-bezier(.16,1,.3,1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--stage-bg); }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; }
+.deck-stage {
+    position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+    overflow: hidden; transform-origin: 0 0; background: var(--slide-bg);
+}
+.slide {
+    position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+    visibility: hidden; opacity: 0; pointer-events: none; background: var(--slide-bg);
+    padding: 72px 96px;
+}
+.slide.active { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+img, svg { max-width: 100%; }
+
+@media print {
+    html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+    .deck-viewport { position: static; overflow: visible; }
+    .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+    .slide { position: relative; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; break-after: page; }
+    .frag { opacity: 1 !important; transform: none !important; }
+    .deck-controls, #notes { display: none !important; }
+}
+
+/* ---------- 排版 ---------- */
+h1, h2 { font-family: 'Noto Serif SC', serif; }
+h2 { font-size: 60px; color: var(--ink); letter-spacing: 2px; line-height: 1.2; }
+h2 .no { color: var(--amber); font: 700 34px 'JetBrains Mono', monospace; vertical-align: 14px; margin-right: 16px; }
+h2 .en { font: 500 26px 'JetBrains Mono', monospace; color: var(--dim); margin-left: 18px; vertical-align: 16px; letter-spacing: 0; }
+.sub { color: var(--dim); font-size: 28px; margin-top: 8px; font-family: 'Noto Sans SC', sans-serif; }
+p, li, td, th, .btn, .narr { font-family: 'Noto Sans SC', sans-serif; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+b.t { color: var(--teal); } b.a { color: var(--amber); } b.c { color: var(--coral); } b.l { color: var(--lav); }
+
+.track {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 56px;
+    background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 46px) 0 50px / 100% 3px no-repeat;
+    opacity: .4;
+}
+.footer { position: absolute; left: 96px; bottom: 64px; color: var(--dim); font: 500 21px 'Noto Sans SC'; letter-spacing: 3px; }
+.hint { position: absolute; right: 96px; bottom: 64px; color: var(--dim); font: 500 20px 'JetBrains Mono'; opacity: .7; }
+
+/* ---------- 入场动画与分步揭示 ---------- */
+@keyframes pop   { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
+@keyframes drift { from { opacity: 0; transform: translateX(-56px); } to { opacity: 1; transform: none; } }
+@keyframes rise  { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: none; } }
+@keyframes grow  { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: none; } }
+@keyframes glow  { 0%,100% { box-shadow: 0 0 0 rgba(255,183,3,0); } 50% { box-shadow: 0 0 30px rgba(255,183,3,.6); } }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.a { animation-duration: .6s; animation-timing-function: var(--ease); animation-fill-mode: both; animation-delay: var(--d, 0s); }
+.slide.active .a-pop   { animation-name: pop; }
+.slide.active .a-drift { animation-name: drift; }
+.slide.active .a-rise  { animation-name: rise; }
+.slide.active .a-grow  { animation-name: grow; transform-origin: left center; }
+.slide.active .a-glow  { animation-name: glow; animation-duration: 2.2s; animation-iteration-count: 3; }
+.frag { opacity: 0; transform: translateY(26px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+.frag.on { opacity: 1; transform: none; }
+
+/* ---------- 组件 ---------- */
+.cols { display: flex; gap: 64px; align-items: flex-start; margin-top: 40px; }
+ul.pts { list-style: none; font-size: 30px; line-height: 1.6; color: var(--ink); }
+ul.pts li { padding-left: 40px; position: relative; margin-bottom: 22px; }
+ul.pts li::before { content: '▸'; position: absolute; left: 4px; color: var(--amber); font-weight: 700; }
+.note { border: 2px solid var(--line); border-radius: 16px; background: var(--card); padding: 22px 30px; color: var(--ink); font-size: 27px; line-height: 1.6; }
+.note.ask { border-color: rgba(255,183,3,.55); background: rgba(255,183,3,.08); }
+.note.ask::before { content: '🙋 提问  '; color: var(--amber); font-weight: 700; }
+.note b { color: var(--amber); }
+.code {
+    font: 400 28px/1.7 'JetBrains Mono', monospace; color: var(--ink);
+    background: rgba(0,0,0,.4); border-left: 6px solid var(--amber); border-radius: 12px; padding: 24px 34px; white-space: pre;
+}
+.code .cm { color: var(--dim); }
+.code .kw { color: var(--teal); }
+.code .hl { color: var(--amber); font-weight: 700; }
+.code .lv { color: var(--lav); }
+.code .line { display: inline; border-radius: 6px; padding: 0 10px; margin: 0 -10px; transition: background .4s; }
+.code .line.lit { background: rgba(255,183,3,.2); }
+table { border-collapse: collapse; width: 100%; font-size: 29px; }
+th, td { border-bottom: 2px solid var(--line); padding: 16px 26px; text-align: left; color: var(--ink); }
+th { color: var(--amber); font-weight: 700; background: rgba(255,183,3,.07); }
+td b { color: var(--teal); } td .bad { color: var(--coral); font-weight: 700; }
+
+/* 数字卡片 */
+.cells { display: flex; gap: 14px; }
+.bx {
+    position: relative; width: 150px; height: 110px; border-radius: 16px;
+    display: grid; place-items: center; font: 700 52px 'JetBrains Mono'; color: var(--ink);
+    background: var(--card); border: 3px solid var(--line); transition: all .35s var(--ease);
+}
+.bx.l { border-color: var(--teal); background: rgba(46,196,182,.14); }
+.bx.r { border-color: var(--lav); background: rgba(164,139,255,.16); }
+.bx.o { border-color: var(--amber); background: rgba(255,183,3,.16); color: var(--amber); }
+.bx.pk { border-color: var(--coral); background: rgba(255,107,107,.22); transform: translateY(-8px); }
+.bx.dim { opacity: .28; }
+.bx.sm { width: 110px; height: 84px; font-size: 38px; }
+.bx .cap { position: absolute; top: -46px; left: 50%; transform: translateX(-50%); font: 700 22px 'Noto Sans SC'; color: var(--amber); white-space: nowrap; }
+
+/* 单调数轴 chip */
+.chips { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.chip {
+    width: 92px; height: 78px; border-radius: 14px; display: grid; place-items: center;
+    font: 700 36px 'JetBrains Mono'; border: 3px solid var(--line); background: var(--card); color: var(--dim);
+    transition: all .3s var(--ease); position: relative;
+}
+.chip em { position: absolute; top: -34px; left: 0; right: 0; text-align: center; font: 700 20px 'JetBrains Mono'; font-style: normal; color: var(--dim); }
+.chip.ok   { border-color: var(--teal); background: rgba(46,196,182,.18); color: var(--teal); }
+.chip.no   { border-color: var(--coral); background: rgba(255,107,107,.18); color: var(--coral); }
+.chip.cut  { border-color: var(--amber); box-shadow: 0 0 26px rgba(255,183,3,.5); transform: translateY(-8px); }
+.vdiv { width: 4px; height: 78px; border-radius: 2px; background: var(--amber); box-shadow: 0 0 20px rgba(255,183,3,.6); }
+
+/* 演示舞台 */
+.demo { border: 2px solid var(--line); border-radius: 20px; background: rgba(0,0,0,.25); padding: 36px 48px 24px; margin-top: 26px; }
+.drow { display: flex; align-items: center; gap: 24px; margin-bottom: 40px; }
+.dlab { width: 170px; flex: none; font: 700 26px 'JetBrains Mono'; color: var(--dim); text-align: right; }
+.dlab.l { color: var(--teal); } .dlab.r { color: var(--lav); } .dlab.o { color: var(--amber); }
+.narr { margin-top: 14px; padding: 16px 26px; border-radius: 14px; border: 2px dashed var(--amber); background: rgba(255,183,3,.07); font-size: 28px; line-height: 1.55; min-height: 72px; color: var(--ink); }
+.narr b { color: var(--amber); }
+.dctl { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+.btn {
+    border: 2px solid var(--amber); color: var(--amber); background: rgba(255,183,3,.08);
+    border-radius: 999px; padding: 12px 30px; font-size: 25px; font-weight: 700; cursor: pointer; transition: all .2s;
+}
+.btn:hover { background: var(--amber); color: var(--bg); transform: translateY(-2px); }
+.btn.ghost { border-color: var(--line); color: var(--dim); background: none; }
+.btn.ghost:hover { background: var(--card); color: var(--ink); transform: none; }
+.btn:disabled { opacity: .35; cursor: default; transform: none; }
+.stepno { font: 700 24px 'JetBrains Mono'; color: var(--dim); margin-left: auto; }
+.slider { display: flex; align-items: center; gap: 18px; font: 700 26px 'JetBrains Mono'; color: var(--amber); }
+.slider input[type=range] { width: 340px; accent-color: var(--amber); height: 10px; cursor: pointer; }
+.big { font: 900 64px 'JetBrains Mono'; color: var(--amber); }
+
+/* 抢答 */
+.qq { font-size: 40px; line-height: 1.45; margin: 36px 0 30px; color: var(--ink); }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.opt {
+    text-align: left; border: 3px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 18px; padding: 24px 34px; font-size: 34px; cursor: pointer; transition: all .2s;
+}
+.opt:hover { border-color: var(--teal); transform: translateX(6px); }
+.opt.correct { border-color: var(--teal); background: rgba(46,196,182,.2); font-weight: 700; }
+.opt.wrong { border-color: var(--coral); background: rgba(255,107,107,.18); opacity: .8; }
+.opt:disabled { cursor: default; transform: none; }
+.ans { margin-top: 26px; padding: 20px 30px; border-radius: 16px; border: 2px solid var(--teal); background: rgba(46,196,182,.1); font-size: 29px; line-height: 1.55; display: none; }
+.ans.show { display: block; animation: rise .4s var(--ease); }
+.ans b { color: var(--teal); }
+.trophy { position: absolute; right: 96px; top: 64px; font-size: 120px; animation: float 3s ease-in-out infinite; }
+
+/* ---------- 封面 ---------- */
+.title-slide { display: flex; flex-direction: column; justify-content: center; }
+.title-slide .kicker { color: var(--teal); font: 700 30px 'JetBrains Mono'; letter-spacing: 6px; }
+.title-slide h1 { font-size: 130px; color: var(--ink); letter-spacing: 10px; line-height: 1.15; margin: 14px 0 6px; }
+.title-slide .meta { color: var(--dim); font-size: 30px; letter-spacing: 4px; }
+.toolbelt { position: absolute; right: 130px; top: 170px; display: flex; flex-direction: column; gap: 34px; }
+.tool {
+    display: flex; align-items: center; gap: 24px; width: 560px;
+    border: 3px solid var(--line); border-radius: 24px; background: var(--card); padding: 26px 34px;
+}
+.tool .ico { font-size: 76px; }
+.tool h3 { font: 700 40px 'Noto Serif SC'; color: var(--ink); }
+.tool p { font: 500 24px 'Noto Sans SC'; color: var(--dim); margin-top: 4px; }
+.tool.t1 { border-color: var(--teal); } .tool.t1 h3 { color: var(--teal); }
+.tool.t2 { border-color: var(--amber); } .tool.t2 h3 { color: var(--amber); }
+.tool.t3 { border-color: var(--lav); } .tool.t3 h3 { color: var(--lav); }
+
+/* ---------- 递归展开 ---------- */
+.fline { font: 700 34px/1.5 'JetBrains Mono'; color: var(--ink); padding: 8px 18px; border-radius: 10px; margin-bottom: 6px; }
+.fline.hot { background: rgba(255,183,3,.16); color: var(--amber); }
+.fline.base { background: rgba(46,196,182,.16); color: var(--teal); }
+.fline .ret { color: var(--dim); font-weight: 400; }
+
+/* ---------- 蚂蚁过河 ---------- */
+.river { position: relative; height: 190px; margin-top: 8px; }
+.river .bank { position: absolute; top: 0; bottom: 0; width: 74px; border-radius: 14px; display: grid; place-items: center; font: 700 30px 'Noto Sans SC'; }
+.river .bank.start { left: 0; background: rgba(46,196,182,.14); border: 3px solid var(--teal); color: var(--teal); }
+.river .bank.end { right: 0; background: rgba(164,139,255,.14); border: 3px solid var(--lav); color: var(--lav); }
+.river .water { position: absolute; left: 96px; right: 96px; top: 44px; height: 8px; border-radius: 4px; background: rgba(164,139,255,.25); }
+.rstone { position: absolute; top: 16px; width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; display: grid; place-items: center; font: 700 26px 'JetBrains Mono'; background: rgba(244,234,216,.1); border: 3px solid var(--line); color: var(--ink); transition: all .35s var(--ease); }
+.rstone.used { border-color: var(--teal); background: rgba(46,196,182,.2); color: var(--teal); }
+.rfrog { position: absolute; top: 108px; font-size: 56px; margin-left: -30px; transition: left .45s var(--ease); }
+.rfail { position: absolute; top: 14px; font: 700 30px 'Noto Sans SC'; color: var(--coral); margin-left: -60px; width: 120px; text-align: center; }
+
+/* ---------- 讲稿与控制条 ---------- */
+#notes {
+    position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 1001;
+    width: min(1100px, 92vw); display: none; border: 2px solid var(--amber); border-radius: 18px;
+    background: rgba(21,16,31,.97); color: var(--ink); padding: 18px 26px 20px; font: 500 18px/1.6 'Noto Sans SC';
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+}
+#notes.show { display: block; }
+#notes .nh { color: var(--amber); font-weight: 700; margin-bottom: 4px; }
+.deck-controls {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 1000;
+    display: flex; align-items: center; gap: 16px; background: rgba(16,12,25,.88);
+    border: 1px solid var(--line); border-radius: 999px; padding: 10px 24px; color: var(--ink);
+    font: 500 20px 'Noto Sans SC';
+}
+.deck-controls button { background: none; border: none; color: var(--amber); font-size: 26px; cursor: pointer; padding: 0 6px; }
+.deck-controls .tb { font-size: 18px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; color: var(--dim); }
+.deck-controls .tb:hover, .deck-controls .tb.on { color: var(--amber); border-color: var(--amber); }
+#progress { width: 220px; height: 6px; border-radius: 3px; background: rgba(244,234,216,.15); overflow: hidden; }
+#progressBar { height: 100%; background: var(--amber); width: 0; transition: width .3s var(--ease); }
+.pchip { font: 700 27px 'JetBrains Mono'; padding: 14px 26px; border-radius: 14px; border: 2px solid var(--amber); color: var(--amber); background: rgba(255,183,3,.08); }
+.pchip i { font-style: normal; font-family: 'Noto Sans SC'; font-weight: 500; color: var(--ink); font-size: 24px; margin-left: 10px; }
+.pchip.hard { border-color: var(--teal); color: var(--teal); background: rgba(46,196,182,.08); }
+.path { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 26px; }
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- ═══════════ 1 封面 ═══════════ -->
+<section class="slide title-slide" data-note="开场：告诉学生这是综合训练课——前面学的三件兵器今天同台作战。先让学生齐数工具：二分、贪心、递归，分别在哪一章学的？操作：→ / 空格 / 单击 逐步展示。按 T 看讲稿。">
+    <div class="kicker a a-drift">ALGORITHM · CHAPTER 15 · 综合训练①</div>
+    <h1 class="a a-drift" style="--d:.15s">三件兵器，一场硬仗</h1>
+    <div class="meta a a-drift" style="--d:.3s">二分答案 · 贪心 · 递归递推 —— 五级题主力模型实战</div>
+    <div class="toolbelt">
+        <div class="tool t1 a a-drift" style="--d:.5s"><span class="ico">🔍</span><div><h3>二分答案</h3><p>答案有单调性 → 每次砍掉一半</p></div></div>
+        <div class="tool t2 a a-drift" style="--d:.7s"><span class="ico">⚖️</span><div><h3>贪心</h3><p>每步局部最优 → 推出全局最优</p></div></div>
+        <div class="tool t3 a a-drift" style="--d:.9s"><span class="ico">🔁</span><div><h3>递归递推</h3><p>出口 + 规模减半 · f[i] 由谁组成</p></div></div>
+    </div>
+    <div class="track"></div>
+</section>
+
+<!-- ═══════════ 2 目标 ═══════════ -->
+<section class="slide" data-note="三条目标逐条出现（每按一次 → 出一条）。强调本节课的习惯主线：先手算小例子 → 再写代码 → 最后查 long long 和边界。">
+    <h2><span class="no">01</span>今天要学会什么？</h2>
+    <p class="sub">3 课时 · 三大专题 · 9 道真题</p>
+    <ul class="pts" style="margin-top:46px; font-size:35px">
+        <li class="frag">掌握<b class="a">二分答案 + check 检验</b>：会找单调性、定边界、写检验函数</li>
+        <li class="frag">掌握三类经典<b class="a">贪心</b>：区间调度 · 区间选点 · 拼接排序</li>
+        <li class="frag">掌握<b class="a">递归两要素</b>与<b class="a">递推式</b>（爬楼梯）</li>
+    </ul>
+    <div class="note frag" style="margin-top:36px; font-size:29px">做题习惯主线：<b>先手算小例子</b> → 再写代码 → 最后检查 <b class="t">long long</b> 和<b class="t">边界</b>（-1、取模）</div>
+    <div class="track"></div><div class="footer">课程目标</div>
+</section>
+
+<!-- ═══════════ 3 热身：猜数字 ═══════════ -->
+<section class="slide" data-note="互动：心里想一个 1~1000 的数让学生猜，只答大了/小了。故意让学生乱猜几次，再问「有没有必胜策略？」——每次猜正中间。追问为什么 10 次必中：2^10 = 1024 > 1000。">
+    <h2><span class="no">02</span>热身：猜数字游戏</h2>
+    <p class="sub">我心里想了一个 1 ~ 1000 的数，谁来猜？我只回答「大了」或「小了」</p>
+    <div class="cols" style="margin-top:44px">
+        <ul class="pts" style="flex:1.2; font-size:32px">
+            <li class="frag">乱猜：平均要 <b class="c">500 次</b>，最倒霉 1000 次</li>
+            <li class="frag">聪明猜法：每次猜<b class="a">正中间</b> → 每次砍掉一半</li>
+            <li class="frag">1000 → 500 → 250 → 125 → … → 最多 <b class="t">10 次</b>必猜中</li>
+        </ul>
+        <div style="flex:1">
+            <div class="cells frag" style="justify-content:center">
+                <div class="bx sm l">1000</div><div class="bx sm dim">500</div><div class="bx sm dim">250</div><div class="bx sm dim">…</div><div class="bx sm o">1</div>
+            </div>
+            <div class="note ask frag" style="margin-top:30px; font-size:28px">为什么 10 次一定够？<br>每次砍一半，10 次后剩 1000 / 2¹⁰ &lt; 1 —— <b>2¹⁰ = 1024 &gt; 1000</b></div>
+        </div>
+    </div>
+    <div class="note frag" style="margin-top:30px; font-size:31px; text-align:center">今天第一个大杀器：<b>不只二分数组，还能直接二分「答案」</b></div>
+    <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
+</section>
+
+<!-- ═══════════ 4 三步口诀 + 单调数轴 ═══════════ -->
+<section class="slide" data-note="板书口诀，带学生齐读。然后指数轴：左边全 ✓ 右边全 ✗，mid 站在分界附近，每测一次把范围砍一半。让学生用自己的话说「什么叫单调」。">
+    <h2><span class="no">03</span>二分答案三步口诀</h2>
+    <p class="sub">只要「可行 / 不可行」随 x 单调变化，就能二分</p>
+    <div class="note frag" style="margin-top:36px; font: 700 34px/2 'Noto Sans SC'; text-align:center; border-color:var(--amber)">
+        ① 找单调：x 越大越可行（或越不可行）<br>
+        ② 定边界：l = 最小可能的答案，r = 最大可能的答案<br>
+        ③ 写 check：给定 x，贪心 / 模拟判断 x 是否可行
+    </div>
+    <div class="frag" style="margin-top:48px">
+        <div class="chips" style="justify-content:center">
+            <div class="chip ok"><em>1</em>✓</div><div class="chip ok"><em>2</em>✓</div><div class="chip ok"><em>3</em>✓</div>
+            <div class="chip cut"><em>mid</em>?</div>
+            <div class="chip no"><em>5</em>✗</div><div class="chip no"><em>6</em>✗</div><div class="chip no"><em>7</em>✗</div>
+        </div>
+        <p class="sub frag" style="text-align:center; margin-top:26px; font-size:27px">测一次 mid，砍掉一半 → 答案就是那根<b style="color:var(--amber)">分界线</b>，被二分一步步逼出来</p>
+    </div>
+    <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
+</section>
+
+<!-- ═══════════ 5 P1 题意 + 手算 ═══════════ -->
+<section class="slide" data-note="先读题，让学生口头试 x=4：车1 装 3+1=4，再装 4 超了 → 车2 装 4 → 车3 装 2，要 3 辆 > 2，不行。再让一个学生试 x=5（也不行）。追问：x=6 行不行？答案下一页动手验证。">
+    <h2><span class="no">04</span>真题 P1：小杨分组搬运</h2>
+    <p class="sub">行李按顺序搬 · 每辆车载量 x · 最多 k 辆车 → 求「能装完的最小 x」（最大的最小）</p>
+    <div class="cols" style="margin-top:40px">
+        <div style="flex:1.1">
+            <div class="cells" style="justify-content:center">
+                <div class="bx sm o">3</div><div class="bx sm o">1</div><div class="bx sm o">4</div><div class="bx sm o">2</div>
+                <div style="align-self:center; font:700 28px 'Noto Sans SC'; color:var(--dim); margin-left:12px">k = 2 辆车</div>
+            </div>
+            <div class="note ask frag" style="margin-top:40px; font-size:28px">x = 4 行不行？一起装：车1 装 3+1=4，再装 4 超 → 车2 装 4 → 车3 装 2，要 <b>3 辆 &gt; 2</b>，<span style="color:var(--coral); font-weight:700">不行 ✗</span></div>
+            <div class="note ask frag" style="margin-top:20px; font-size:28px">x = 5 呢？车1 装 3+1=5 → 4 只能新车，2 又装不下 → 还是要 <b>3 辆</b>，<span style="color:var(--coral); font-weight:700">不行 ✗</span></div>
+        </div>
+        <ul class="pts" style="flex:1; font-size:29px; margin-top:8px">
+            <li class="frag">行李必须<b class="a">按顺序</b>装，不能挑</li>
+            <li class="frag">问的是「最小的最大」→ 想到<b class="a">二分答案</b></li>
+            <li class="frag">单调性：<b class="t">x 越大越容易装完</b> ✓</li>
+            <li class="frag">x = 6 到底行不行？<b class="a">下一页动手装</b> →</li>
+        </ul>
+    </div>
+    <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
+</section>
+
+<!-- ═══════════ 6 Demo A 装车试验台 ═══════════ -->
+<section class="slide" data-note="引导操作：先拖到 x=4 点「装车」看 ✗；再试 x=5 ✗；再试 x=6 ✓。让学生盯着下面的成绩条：✗✗✓ 出现了分界线！追问「试到什么时候能停？」——夹出分界线就停，不用从 1 试到 10。这正是二分的雏形。">
+    <h2><span class="no">05</span>动手：装车试验台</h2>
+    <p class="sub">行李 [3, 1, 4, 2] · k = 2 —— 拖动 x，点「装车」，把 1~10 都试出 ✓ / ✗</p>
+    <div class="demo">
+        <div class="drow" style="margin-bottom:22px">
+            <span class="dlab">选 x</span>
+            <div class="slider"><input type="range" id="pkX" min="1" max="10" value="4"><span id="pkXv">x = 4</span></div>
+            <button class="btn" id="pkGo">🚚 装车！</button>
+            <button class="btn ghost" id="pkReset">↺ 重来</button>
+        </div>
+        <div id="pkCars"></div>
+        <div class="drow" style="margin-bottom:14px; margin-top:8px">
+            <span class="dlab">成绩条</span>
+            <div class="chips" id="pkStrip"></div>
+        </div>
+        <div class="narr" id="pkN">先试 x = 4：点「装车」看需要几辆。</div>
+    </div>
+    <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
+</section>
+
+<!-- ═══════════ 7 P1 check ═══════════ -->
+<section class="slide" data-note="对照上一页的手算讲代码：cur 是当前车已装重量，装不下就 cnt++ 并清零再装当前件。提问：为什么初始 cnt=1？（至少开一辆）。为什么判断用 &gt; 而不是 &ge;？（正好装满允许）。">
+    <h2><span class="no">06</span>第 ③ 步落地：写 check</h2>
+    <p class="sub">给定载量 limit，贪心装车：能装就装，装不下就开新车</p>
+    <div class="cols" style="margin-top:36px">
+        <div class="code" style="width:1080px; font-size:27px">bool check(long long limit) {
+    <span class="line lit">int cnt = 1;</span>                       <span class="cm">// 至少 1 辆</span>
+    <span class="line">long long cur = 0;</span>                 <span class="cm">// 当前车已装重量</span>
+    <span class="line frag">for (int i = 0; i &lt; n; i++) {</span>
+    <span class="line frag">    if (cur + a[i] &gt; limit) {</span>      <span class="cm">// 装不下就开新车</span>
+    <span class="line frag">        cnt++;</span>
+    <span class="line frag">        cur = 0;</span>
+    <span class="line frag">    }</span>
+    <span class="line frag">    cur += a[i];</span>
+    <span class="line frag">}</span>
+    <span class="line frag">return cnt &lt;= k;</span>                  <span class="cm">// k 辆以内装完 = 可行</span>
+}</div>
+        <ul class="pts" style="flex:1; font-size:28px; margin-top:6px">
+            <li class="frag"><b class="t">贪心策略</b>：每辆车装到装不下为止</li>
+            <li class="frag"><b class="a">cnt = 1</b>：第一辆车不用「开」就已经在了</li>
+            <li class="frag">顺序：先 <span class="mono">cnt++, cur=0</span>，<b class="a">再装当前件</b>，顺序别反</li>
+        </ul>
+    </div>
+    <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
+</section>
+
+<!-- ═══════════ 8 P1 二分框架 ═══════════ -->
+<section class="slide" data-note="逐行出现。① 定边界：下界 = 最重行李（不是 0！），上界 = 总重量。③ 二分：闭区间 [l, r]，和第 04 章二分查找同一套写法。让学生说出每行对应口诀哪一步。">
+    <h2><span class="no">07</span>第 ①②③ 步合体：二分框架</h2>
+    <div class="cols" style="margin-top:34px">
+        <div class="code" style="width:1080px; font-size:26px; line-height:1.55">long long l = *max_element(a, a + n);    <span class="cm">// ②下界：至少装下最重的</span>
+long long r = 0;
+for (int i = 0; i &lt; n; i++) {
+    r += a[i];                           <span class="cm">// ②上界：全装一辆车</span>
+}
+long long ans = -1;
+<span class="line lit">while (l &lt;= r) {</span>                         <span class="cm">// 闭区间 [l, r]，第 04 章写法</span>
+<span class="line frag">    long long mid = l + (r - l) / 2;</span>     <span class="cm">// 防止 l+r 相加溢出</span>
+<span class="line frag">    if (check(mid)) {</span>                   <span class="cm">// ③检验：mid 可行</span>
+<span class="line frag">        ans = mid;</span>
+<span class="line frag">        r = mid - 1;</span>                    <span class="cm">// 记录答案，试更小的</span>
+<span class="line frag">    } else {</span>
+<span class="line frag">        l = mid + 1;</span>                    <span class="cm">// 不可行，必须更大</span>
+<span class="line frag">    }</span>
+<span class="line frag">}</span>
+cout &lt;&lt; ans;</div>
+        <ul class="pts" style="flex:1; font-size:28px; margin-top:6px">
+            <li class="frag"><b class="a">可行</b> → 答案可能更小：<span class="mono">r = mid - 1</span></li>
+            <li class="frag"><b class="c">不可行</b> → 只能往大找：<span class="mono">l = mid + 1</span></li>
+            <li class="frag">和第 04 章 <span class="mono">while (l &lt;= r)</span> 完全同款</li>
+            <li class="frag">重量累加会爆 int → 全程 <b class="t">long long</b></li>
+        </ul>
+    </div>
+    <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
+</section>
+
+<!-- ═══════════ 9 P1 提问 + 易错 ═══════════ -->
+<section class="slide" data-note="两问让学生先答再揭晓。①下界写 0 会怎样：check 永远 false（最重的行李 4 > 0 装不进任何一辆空车），二分白跑。②如果行李能打乱顺序重装，还叫贪心装车吗？——变另一道题，强调本题「按顺序」是题意。">
+    <h2><span class="no">08</span>两个追问，想清楚再往下走</h2>
+    <div style="margin-top:44px">
+        <div class="note ask" style="font-size:31px">① 二分下界为什么<b style="color:var(--amber)">不能写 0</b>？</div>
+        <div class="note frag" style="margin-top:16px; font-size:29px">载量比最重的行李还小 → 那件行李永远装不进任何一辆车 → <b>check 永远 false</b>。下界必须盖住最极端的情况：<span class="mono" style="color:var(--teal)">l = max_element</span></div>
+        <div class="note ask frag" style="margin-top:34px; font-size:31px">② 本题最容易写错的一行是哪行？</div>
+        <div class="note frag" style="margin-top:16px; font-size:29px">开新车时：<b>先 <span class="mono">cnt++, cur = 0</span>，再 <span class="mono">cur += a[i]</span></b> —— 把当前件装到新车上。顺序反了或漏清零，答案全错。另外：数据到 10⁹ × 10⁵，<b class="t">不用 long long 必炸</b>。</div>
+    </div>
+    <div class="note frag" style="margin-top:34px; font-size:29px; text-align:center">🏋️ 上机：<b>S0508P1 小杨分组搬运</b> —— 先手算样例再提交</div>
+    <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
+</section>
+
+<!-- ═══════════ 10 C5 题意手算 ═══════════ -->
+<section class="slide" data-note="读题后先让学生说单调性：d 越大越容易过河 ✓。再让全班口述 d=4 的跳法：0→2（5 超 0+4）→5→9→对岸。追问：站在 5 时为什么不等跳到 9？——9 > 5+4=8，跳不到。">
+    <h2><span class="no">09</span>变式 C5：过河石头</h2>
+    <p class="sub">河宽 L=10 · 每次最多跳 d 米 · 只能落石头或对岸 → 求能过河的最小 d</p>
+    <div class="cols" style="margin-top:40px">
+        <div style="flex:1.2">
+            <div class="note ask" style="font-size:29px">单调性谁来说？—— <b>d 越大越容易过河</b> ✓，二分 d</div>
+            <div class="note ask frag" style="margin-top:22px; font-size:29px">check 怎么跳？石头 [1, 2, 5, 9]，试 d = 4：<br>站在 0，最远能到 0+4=4 → 5、9 都超 → 落 <b>2</b><br>站在 2，能到 6 → 落 <b>5</b>；站在 5，能到 9 → 落 <b>9</b><br>9 + 4 = 13 ≥ 10 → <b class="t">跳到对岸，过河！✓</b></div>
+        </div>
+        <ul class="pts" style="flex:1; font-size:29px">
+            <li class="frag">贪心策略：每步跳<b class="a">「不超过 cur+d 的最远石头」</b></li>
+            <li class="frag">为什么跳最远？—— 留在越靠前的位置，<b class="t">后面的选择越多</b></li>
+            <li class="frag">技巧：每步先判 <span class="mono">cur + d ≥ L</span>，能直接跳对岸就结束</li>
+            <li class="frag">d = 3 行不行？<b class="a">下一页亲手跳一遍</b> →</li>
+        </ul>
+    </div>
+    <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
+</section>
+
+<!-- ═══════════ 11 Demo B 过河 ═══════════ -->
+<section class="slide" data-note="引导操作：先拖到 d=3，一步步跳：0→2→5，然后卡死（5+3=8&lt;10，石头 9 够不着）→ ✗。再试 d=4 → ✓。追问「d=3 时青蛙死在哪一步？」——站在 5 无路可走。总结：试验台又一次夹出分界线 3✗ 4✓。">
+    <h2><span class="no">10</span>动手：青蛙过河试验台</h2>
+    <p class="sub">石头 [1, 2, 5, 9] · L = 10 —— 拖动 d，点「下一步」逐跳验证</p>
+    <div class="demo">
+        <div class="drow" style="margin-bottom:16px">
+            <span class="dlab">选 d</span>
+            <div class="slider"><input type="range" id="rvD" min="1" max="9" value="3"><span id="rvDv">d = 3</span></div>
+            <button class="btn" id="rvNext">🐸 下一步</button>
+            <button class="btn ghost" id="rvReset">↺ 重来</button>
+            <span class="stepno" id="rvS"></span>
+        </div>
+        <div class="river" id="rvField"></div>
+        <div class="narr" id="rvN">先试 d = 3：点「下一步」开始跳。</div>
+    </div>
+    <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
+</section>
+
+<!-- ═══════════ 12 P6 加工段 ═══════════ -->
+<section class="slide" data-note="提问式推进：①这次二分的对象是什么？（段长 len，不是数值）②怎么 O(1) 查任意段和？（前缀和）③为什么 len 有单调性？（时长都 ≥1，段越长和越大）。特判：整段加起来都不够 S → 输出 -1。">
+    <h2><span class="no">11</span>再变式 P6：最短加工段</h2>
+    <p class="sub">找最短的连续工序段，使总时长 ≥ S —— 这次二分的是「段长 len」</p>
+    <div class="cols" style="margin-top:36px">
+        <ul class="pts" style="flex:1; font-size:29px">
+            <li class="frag"><b class="a">二分对象变了</b>：不是数值，是<b class="a">长度 len</b></li>
+            <li class="frag">单调性：时长都 ≥ 1 → <b class="t">段越长和越大</b> ✓</li>
+            <li class="frag">工具：<b class="l">前缀和</b> <span class="mono">pre[i] = a[0..i-1] 之和</span><br><span class="mono" style="color:var(--lav)">段和 = pre[i+len] - pre[i]</span>，O(1) 查询</li>
+            <li class="frag">特判：整段加起来都不够 S → 输出 <b class="c">-1</b></li>
+        </ul>
+        <div class="code" style="width:820px; font-size:26px">bool check(int len) {
+    <span class="line lit">for (int i = 0; i + len &lt;= n; i++) {</span>
+    <span class="line frag">    if (pre[i + len] - pre[i] &gt;= S) {</span>
+    <span class="line frag">        return true;</span>
+    <span class="line frag">    }</span>
+    <span class="line frag">}</span>
+    <span class="line frag">return false;</span>
+}</div>
+    </div>
+    <div class="note frag" style="margin-top:30px; font-size:29px; text-align:center">🏋️ 上机：<b>S0508P6 小杨的最短加工段</b> —— 注意 -1 的特判</div>
+    <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
+</section>
+
+<!-- ═══════════ 13 抢答① ═══════════ -->
+<section class="slide quiz" data-note="先全班举手报选项再点。点错不急着否定，让另一个学生说理由。选 B 后追问：P1 的 check 用了什么策略？（贪心装车）P6 的 check 用了什么工具？（前缀和枚举）。">
+    <div class="trophy">🥇</div>
+    <h2><span class="no">12</span>抢答 ①</h2>
+    <div class="qq">用「二分答案」解题的<b style="color:var(--amber)">前提条件</b>是？</div>
+    <div class="opts">
+        <button class="opt" data-a="0">A. 数据必须已排序</button>
+        <button class="opt" data-a="1">B. 答案具有单调性：一个值可行，比它更优方向的值也可行</button>
+        <button class="opt" data-a="0">C. 必须能 O(1) 算出答案</button>
+        <button class="opt" data-a="0">D. 数据范围必须小于 10⁶</button>
+    </div>
+    <div class="ans" data-ans="B" data-exp="二分答案二分的是「答案的取值范围」，靠单调性每次砍一半；数组本身不必有序（P1 的行李就无序）。check 常用贪心/模拟实现，复杂度 = O(check × log 范围)。"></div>
+    <div class="track"></div><div class="footer">抢答 1 / 3</div>
+</section>
+
+<!-- ═══════════ 14 P8 思想实验 ═══════════ -->
+<section class="slide" data-note="第二课时开场。思想实验逐条出现：每出一种策略先让学生判断对不对、举反例。「先开始的」反例 [1,100]；「最短的」反例 [10,11]。正确答案按结束时间排——谁先结束选谁，尽早把时间让出来。">
+    <h2><span class="no">13</span>贪心专题 P8：选最多不冲突的活动</h2>
+    <p class="sub">思想实验：想多选活动，先选谁？三种策略逐一审判</p>
+    <div style="margin-top:40px">
+        <div class="note"><b style="color:var(--coral)">策略一：先开始的最先选？</b>　<span class="frag" style="display:inline">反例：<span class="mono">[1,100]</span> 一开始就霸场，挡住后面 <b class="c">99 个</b>短活动 ✘</span></div>
+        <div class="note frag" style="margin-top:20px"><b style="color:var(--coral)">策略二：最短的先选？</b>　反例：<span class="mono">[10,11]</span> 夹在正中间，挡住 <span class="mono">[9,20]</span> ✘</div>
+        <div class="note frag" style="margin-top:20px; border-color:rgba(46,196,182,.6); background:rgba(46,196,182,.08)"><b style="color:var(--teal)">策略三：按结束时间排，谁先结束选谁 ✓</b>　越早结束 → <b style="color:var(--teal)">越早把时间让给别人</b></div>
+    </div>
+    <div class="note ask frag" style="margin-top:36px; font-size:29px">手算：活动 <span class="mono">[1,4] [3,5] [2,7] [5,8]</span>，按结束时间排好后从左往右扫 —— 每个选不选？<b>下一页一步一步来</b> →</div>
+    <div class="track"></div><div class="footer">第二课时 · 贪心</div>
+</section>
+
+<!-- ═══════════ 15 Demo C 选活动 ═══════════ -->
+<section class="slide" data-note="每按「下一步」前先让学生预判：这个活动选不选？为什么？选 [1,4] 后 last=4；[3,5] 冲突因为 3 &lt; 4；[5,8] 不冲突因为 5 ≥ 4。强调相等也算相容。">
+    <h2><span class="no">14</span>动手：逐个审判活动</h2>
+    <p class="sub">已按结束时间排好 · last = 上一选中活动的结束时刻（初始 -1）</p>
+    <div class="demo">
+        <div class="drow" style="justify-content:center; margin-top:6px; margin-bottom:44px"><div class="cells" id="acRow"></div></div>
+        <div class="drow" style="justify-content:center; gap:40px; margin-bottom:10px">
+            <span class="pchip" style="font-size:24px; padding:8px 20px">last = <i id="acLast" style="margin-left:6px">-1</i></span>
+            <span class="pchip hard" style="font-size:24px; padding:8px 20px">已选 ans = <i id="acAns" style="margin-left:6px">0</i></span>
+        </div>
+        <div class="narr" id="acN">按「下一步」，逐个活动审判。</div>
+        <div class="dctl"><button class="btn" id="acNext">下一步 →</button><button class="btn ghost" id="acReset">↺ 重来</button><span class="stepno" id="acS"></span></div>
+    </div>
+    <div class="track"></div><div class="footer">第二课时 · 贪心</div>
+</section>
+
+<!-- ═══════════ 16 P8 代码 ═══════════ -->
+<section class="slide" data-note="对照演示讲代码。两个细节必须抠：① cmp 结束时间相同开始早的在前（否则 [7,7] 排在 [4,7] 前面会漏选）；② s &gt;= last 相等也算相容（[7,7] 能接在 [4,7] 后面）。">
+    <h2><span class="no">15</span>P8 参考代码 + 两个细节</h2>
+    <div class="cols" style="margin-top:34px">
+        <div class="code" style="width:1060px; font-size:26px; line-height:1.6">struct Act { long long s, e; };
+bool cmp(const Act &amp;x, const Act &amp;y) {
+<span class="line lit">    return x.e != y.e ? x.e &lt; y.e : x.s &lt; y.s;</span>
+}                                <span class="cm">// 按结束时间；相同则开始早在前</span>
+
+sort(a, a + n, cmp);
+long long last = -1, ans = 0;    <span class="cm">// 初始比谁都小</span>
+for (int i = 0; i &lt; n; i++) {
+<span class="line frag">    if (a[i].s &gt;= last) {</span>       <span class="cm">// 不冲突就选（相等也算！）</span>
+<span class="line frag">        ans++;</span>
+<span class="line frag">        last = a[i].e;</span>
+<span class="line frag">    }</span>
+}</div>
+        <ul class="pts" style="flex:1; font-size:28px; margin-top:6px">
+            <li class="frag"><b class="a">细节①</b>：结束相同，开始早的在前<br><span class="mono" style="color:var(--coral)">[7,7]</span> 若排在 <span class="mono">[4,7]</span> 前会<b class="c">漏选</b></li>
+            <li class="frag"><b class="a">细节②</b>：<span class="mono">s &gt;= last</span> 用 <b class="t">≥</b><br>零长度活动 <span class="mono">[7,7]</span> 能紧接 <span class="mono">[4,7]</span></li>
+            <li class="frag">逐个扫描 O(n) + 排序 O(n log n)</li>
+        </ul>
+    </div>
+    <div class="note frag" style="margin-top:26px; font-size:28px; text-align:center">🏋️ 上机：<b>S0508P8 小杨选活动</b></div>
+    <div class="track"></div><div class="footer">第二课时 · 贪心</div>
+</section>
+
+<!-- ═══════════ 17 P9 区间选点 ═══════════ -->
+<section class="slide" data-note="先出三个区间让学生试着放点。多数人会放 2 或 3。再按右端点策略：[2,4] 放 4。追问：为什么放右端点不放中间？——右端点给后面区间最大的被覆盖机会。揭晓：一个点 4 就覆盖全部三个区间。">
+    <h2><span class="no">16</span>双胞胎题 P9：最少点覆盖区间</h2>
+    <p class="sub">区间 [2,4] [1,5] [3,7] —— 选尽量少的整数点，每个区间至少含一个点</p>
+    <div class="cols" style="margin-top:30px; gap:40px">
+        <div style="flex:1.15">
+            <svg width="100%" viewBox="0 0 780 250">
+                <g class="frag"><line x1="60" y1="205" x2="740" y2="205" stroke="rgba(244,234,216,.4)" stroke-width="2"/>
+                <text x="60" y="240" font-family="JetBrains Mono" font-size="20" fill="#9a93ad">0</text>
+                <text x="200" y="240" font-family="JetBrains Mono" font-size="20" fill="#9a93ad">2</text>
+                <text x="270" y="240" font-family="JetBrains Mono" font-size="20" fill="#9a93ad">3</text>
+                <text x="340" y="240" font-family="JetBrains Mono" font-size="20" fill="#9a93ad">4</text>
+                <text x="410" y="240" font-family="JetBrains Mono" font-size="20" fill="#9a93ad">5</text>
+                <text x="550" y="240" font-family="JetBrains Mono" font-size="20" fill="#9a93ad">7</text></g>
+                <g class="frag"><rect x="200" y="30" width="140" height="30" rx="8" fill="rgba(46,196,182,.35)" stroke="#2ec4b6" stroke-width="2"/>
+                <text x="130" y="52" font-family="Noto Sans SC" font-size="22" fill="#f4ead8">[2,4]</text></g>
+                <g class="frag"><rect x="130" y="85" width="280" height="30" rx="8" fill="rgba(255,183,3,.28)" stroke="#ffb703" stroke-width="2"/>
+                <text x="60" y="107" font-family="Noto Sans SC" font-size="22" fill="#f4ead8">[1,5]</text></g>
+                <g class="frag"><rect x="270" y="140" width="280" height="30" rx="8" fill="rgba(164,139,255,.28)" stroke="#a48bff" stroke-width="2"/>
+                <text x="200" y="162" font-family="Noto Sans SC" font-size="22" fill="#f4ead8">[3,7]</text></g>
+                <g class="frag"><line x1="340" y1="18" x2="340" y2="180" stroke="#ffb703" stroke-width="3" stroke-dasharray="8 8"/>
+                <circle cx="340" cy="45" r="13" fill="#ffb703"/><circle cx="340" cy="100" r="13" fill="#ffb703"/><circle cx="340" cy="155" r="13" fill="#ffb703"/>
+                <text x="358" y="30" font-family="Noto Sans SC" font-size="24" fill="#ffb703" font-weight="700">点放 4：一个点管三个区间！</text></g>
+            </svg>
+        </div>
+        <div style="flex:1">
+            <div class="note ask" style="font-size:28px">策略：按<b style="color:var(--amber)">右端点</b>排序，区间没被覆盖就在<b style="color:var(--amber)">右端点</b>放点</div>
+            <div class="note frag" style="margin-top:20px; font-size:27px">为什么放右端点？—— 右端点是「<b>既覆盖当前区间，又给后面区间最大被覆盖机会</b>」的位置。放 2 或 3 只能管一个区间，放 4 一管三 ✓</div>
+            <div class="note frag" style="margin-top:20px; font-size:27px">和 P8 是双胞胎：<b class="t">都是按右端点排</b>；P8 是「能选就选」，P9 是「没点才放」</div>
+        </div>
+    </div>
+    <div class="note frag" style="margin-top:24px; font-size:28px; text-align:center">🏋️ 上机：<b>S0508P9 小杨覆盖打卡点</b>（代码骨架同 P8：pos &lt; a[i].l 才 ans++、pos = a[i].r）</div>
+    <div class="track"></div><div class="footer">第二课时 · 贪心</div>
+</section>
+
+<!-- ═══════════ 18 P10 双柜台 ═══════════ -->
+<section class="slide" data-note="逐行出表格，每行先问「这位顾客去哪个柜台？」再揭晓。第 0 号强调两个柜台都空但也要 max：到达时刻 0。灵魂公式 max(free, 到达时刻)：柜台再空也得等你到了才开始。相同完成时间去柜台 1。">
+    <h2><span class="no">17</span>模拟型贪心 P10：小杨的双柜台</h2>
+    <p class="sub">第 i 位顾客时刻 i-1 到达 · 完成时间 = <b>max(柜台空闲时刻, 到达时刻) + 时长</b> · 谁早去谁</p>
+    <table style="margin-top:30px; font-size:27px" id="p10t">
+        <tr><th>顾客</th><th>到达</th><th>柜台1 完成时刻</th><th>柜台2 完成时刻</th><th>去谁？</th></tr>
+        <tr class="frag"><td>0 号</td><td>0</td><td>max(0,0)+3 = <b>3</b></td><td>max(0,0)+5 = 5</td><td><b>柜台1</b> → free1=3</td></tr>
+        <tr class="frag"><td>1 号</td><td>1</td><td>max(3,1)+3 = 6</td><td>max(0,1)+5 = <b>5</b></td><td><b>柜台2</b> → free2=5</td></tr>
+        <tr class="frag"><td>2 号</td><td>2</td><td>max(3,2)+3 = <b>6</b></td><td>max(5,2)+5 = 10</td><td><b>柜台1</b> → free1=6</td></tr>
+        <tr class="frag"><td>3 号</td><td>3</td><td>max(6,3)+3 = <b>9</b></td><td>max(5,3)+5 = 10</td><td><b>柜台1</b> → free1=9</td></tr>
+    </table>
+    <div class="note ask frag" style="margin-top:30px; font-size:29px">灵魂在哪？—— <b>max(free, 到达时刻)</b>：柜台再空，也得<b>等你到了才开始服务</b>。漏掉这个 max，答案必错</div>
+    <div class="note frag" style="margin-top:16px; font-size:28px; text-align:center">🏋️ 上机：<b>S0508P10 小杨的双柜台</b>（相同完成时间去柜台 1）</div>
+    <div class="track"></div><div class="footer">第二课时 · 贪心</div>
+</section>
+
+<!-- ═══════════ 19 C4 数字拼图 ═══════════ -->
+<section class="slide" data-note="先让学生按直觉排 3、32、321：多数按数值大到小排 3,321,32 → 332132；也有排成 321,32,3 → 321323。都不是 332321！引导发现新比较法则：x 放前面 ⟺ x+y &gt; y+x。字符串拼接比较，别转数字。">
+    <h2><span class="no">18</span>亮点题 C4：数字拼最大数</h2>
+    <p class="sub">卡片 3、32、321 —— 怎么排拼出的数最大？</p>
+    <div class="cols" style="margin-top:36px">
+        <div style="flex:1">
+            <div class="cells" style="justify-content:center">
+                <div class="bx pk">3</div><div class="bx pk">32</div><div class="bx pk">321</div>
+            </div>
+            <div class="note frag" style="margin-top:30px; font-size:27px">按数值排？<span class="mono" style="color:var(--coral)">3, 321, 32 → 332132</span>　或 <span class="mono" style="color:var(--coral)">321, 32, 3 → 321323</span><br>都不是最大！正确答案 <b class="a" style="font-size:34px">332321</b> = <span class="mono">3, 32, 321</span></div>
+        </div>
+        <div style="flex:1">
+            <div class="note ask" style="font-size:28px">新比较法则：x 放前面 ⟺ <b style="color:var(--amber)">x+y &gt; y+x</b>（拼接起来比）</div>
+            <div class="code frag" style="margin-top:20px; font-size:27px">"3" + "32" = "332"
+"32" + "3" = "323"
+"332" &gt; "323"  →  3 排前面 ✓</div>
+            <div class="note frag" style="margin-top:20px; font-size:26px">启示：贪心的「局部最优」<b>不一定一眼看得见</b>，<b class="t">找到正确的比较标准</b>才是关键</div>
+        </div>
+    </div>
+    <div class="note frag" style="margin-top:26px; font-size:28px; text-align:center">🏋️ 课下完成：<b>S0508C4 数字拼图</b>（用 string 存，别转数字）</div>
+    <div class="track"></div><div class="footer">第二课时 · 贪心</div>
+</section>
+
+<!-- ═══════════ 20 抢答② ═══════════ -->
+<section class="slide quiz" data-note="先举手再点。选对后追问区间选点的策略（按右端点排，点放右端点），把两道双胞胎题串起来记。">
+    <div class="trophy">🥈</div>
+    <h2><span class="no">19</span>抢答 ②</h2>
+    <div class="qq">n 个活动选最多互不冲突的，正确的贪心策略是？</div>
+    <div class="opts">
+        <button class="opt" data-a="0">A. 按开始时间排序，先开始先选</button>
+        <button class="opt" data-a="0">B. 按活动时长排序，短的最先选</button>
+        <button class="opt" data-a="1">C. 按结束时间排序，谁先结束选谁</button>
+        <button class="opt" data-a="0">D. 随便选，碰运气</button>
+    </div>
+    <div class="ans" data-ans="C" data-exp="先结束 → 尽早把时间让出来，后面的活动才有机会。A 会被 [1,100] 挡死，B 会被 [10,11] 夹死。姐妹题 P9 区间选点也是按右端点排、点放右端点。"></div>
+    <div class="track"></div><div class="footer">抢答 2 / 3</div>
+</section>
+
+<!-- ═══════════ 21 P11 递归两要素 ═══════════ -->
+<section class="slide" data-note="第三课时开场。先板书递归两要素：出口 + 减半。让学生口头算 f(2)（=2+1=3？错！f(1)=1+f(0)=1，f(2)=2+1=3 对，f(2)=2+f(1)=2+1=3）——注意 f(2)=2+f(1)=2+1=3。强调 n/2 整数除法：3/2=1。">
+    <h2><span class="no">20</span>递归专题 P11：拆分求和</h2>
+    <p class="sub">定义：f(0) = 0，f(n) = n + f(n/2) —— 求 f(n)？</p>
+    <div class="cols" style="margin-top:36px">
+        <div style="flex:1">
+            <div class="note" style="font: 700 32px/2 'Noto Sans SC'; border-color:var(--amber)">
+                递归两要素（板书抄下）<br>
+                ① <b>出口</b>：n == 0 返回 0 —— 没有出口 = 无限递归<b style="color:var(--coral)">爆栈</b><br>
+                ② <b>减半</b>：每次 n/2，规模变小 —— 不减半 = 递归<b style="color:var(--coral)">无尽头</b>
+            </div>
+            <div class="note frag" style="margin-top:24px; font-size:27px">呼应第 14 章：n 每次减半，深度只有约 <b class="t">40 层</b>（2⁴⁰ &gt; 10¹²）—— 分治「规模折半」思想的单路版</div>
+        </div>
+        <div class="code" style="width:760px; font-size:28px">long long f(long long n) {
+<span class="line lit">    if (n == 0) return 0;</span>    <span class="cm">// ① 出口</span>
+<span class="line">    return n + f(n / 2);</span>     <span class="cm">// ② 规模减半</span>
+}
+
+<span class="cm">// f(12) = ?  先自己算 ——</span>
+<span class="cm">// 下一页一步步展开验证！</span></div>
+    </div>
+    <div class="track"></div><div class="footer">第三课时 · 递归递推</div>
+</section>
+
+<!-- ═══════════ 22 Demo D f(12) 展开 ═══════════ -->
+<section class="slide" data-note="先让学生在草稿纸上算 f(12)，再按「下一步」逐层展开对答案。第 4 步强调 3/2=1 整数除法；第 5 步强调出口触发回头；最后合计 22。追问：n=10¹² 时递归多少层？约 40 层。">
+    <h2><span class="no">21</span>动手：展开 f(12)</h2>
+    <p class="sub">先在草稿纸上算，再按「下一步」逐层验证 —— 每层记下一个数</p>
+    <div class="demo">
+        <div style="min-height:330px; margin-top:4px" id="fcLines"></div>
+        <div class="narr" id="fcN">点「下一步」展开第一层。</div>
+        <div class="dctl"><button class="btn" id="fcNext">下一步 →</button><button class="btn ghost" id="fcReset">↺ 重来</button><span class="stepno" id="fcS"></span></div>
+    </div>
+    <div class="track"></div><div class="footer">第三课时 · 递归递推</div>
+</section>
+
+<!-- ═══════════ 23 C6 递推 ═══════════ -->
+<section class="slide" data-note="先问：m=2 时是什么？（斐波那契！）推广成加 m 项。逐行出递推表对答案。抠两个易错：f[0]=1 是起点不是 0；取模要每步做，不是最后做。枚举验证 f[4]=5：1+1+1+1 / 1+1+2 / 1+2+1 / 2+1+1 / 2+2。">
+    <h2><span class="no">22</span>递推 C6：爬楼梯方案数</h2>
+    <p class="sub">n 阶楼梯，每步跨 1~m 阶，方案数模 1e9+7 —— m=2 就是<b>斐波那契</b>！</p>
+    <div class="cols" style="margin-top:30px">
+        <div style="flex:1">
+            <div class="code" style="font-size:27px"><span class="line lit">f[0] = 1;</span>   <span class="cm">// 站地面算 1 种，不是 0！</span>
+<span class="line frag">for (int i = 1; i &lt;= n; i++) {</span>
+<span class="line frag">    for (int j = 1; j &lt;= m &amp;&amp; j &lt;= i; j++) {</span>
+<span class="line frag">        f[i] = (f[i] + f[i - j]) % MOD;</span>
+<span class="line frag">    }    <span class="cm">// 每一步都取模！</span></span>
+<span class="line frag">}</span></div>
+            <div class="note ask frag" style="margin-top:20px; font-size:26px">两个易错：① <b>f[0] = 1</b>（递推起点）② 取模<b>每步做</b>，中途就溢出</div>
+        </div>
+        <div style="flex:1">
+            <table style="font-size:27px">
+                <tr><th>手算 n=4, m=2</th><th>f[i]</th></tr>
+                <tr class="frag"><td>f[1] = f[0]</td><td><b>1</b></td></tr>
+                <tr class="frag"><td>f[2] = f[1]+f[0]</td><td><b>2</b></td></tr>
+                <tr class="frag"><td>f[3] = f[2]+f[1]</td><td><b>3</b></td></tr>
+                <tr class="frag"><td>f[4] = f[3]+f[2]</td><td><b>5</b> ← 4 阶共 5 种</td></tr>
+            </table>
+            <div class="note frag" style="margin-top:18px; font-size:24px">枚举验证 f[4]：1+1+1+1 / 1+1+2 / 1+2+1 / 2+1+1 / 2+2 ✓</div>
+        </div>
+    </div>
+    <div class="note frag" style="margin-top:22px; font-size:27px; text-align:center">🏋️ 上机：<b>S0508C6 楼梯方案数</b></div>
+    <div class="track"></div><div class="footer">第三课时 · 递归递推</div>
+</section>
+
+<!-- ═══════════ 24 抢答③ ═══════════ -->
+<section class="slide quiz" data-note="判断题。先投票再点。选「错误」后追问：f[0] 应该是多少？为什么？（1 —— 站在地面本身就是一种「不动」的方案；把 f[0] 写成 0 会让 f[1]、f[2] 全错）。">
+    <div class="trophy">🥉</div>
+    <h2><span class="no">23</span>抢答 ③</h2>
+    <div class="qq">判断：爬楼梯递推中，起点应写成 f[0] = 0，因为还没爬任何台阶。</div>
+    <div class="opts">
+        <button class="opt" data-a="0">✓ 正确</button>
+        <button class="opt" data-a="1">✗ 错误</button>
+    </div>
+    <div class="ans" data-ans="✗" data-exp="f[0] = 1！「站在地面不动」本身就是 1 种方案，它是整张递推表的起点。写成 0，f[1] = f[0] = 0，后面全错 —— 递推题先定起点，再写递推式。"></div>
+    <div class="track"></div><div class="footer">抢答 3 / 3</div>
+</section>
+
+<!-- ═══════════ 25 总结表 ═══════════ -->
+<section class="slide" data-note="带学生逐行复述：给识别特征说套路。抽问两行：区间调度和区间选点都是按右端点排，差别在哪？（能选就选 / 没点才放）。总结口诀表让学生拍照或抄录。">
+    <h2><span class="no">24</span>今天学到了什么？</h2>
+    <p class="sub">七大模型一张表 —— 识别特征 → 套路 → 易错点</p>
+    <table style="margin-top:26px; font-size:26px">
+        <tr><th style="width:17%">模型</th><th style="width:27%">识别特征</th><th style="width:31%">核心套路</th><th>易错点</th></tr>
+        <tr class="frag"><td><b class="a">二分答案</b></td><td>「最小的最大」「最大的最小」</td><td>找单调 → 定边界 → 写 check</td><td>下界盖住最极端；check 用贪心</td></tr>
+        <tr class="frag"><td><b class="a">区间调度</b></td><td>选最多不相交区间</td><td>按结束时间排，能选就选</td><td>相等也算相容 <span class="mono">s ≥ last</span></td></tr>
+        <tr class="frag"><td><b class="a">区间选点</b></td><td>最少点覆盖区间</td><td>按右端点排，点放右端点</td><td>没被覆盖才放新点</td></tr>
+        <tr class="frag"><td><b class="a">模拟+贪心</b></td><td>按时刻依次决策</td><td>每步选完成最早的</td><td><span class="mono">max(free, 到达时刻)</span> 别忘</td></tr>
+        <tr class="frag"><td><b class="a">拼接排序</b></td><td>拼最大 / 最小数</td><td>比 <span class="mono">x+y</span> 与 <span class="mono">y+x</span></td><td>字符串处理别转数字</td></tr>
+        <tr class="frag"><td><b class="l">递归</b></td><td>定义自己调自己</td><td>出口 + 规模减半</td><td>先想出口再写递归</td></tr>
+        <tr class="frag"><td><b class="l">递推</b></td><td>爬楼梯类计数</td><td>f[i] 由谁组成</td><td><b>f[0]=1</b>；每步取模</td></tr>
+    </table>
+    <div class="track"></div><div class="footer">课堂小结</div>
+</section>
+
+<!-- ═══════════ 26 作业 ═══════════ -->
+<section class="slide" data-note="布置作业：必做课上未提交的全部题目；选做两道体会贪心正确性；思考题二分 vs 贪心的选择标准。提醒：先手算小例子再写代码，交前检查 long long 和取模。">
+    <h2><span class="no">25</span>课后作业</h2>
+    <p class="sub">配套 OJ 第 15 章 · S0508 系列</p>
+    <div class="path frag" style="margin-top:40px">
+        <span class="pchip">P1 分组搬运<i>二分</i></span><span style="color:var(--dim); font-size:30px">→</span>
+        <span class="pchip">C5 过河石头<i>二分</i></span><span style="color:var(--dim); font-size:30px">→</span>
+        <span class="pchip">P6 最短加工段<i>二分+前缀和</i></span>
+    </div>
+    <div class="path frag">
+        <span class="pchip">P8 选活动<i>区间调度</i></span><span style="color:var(--dim); font-size:30px">→</span>
+        <span class="pchip">P9 覆盖打卡点<i>区间选点</i></span><span style="color:var(--dim); font-size:30px">→</span>
+        <span class="pchip">P10 双柜台<i>模拟</i></span><span style="color:var(--dim); font-size:30px">→</span>
+        <span class="pchip">C4 数字拼图<i>拼接</i></span>
+    </div>
+    <div class="path frag">
+        <span class="pchip hard">P11 拆分求和<i>递归</i></span><span style="color:var(--dim); font-size:30px">→</span>
+        <span class="pchip hard">C6 楼梯方案数<i>递推</i></span><span style="color:var(--dim); font-size:30px">→</span>
+        <span class="pchip hard">A6 客观题<i>当堂检测</i></span>
+    </div>
+    <div class="note frag" style="margin-top:36px; font-size:28px">✏️ 必做附加：画出二分答案「可行 ✓✓✓✗✗✗」数轴图 + 区间选点线段覆盖图<br>🔧 选做：C5 的 check 写「跳最远」和「跳最近」两版对比；C6 的 m=1 结果是什么？为什么？<br>💡 思考：什么时候直接贪心、什么时候二分答案？—— 能一步构造最优解就贪心；只能「验证候选值」且验证有单调性，就二分 + check</div>
+    <div class="track"></div><div class="footer">课后作业</div>
+</section>
+
+</main>
+</div>
+
+<div id="notes"><div class="nh">📝 教师讲稿（按 T 或点「讲稿」关闭）</div><div id="notesBody"></div></div>
+<div class="deck-controls">
+    <button id="prev" title="上一页">‹</button>
+    <span id="pageNo">1 / 26</span>
+    <button id="next" title="下一页">›</button>
+    <div id="progress"><div id="progressBar"></div></div>
+    <button class="tb" id="tocBtn">目录</button>
+    <button class="tb" id="notesBtn">讲稿 T</button>
+</div>
+
+<script>
+/* ===========================================
+   控制器：缩放舞台 + 分步揭示 + 键盘/鼠标/滚轮/触摸
+   =========================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const stage = $('#deckStage'), slides = $$('.slide');
+let cur = 0;
+
+function fit() {
+    const f = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(${(innerWidth - 1920 * f) / 2}px, ${(innerHeight - 1080 * f) / 2}px) scale(${f})`;
+}
+addEventListener('resize', fit); fit();
+
+function frags(s) { return $$('.frag', s); }
+function show(i, revealAll = true) {
+    cur = Math.max(0, Math.min(i, slides.length - 1));
+    slides.forEach((s, k) => s.classList.toggle('active', k === cur));
+    const s = slides[cur];
+    $$('.a', s).forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+    frags(s).forEach(f => f.classList.toggle('on', revealAll));
+    $('#pageNo').textContent = `${cur + 1} / ${slides.length}`;
+    $('#progressBar').style.width = ((cur + 1) / slides.length * 100) + '%';
+    $('#notesBody').textContent = s.dataset.note || '';
+}
+function next() {
+    const f = frags(slides[cur]).find(x => !x.classList.contains('on'));
+    if (f) { f.classList.add('on'); } else show(cur + 1, false);
+}
+function prev() {
+    const on = frags(slides[cur]).filter(x => x.classList.contains('on'));
+    if (on.length) on[on.length - 1].classList.remove('on'); else show(cur - 1, true);
+}
+addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') show(0, false);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 't' || e.key === 'T') toggleNotes();
+});
+stage.addEventListener('click', e => { if (!e.target.closest('button, input, select, a')) next(); });
+let lastWheel = 0;
+addEventListener('wheel', e => { if (Date.now() - lastWheel < 500) return; lastWheel = Date.now(); e.deltaY > 0 ? next() : prev(); }, { passive: true });
+let sx = 0;
+addEventListener('touchstart', e => sx = e.touches[0].clientX, { passive: true });
+addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 60) dx < 0 ? next() : prev(); }, { passive: true });
+$('#next').onclick = next; $('#prev').onclick = prev;
+function toggleNotes() { $('#notes').classList.toggle('show'); $('#notesBtn').classList.toggle('on'); }
+$('#notesBtn').onclick = toggleNotes;
+$('#tocBtn').onclick = () => {
+    const list = slides.map((s, i) => `${i + 1}. ${$('h2', s)?.textContent.trim() || '封面'}`).join('\n');
+    const n = +prompt('输入页码跳转：\n' + list) || 0;
+    if (n) show(n - 1);
+};
+show(0, false);
+
+/* ===========================================
+   抢答
+   =========================================== */
+$$('.quiz').forEach(q => {
+    const ans = $('.ans', q), opts = $$('.opt', q);
+    opts.forEach(b => b.onclick = () => {
+        const ok = b.dataset.a === '1';
+        b.classList.add(ok ? 'correct' : 'wrong');
+        opts.forEach(o => o.disabled = true);
+        if (ok) { ans.innerHTML = `答案：<b>${ans.dataset.ans}</b>　${ans.dataset.exp}`; ans.classList.add('show'); }
+    });
+});
+
+/* ===========================================
+   Demo A：装车试验台（P1）
+   行李 [3,1,4,2]，k=2；拖 x → 装车 → 成绩条记 ✓/✗
+   =========================================== */
+const lug = [3, 1, 4, 2], K = 2;
+const pkTested = {};
+const pkX = $('#pkX'), pkGo = $('#pkGo'), pkReset = $('#pkReset');
+function pkPack(x) {
+    const cars = []; let cur = [];
+    for (const w of lug) {
+        const sum = cur.reduce((a, b) => a + b, 0);
+        if (cur.length && sum + w > x) { cars.push(cur); cur = []; }
+        cur.push(w);
+    }
+    if (cur.length) cars.push(cur);
+    return cars;
+}
+function pkStrip() {
+    $('#pkStrip').innerHTML = Array.from({ length: 10 }, (_, k) => {
+        const x = k + 1, t = pkTested[x];
+        return `<div class="chip ${t === true ? 'ok' : t === false ? 'no' : ''}"><em>${x}</em>${t === true ? '✓' : t === false ? '✗' : '·'}</div>`;
+    }).join('');
+}
+function pkRender() {
+    const x = +pkX.value;
+    $('#pkXv').textContent = `x = ${x}`;
+    pkStrip();
+}
+pkGo.onclick = () => {
+    const x = +pkX.value;
+    if (Math.max(...lug) > x) {
+        pkTested[x] = false;
+        $('#pkCars').innerHTML = `<div class="narr" style="border-color:var(--coral); background:rgba(255,107,107,.08)">载量 ${x} 连最重的行李 <b>${Math.max(...lug)}</b> 都装不下 → <b style="color:var(--coral)">✗ 不可行</b>（这就是下界要取 max_element 的原因！）</div>`;
+        pkStrip(); return;
+    }
+    const cars = pkPack(x), ok = cars.length <= K;
+    pkTested[x] = ok;
+    $('#pkCars').innerHTML = cars.map((c, i) => {
+        const s = c.reduce((a, b) => a + b, 0);
+        return `<div class="drow" style="margin-bottom:14px"><span class="dlab ${ok ? 'l' : 'r'}">车 ${i + 1}</span><div class="cells">${c.map(w => `<div class="bx sm ${ok ? 'l' : 'pk'}">${w}</div>`).join('')}<div style="align-self:center; font:700 26px 'JetBrains Mono'; color:var(--dim); margin-left:12px">= ${s}${s > x ? ' ⚠超载!' : ''}</div></div></div>`;
+    }).join('') + `<div class="narr" style="border-color:${ok ? 'var(--teal)' : 'var(--coral)'}; background:${ok ? 'rgba(46,196,182,.08)' : 'rgba(255,107,107,.08)'}">载量 ${x}：要 <b>${cars.length} 辆</b>，${ok ? `≤ k=${K} → <b style="color:var(--teal)">✓ 可行</b>` : `&gt; k=${K} → <b style="color:var(--coral)">✗ 不可行</b>`}${ok && pkTested[x - 1] === false ? '　🎯 和左边的 ✗ 夹出了分界线：答案就是它！' : ''}</div>`;
+    pkStrip();
+};
+pkReset.onclick = () => {
+    Object.keys(pkTested).forEach(k => delete pkTested[k]);
+    $('#pkCars').innerHTML = '';
+    $('#pkN').textContent = '先试 x = 4：点「装车」看需要几辆。';
+    pkRender();
+};
+pkX.oninput = pkRender;
+pkRender();
+
+/* ===========================================
+   Demo B：青蛙过河（C5）
+   石头 [1,2,5,9]，L=10；拖 d → 逐跳 → 卡死或登岸
+   =========================================== */
+const rStones = [1, 2, 5, 9], rL = 10;
+const rvD = $('#rvD'), rvNext = $('#rvNext'), rvReset = $('#rvReset'), rvField = $('#rvField');
+let rvSeq = [], rvI = 0;
+const rvX = v => 110 + v * 143;  // 0..10 映射到河面像素（两岸之间）
+function rvPlan(d) {
+    const seq = []; let cur = 0;
+    while (true) {
+        if (cur + d >= rL) { seq.push({ from: cur, to: '岸', ok: true }); return { seq, ok: true }; }
+        let nxt = -1;
+        for (const s of rStones) if (s > cur && s <= cur + d) nxt = Math.max(nxt, s);
+        if (nxt < 0) { seq.push({ from: cur, to: null, ok: false }); return { seq, ok: false }; }
+        seq.push({ from: cur, to: nxt, ok: true });
+        cur = nxt;
+    }
+}
+function rvScene() {
+    const d = +rvD.value, used = rvSeq.slice(0, rvI).map(x => x.to).filter(v => typeof v === 'number');
+    const frog = rvI === 0 ? 0 : (rvSeq[rvI - 1].to === '岸' ? rL : (rvSeq[rvI - 1].to === null ? rvSeq[rvI - 1].from : rvSeq[rvI - 1].to));
+    const dead = rvI > 0 && rvSeq[rvI - 1].to === null;
+    rvField.innerHTML =
+        `<div class="bank start">起点</div><div class="bank end">对岸</div><div class="water"></div>` +
+        rStones.map(s => `<div class="rstone ${used.includes(s) ? 'used' : ''}" style="left:${rvX(s)}px">${s}</div>`).join('') +
+        `<div class="rfrog" style="left:${rvX(frog)}px">🐸</div>` +
+        (dead ? `<div class="rfail" style="left:${rvX(frog)}px">卡死 ✗</div>` : '');
+}
+function rvRender() {
+    const d = +rvD.value;
+    $('#rvDv').textContent = `d = ${d}`;
+    rvScene();
+    $('#rvNext').disabled = rvSeq.length > 0 && rvI >= rvSeq.length;
+    $('#rvReset').disabled = rvI === 0;
+    $('#rvS').textContent = rvSeq.length ? `${Math.min(rvI, rvSeq.length)} / ${rvSeq.length}` : '';
+}
+function rvNarr() {
+    if (rvI === 0) return `d = ${+rvD.value}：点「下一步」开始跳。`;
+    const s = rvSeq[rvI - 1], d = +rvD.value;
+    if (s.to === '岸') return `站在 <b>${s.from}</b>：${s.from} + ${d} = <b>${s.from + d} ≥ ${rL}</b> → 直接跳上对岸，<b style="color:var(--teal)">过河成功 ✓</b>　换更小的 d 再试，夹出分界线！`;
+    if (s.to === null) return `站在 <b>${s.from}</b>：${s.from} + ${d} = ${s.from + d} &lt; ${rL}，且前面没有能落的石头（够不着 9）→ <b style="color:var(--coral)">卡死，✗ 不可行</b>`;
+    return `站在 <b>${s.from}</b>：${s.from} + ${d} = ${s.from + d} 以内最远的石头是 <b>${s.to}</b> → 落上去`;
+}
+rvNext.onclick = () => {
+    const d = +rvD.value;
+    if (!rvSeq.length || rvSeq.d !== d) { rvSeq = rvPlan(d).seq; rvSeq.d = d; rvI = 0; }
+    if (rvI < rvSeq.length) rvI++;
+    $('#rvN').innerHTML = rvNarr();
+    rvRender();
+};
+rvReset.onclick = () => { rvSeq = []; rvI = 0; $('#rvN').innerHTML = rvNarr(); rvRender(); };
+rvD.oninput = () => { rvSeq = []; rvI = 0; $('#rvN').innerHTML = rvNarr(); rvRender(); };
+(function () { rvSeq = rvPlan(3).seq; rvSeq.d = 3; rvI = 0; $('#rvN').innerHTML = rvNarr(); rvRender(); })();
+
+/* ===========================================
+   Demo C：活动审判（P8）
+   =========================================== */
+const acActs = [{ s: 1, e: 4 }, { s: 3, e: 5 }, { s: 2, e: 7 }, { s: 5, e: 8 }];
+const acSteps = [
+    { sel: [], bad: [], cur: -1, last: -1, ans: 0, n: '已按结束时间排好。last = -1（比谁都小），ans = 0。按「下一步」逐个审判。' },
+    { sel: [0], bad: [], cur: 0, last: 4, ans: 1, n: '<b>[1,4]</b>：开始 1 ≥ last(-1)，不冲突 → <b style="color:var(--teal)">选！</b>last 更新为 4。' },
+    { sel: [0], bad: [1], cur: 1, last: 4, ans: 1, n: '<b>[3,5]</b>：开始 3 &lt; last(4)，还没结束就撞车 → <b style="color:var(--coral)">跳过 ✗</b>' },
+    { sel: [0], bad: [1, 2], cur: 2, last: 4, ans: 1, n: '<b>[2,7]</b>：开始 2 &lt; 4，也冲突 → <b style="color:var(--coral)">跳过 ✗</b>' },
+    { sel: [0, 3], bad: [1, 2], cur: 3, last: 8, ans: 2, n: '<b>[5,8]</b>：开始 5 ≥ last(4)，不冲突 → <b style="color:var(--teal)">选！</b>共选 <b>2 个</b>：[1,4] 和 [5,8] ✅' }
+];
+let acI = 0;
+function acRender() {
+    const st = acSteps[acI];
+    $('#acRow').innerHTML = acActs.map((a, k) => {
+        const cls = st.sel.includes(k) ? 'o' : (st.bad.includes(k) ? 'pk dim' : (k === st.cur ? 'l pk' : ''));
+        return `<div class="bx sm ${cls}"><span class="cap">${a.s},${a.e}</span>${st.sel.includes(k) ? '✓' : st.bad.includes(k) ? '✗' : `${a.s}~${a.e}`}</div>`;
+    }).join('');
+    $('#acLast').textContent = st.last;
+    $('#acAns').textContent = st.ans;
+    $('#acN').innerHTML = st.n;
+    $('#acS').textContent = `${acI + 1} / ${acSteps.length}`;
+    $('#acNext').disabled = acI >= acSteps.length - 1;
+    $('#acReset').disabled = acI === 0;
+}
+$('#acNext').onclick = () => { if (acI < acSteps.length - 1) { acI++; acRender(); } };
+$('#acReset').onclick = () => { acI = 0; acRender(); };
+acRender();
+
+/* ===========================================
+   Demo D：递归展开 f(12)（P11）
+   =========================================== */
+const fcSteps = [
+    { line: 'f(12) = 12 + f(6)', hot: true, n: 'n=12 ≠ 0，出口没到 → <b>记下 12</b>，去算 f(6)' },
+    { line: 'f(6)  = 6 + f(3)', hot: true, n: '6 ≠ 0 → 记下 6，去算 f(3)。<b>规模每次减半！</b>' },
+    { line: 'f(3)  = 3 + f(1)', hot: true, n: '3 ≠ 0 → 记下 3，去算 f(1)。注意 <b>3/2 整数除法 = 1</b>' },
+    { line: 'f(1)  = 1 + f(0)', hot: true, n: '1 ≠ 0 → 记下 1，去算 f(0)' },
+    { line: 'f(0)  = 0', base: true, n: '<b style="color:var(--teal)">出口触发！</b>n=0 直接返回 0，递归开始回头' },
+    { line: 'f(12) = 12+6+3+1+0 = 22', sum: true, n: '把记下的数加回来：<b>12+6+3+1+0 = 22</b> ✅　追问：n=10¹² 要递归几层？约 40 层' }
+];
+let fcI = 0;
+function fcRender() {
+    $('#fcLines').innerHTML = fcSteps.slice(0, fcI).map((s, k) =>
+        `<div class="fline ${s.sum ? 'base' : s.hot ? 'hot' : ''}">${s.line}${s.sum ? '' : `　<span class="ret">← 记下 ${s.line.match(/\d+/)[0]}</span>`}</div>`
+    ).join('') + (fcI === fcSteps.length ? `<div class="big" style="margin-top:16px">f(12) = 22</div>` : '');
+    $('#fcN').innerHTML = fcI === 0 ? '点「下一步」展开第一层。' : fcSteps[fcI - 1].n;
+    $('#fcS').textContent = `${fcI} / ${fcSteps.length}`;
+    $('#fcNext').disabled = fcI >= fcSteps.length;
+    $('#fcReset').disabled = fcI === 0;
+}
+$('#fcNext').onclick = () => { if (fcI < fcSteps.length) { fcI++; fcRender(); } };
+$('#fcReset').onclick = () => { fcI = 0; fcRender(); };
+fcRender();
+</script>
+</body>
+</html>
