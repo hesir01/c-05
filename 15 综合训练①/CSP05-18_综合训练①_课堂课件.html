@@ -425,9 +425,42 @@ cout &lt;&lt; ans;</div>
     <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
 </section>
 
-<!-- ═══════════ 9 P1 提问 + 易错 ═══════════ -->
+<!-- ═══════════ 9 P1 代码 ═══════════ -->
+<section class="slide" data-note="把第 06、07 页的两段拼成完整程序：读入 n,k 与全部行李，同时求出下界 l=max(a[i]) 与上界 r=sum，再套二分框架。强调 check 内 if(sum+a[i]<=limit) 能装就装，否则开新车且必须判断单件不超限。">
+    <h2><span class="no">08</span>P1 小杨分组搬运 参考代码</h2>
+    <p class="sub">S0508P1_小杨分组搬运.cpp —— 二分最小载量 + 贪心检验</p>
+    <div class="code" style="width:100%; font-size:19px; line-height:1.28; margin-top:16px">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+using ll = long long;
+const int MAXN = 100005;
+int n, k; ll a[MAXN];
+bool check(ll limit) {              // 贪心装车：能装就装，装不下开新车
+    int cnt = 1; ll sum = 0;
+    for (int i = 0; i &lt; n; ++i) {
+        if (sum + a[i] &lt;= limit) sum += a[i];
+        else { cnt++; sum = a[i]; if (sum &gt; limit) return false; }
+    }
+    return cnt &lt;= k;
+}
+int main() {
+    ios::sync_with_stdio(false); cin.tie(0);
+    cin &gt;&gt; n &gt;&gt; k;
+    ll l = 0, r = 0, ans = -1;
+    for (int i = 0; i &lt; n; ++i) {
+        cin &gt;&gt; a[i]; l = max(l, (ll)a[i]); r += a[i];
+    }                                // 下界=最重一件，上界=总重
+    while (l &lt;= r) {
+        ll mid = l + (r - l) / 2;
+        if (check(mid)) { ans = mid; r = mid - 1; } else l = mid + 1;
+    }
+    cout &lt;&lt; ans &lt;&lt; '\n'; return 0;
+}</div>
+    <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
+</section>
+
+<!-- ═══════════ 10 P1 提问 + 易错 ═══════════ -->
 <section class="slide" data-note="两问让学生先答再揭晓。①下界写 0 会怎样：check 永远 false（最重的行李 4 > 0 装不进任何一辆空车），二分白跑。②如果行李能打乱顺序重装，还叫贪心装车吗？——变另一道题，强调本题「按顺序」是题意。">
-    <h2><span class="no">08</span>两个追问，想清楚再往下走</h2>
+    <h2><span class="no">09</span>两个追问，想清楚再往下走</h2>
     <div style="margin-top:44px">
         <div class="note ask" style="font-size:31px">① 二分下界为什么<b style="color:var(--amber)">不能写 0</b>？</div>
         <div class="note frag" style="margin-top:16px; font-size:29px">载量比最重的行李还小 → 那件行李永远装不进任何一辆车 → <b>check 永远 false</b>。下界必须盖住最极端的情况：<span class="mono" style="color:var(--teal)">l = max_element</span></div>
@@ -438,9 +471,9 @@ cout &lt;&lt; ans;</div>
     <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
 </section>
 
-<!-- ═══════════ 10 C5 题意手算 ═══════════ -->
+<!-- ═══════════ 11 C5 题意手算 ═══════════ -->
 <section class="slide" data-note="读题后先让学生说单调性：d 越大越容易过河 ✓。再让全班口述 d=4 的跳法：0→2（5 超 0+4）→5→9→对岸。追问：站在 5 时为什么不等跳到 9？——9 > 5+4=8，跳不到。">
-    <h2><span class="no">09</span>变式 C5：过河石头</h2>
+    <h2><span class="no">10</span>变式 C5：过河石头</h2>
     <p class="sub">河宽 L=10 · 每次最多跳 d 米 · 只能落石头或对岸 → 求能过河的最小 d</p>
     <div class="cols" style="margin-top:40px">
         <div style="flex:1.2">
@@ -457,9 +490,9 @@ cout &lt;&lt; ans;</div>
     <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
 </section>
 
-<!-- ═══════════ 11 Demo B 过河 ═══════════ -->
+<!-- ═══════════ 12 Demo B 过河 ═══════════ -->
 <section class="slide" data-note="引导操作：先拖到 d=3，一步步跳：0→2→5，然后卡死（5+3=8&lt;10，石头 9 够不着）→ ✗。再试 d=4 → ✓。追问「d=3 时青蛙死在哪一步？」——站在 5 无路可走。总结：试验台又一次夹出分界线 3✗ 4✓。">
-    <h2><span class="no">10</span>动手：青蛙过河试验台</h2>
+    <h2><span class="no">11</span>动手：青蛙过河试验台</h2>
     <p class="sub">石头 [1, 2, 5, 9] · L = 10 —— 拖动 d，点「下一步」逐跳验证</p>
     <div class="demo">
         <div class="drow" style="margin-bottom:16px">
@@ -475,9 +508,43 @@ cout &lt;&lt; ans;</div>
     <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
 </section>
 
-<!-- ═══════════ 12 P6 加工段 ═══════════ -->
+<!-- ═══════════ 13 C5 代码 ═══════════ -->
+<section class="slide" data-note="对照上一页试验台逐行读：cur+d>=L 先判到对岸；内层 while 找不超过 cur+d 的最远石头；nxt==cur 即无路可走返回 false。让学生指出二分上下界 1 和 L。">
+    <h2><span class="no">12</span>C5 过河石头 参考代码</h2>
+    <p class="sub">S0508C5_过河石头.cpp —— 二分 d + 贪心跳最远石头</p>
+    <div class="code" style="width:100%; font-size:19px; line-height:1.28; margin-top:16px">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+using ll = long long;
+const int MAXN = 100005;
+int n; ll L, x[MAXN];
+bool check(ll d) {
+    ll cur = 0; int i = 0;
+    while (cur &lt; L) {
+        if (cur + d &gt;= L) return true;        // 一步到对岸
+        ll nxt = cur;
+        while (i &lt; n &amp;&amp; x[i] &lt;= cur + d) { nxt = x[i]; i++; }  // 跳最远石头
+        if (nxt == cur) return false;         // 无石可落 → 卡死
+        cur = nxt;
+    }
+    return true;
+}
+int main() {
+    ios::sync_with_stdio(false); cin.tie(0);
+    cin &gt;&gt; n &gt;&gt; L; for (int i = 0; i &lt; n; i++) cin &gt;&gt; x[i];
+    sort(x, x + n);
+    ll l = 1, r = L, ans = -1;                // 闭区间 [1, L]
+    while (l &lt;= r) {
+        ll mid = l + (r - l) / 2;
+        if (check(mid)) { ans = mid; r = mid - 1; } else l = mid + 1;
+    }
+    cout &lt;&lt; ans &lt;&lt; '\n'; return 0;
+}</div>
+    <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
+</section>
+
+<!-- ═══════════ 14 P6 加工段 ═══════════ -->
 <section class="slide" data-note="提问式推进：①这次二分的对象是什么？（段长 len，不是数值）②怎么 O(1) 查任意段和？（前缀和）③为什么 len 有单调性？（时长都 ≥1，段越长和越大）。特判：整段加起来都不够 S → 输出 -1。">
-    <h2><span class="no">11</span>再变式 P6：最短加工段</h2>
+    <h2><span class="no">13</span>再变式 P6：最短加工段</h2>
     <p class="sub">找最短的连续工序段，使总时长 ≥ S —— 这次二分的是「段长 len」</p>
     <div class="cols" style="margin-top:36px">
         <ul class="pts" style="flex:1; font-size:29px">
@@ -499,10 +566,42 @@ cout &lt;&lt; ans;</div>
     <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
 </section>
 
-<!-- ═══════════ 13 抢答① ═══════════ -->
+<!-- ═══════════ 15 P6 代码 ═══════════ -->
+<section class="slide" data-note="强调三处：pre[i+1]=pre[i]+a[i] 的 O(1) 段和、total<S 特判 -1、二分的是段长 len∈[1,n] 而非某个值。">
+    <h2><span class="no">14</span>P6 最短加工段 参考代码</h2>
+    <p class="sub">S0508P6_小杨的最短加工段.cpp —— 前缀和 + 二分段长</p>
+    <div class="code" style="width:100%; font-size:19px; line-height:1.28; margin-top:16px">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+using ll = long long;
+const int MAXN = 100005;
+int n; ll S, a[MAXN], pre[MAXN];
+bool check(int len) {
+    for (int i = 0; i + len &lt;= n; i++) {
+        if (pre[i + len] - pre[i] &gt;= S) return true;
+    }
+    return false;
+}
+int main() {
+    ios::sync_with_stdio(false); cin.tie(0);
+    cin &gt;&gt; n &gt;&gt; S; ll total = 0;
+    for (int i = 0; i &lt; n; i++) {
+        cin &gt;&gt; a[i]; total += a[i]; pre[i + 1] = pre[i] + a[i];
+    }
+    if (total &lt; S) { cout &lt;&lt; -1 &lt;&lt; '\n'; return 0; }
+    int l = 1, r = n, ans = -1;               // 二分段长 [1, n]
+    while (l &lt;= r) {
+        int mid = l + (r - l) / 2;
+        if (check(mid)) { ans = mid; r = mid - 1; } else l = mid + 1;
+    }
+    cout &lt;&lt; ans &lt;&lt; '\n'; return 0;
+}</div>
+    <div class="track"></div><div class="footer">第一课时 · 二分答案</div>
+</section>
+
+<!-- ═══════════ 16 抢答① ═══════════ -->
 <section class="slide quiz" data-note="先全班举手报选项再点。点错不急着否定，让另一个学生说理由。选 B 后追问：P1 的 check 用了什么策略？（贪心装车）P6 的 check 用了什么工具？（前缀和枚举）。">
     <div class="trophy">🥇</div>
-    <h2><span class="no">12</span>抢答 ①</h2>
+    <h2><span class="no">15</span>抢答 ①</h2>
     <div class="qq">用「二分答案」解题的<b style="color:var(--amber)">前提条件</b>是？</div>
     <div class="opts">
         <button class="opt" data-a="0">A. 数据必须已排序</button>
@@ -514,9 +613,9 @@ cout &lt;&lt; ans;</div>
     <div class="track"></div><div class="footer">抢答 1 / 3</div>
 </section>
 
-<!-- ═══════════ 14 P8 思想实验 ═══════════ -->
+<!-- ═══════════ 17 P8 思想实验 ═══════════ -->
 <section class="slide" data-note="第二课时开场。思想实验逐条出现：每出一种策略先让学生判断对不对、举反例。「先开始的」反例 [1,100]；「最短的」反例 [10,11]。正确答案按结束时间排——谁先结束选谁，尽早把时间让出来。">
-    <h2><span class="no">13</span>贪心专题 P8：选最多不冲突的活动</h2>
+    <h2><span class="no">16</span>贪心专题 P8：选最多不冲突的活动</h2>
     <p class="sub">思想实验：想多选活动，先选谁？三种策略逐一审判</p>
     <div style="margin-top:40px">
         <div class="note"><b style="color:var(--coral)">策略一：先开始的最先选？</b>　<span class="frag" style="display:inline">反例：<span class="mono">[1,100]</span> 一开始就霸场，挡住后面 <b class="c">99 个</b>短活动 ✘</span></div>
@@ -527,9 +626,9 @@ cout &lt;&lt; ans;</div>
     <div class="track"></div><div class="footer">第二课时 · 贪心</div>
 </section>
 
-<!-- ═══════════ 15 Demo C 选活动 ═══════════ -->
+<!-- ═══════════ 18 Demo C 选活动 ═══════════ -->
 <section class="slide" data-note="每按「下一步」前先让学生预判：这个活动选不选？为什么？选 [1,4] 后 last=4；[3,5] 冲突因为 3 &lt; 4；[5,8] 不冲突因为 5 ≥ 4。强调相等也算相容。">
-    <h2><span class="no">14</span>动手：逐个审判活动</h2>
+    <h2><span class="no">17</span>动手：逐个审判活动</h2>
     <p class="sub">已按结束时间排好 · last = 上一选中活动的结束时刻（初始 -1）</p>
     <div class="demo">
         <div class="drow" style="justify-content:center; margin-top:6px; margin-bottom:44px"><div class="cells" id="acRow"></div></div>
@@ -543,9 +642,9 @@ cout &lt;&lt; ans;</div>
     <div class="track"></div><div class="footer">第二课时 · 贪心</div>
 </section>
 
-<!-- ═══════════ 16 P8 代码 ═══════════ -->
+<!-- ═══════════ 19 P8 细节对照 ═══════════ -->
 <section class="slide" data-note="对照演示讲代码。两个细节必须抠：① cmp 结束时间相同开始早的在前（否则 [7,7] 排在 [4,7] 前面会漏选）；② s &gt;= last 相等也算相容（[7,7] 能接在 [4,7] 后面）。">
-    <h2><span class="no">15</span>P8 参考代码 + 两个细节</h2>
+    <h2><span class="no">18</span>P8 参考代码 + 两个细节</h2>
     <div class="cols" style="margin-top:34px">
         <div class="code" style="width:1060px; font-size:26px; line-height:1.6">struct Act { long long s, e; };
 bool cmp(const Act &amp;x, const Act &amp;y) {
@@ -570,9 +669,38 @@ for (int i = 0; i &lt; n; i++) {
     <div class="track"></div><div class="footer">第二课时 · 贪心</div>
 </section>
 
-<!-- ═══════════ 17 P9 区间选点 ═══════════ -->
+<!-- ═══════════ 20 P8 代码 ═══════════ -->
+<section class="slide" data-note="完整代码。与上一页两个细节对照：cmp 三目写法保证结束相同时开始早在前；s>=last 相等相容。可让学生口答把 >= 改成 > 会在哪组数据出错（[4,7] 与 [7,7]）。">
+    <h2><span class="no">19</span>P8 小杨选活动 参考代码</h2>
+    <p class="sub">S0508P8_小杨选活动.cpp —— 按结束时间排序 + 不冲突就选</p>
+    <div class="code" style="width:100%; font-size:19px; line-height:1.28; margin-top:16px">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+using ll = long long;
+const int MAXN = 100005;
+struct Act { ll s, e; } a[MAXN];
+int n;
+bool cmp(const Act&amp; x, const Act&amp; y) {
+    return x.e != y.e ? x.e &lt; y.e : x.s &lt; y.s;  // 结束升序；相同开始早在前
+}
+int main() {
+    ios::sync_with_stdio(false); cin.tie(0);
+    cin &gt;&gt; n;
+    for (int i = 0; i &lt; n; ++i) cin &gt;&gt; a[i].s &gt;&gt; a[i].e;
+    sort(a, a + n, cmp);
+    int ans = 0; ll last = -1;       // 上一个选中活动的结束时刻
+    for (int i = 0; i &lt; n; ++i) {
+        if (a[i].s &gt;= last) {        // 相等也算相容
+            ans++; last = a[i].e;
+        }
+    }
+    cout &lt;&lt; ans &lt;&lt; '\n'; return 0;
+}</div>
+    <div class="track"></div><div class="footer">第二课时 · 贪心</div>
+</section>
+
+<!-- ═══════════ 21 P9 区间选点 ═══════════ -->
 <section class="slide" data-note="先出三个区间让学生试着放点。多数人会放 2 或 3。再按右端点策略：[2,4] 放 4。追问：为什么放右端点不放中间？——右端点给后面区间最大的被覆盖机会。揭晓：一个点 4 就覆盖全部三个区间。">
-    <h2><span class="no">16</span>双胞胎题 P9：最少点覆盖区间</h2>
+    <h2><span class="no">20</span>双胞胎题 P9：最少点覆盖区间</h2>
     <p class="sub">区间 [2,4] [1,5] [3,7] —— 选尽量少的整数点，每个区间至少含一个点</p>
     <div class="cols" style="margin-top:30px; gap:40px">
         <div style="flex:1.15">
@@ -605,9 +733,37 @@ for (int i = 0; i &lt; n; i++) {
     <div class="track"></div><div class="footer">第二课时 · 贪心</div>
 </section>
 
-<!-- ═══════════ 18 P10 双柜台 ═══════════ -->
+<!-- ═══════════ 22 P9 代码 ═══════════ -->
+<section class="slide" data-note="和 P8 对照：排序键都是右端点；P8 是 s>=last 就选活动，P9 是 pos<l 才放点并令 pos=r。">
+    <h2><span class="no">21</span>P9 覆盖打卡点 参考代码</h2>
+    <p class="sub">S0508P9_小杨覆盖打卡点.cpp —— 按右端点排序 + 没覆盖才放点</p>
+    <div class="code" style="width:100%; font-size:19px; line-height:1.28; margin-top:16px">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+using ll = long long;
+const int MAXN = 100005;
+struct Seg { ll l, r; } a[MAXN];
+int n;
+bool cmp(const Seg&amp; x, const Seg&amp; y) { return x.r &lt; y.r; }  // 按右端点
+int main() {
+    ios::sync_with_stdio(false); cin.tie(0);
+    cin &gt;&gt; n;
+    for (int i = 0; i &lt; n; i++) cin &gt;&gt; a[i].l &gt;&gt; a[i].r;
+    sort(a, a + n, cmp);
+    int ans = 0; ll pos = -1;                 // 已放最后一个点的位置
+    for (int i = 0; i &lt; n; i++) {
+        if (pos &lt; a[i].l) {                   // 没被覆盖就放新点
+            ans++; pos = a[i].r;              // 放在右端点
+        }
+    }
+    cout &lt;&lt; ans &lt;&lt; '\n';
+    return 0;
+}</div>
+    <div class="track"></div><div class="footer">第二课时 · 贪心</div>
+</section>
+
+<!-- ═══════════ 23 P10 双柜台 ═══════════ -->
 <section class="slide" data-note="逐行出表格，每行先问「这位顾客去哪个柜台？」再揭晓。第 0 号强调两个柜台都空但也要 max：到达时刻 0。灵魂公式 max(free, 到达时刻)：柜台再空也得等你到了才开始。相同完成时间去柜台 1。">
-    <h2><span class="no">17</span>模拟型贪心 P10：小杨的双柜台</h2>
+    <h2><span class="no">22</span>模拟型贪心 P10：小杨的双柜台</h2>
     <p class="sub">第 i 位顾客时刻 i-1 到达 · 完成时间 = <b>max(柜台空闲时刻, 到达时刻) + 时长</b> · 谁早去谁</p>
     <table style="margin-top:30px; font-size:27px" id="p10t">
         <tr><th>顾客</th><th>到达</th><th>柜台1 完成时刻</th><th>柜台2 完成时刻</th><th>去谁？</th></tr>
@@ -621,9 +777,36 @@ for (int i = 0; i &lt; n; i++) {
     <div class="track"></div><div class="footer">第二课时 · 贪心</div>
 </section>
 
-<!-- ═══════════ 19 C4 数字拼图 ═══════════ -->
+<!-- ═══════════ 24 P10 代码 ═══════════ -->
+<section class="slide" data-note="逐行对照上页表格：t1/t2 都必须 max(free, arrive)+时长；t1<=t2 去柜台1（相等优先1）；最后输出 max(free1,free2)。">
+    <h2><span class="no">23</span>P10 小杨的双柜台 参考代码</h2>
+    <p class="sub">S0508P10_小杨的双柜台.cpp —— 模拟两柜台调度</p>
+    <div class="code" style="width:100%; font-size:19px; line-height:1.28; margin-top:16px">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+using ll = long long;
+int main() {
+    ios::sync_with_stdio(false); cin.tie(0);
+    int n, a, b; cin &gt;&gt; n &gt;&gt; a &gt;&gt; b;
+    ll free1 = 0, free2 = 0;                  // 两柜台空闲时刻
+    for (int i = 1; i &lt;= n; i++) {
+        ll arrive = i - 1;                    // 到达时刻
+        ll t1 = max(free1, arrive) + a;       // 柜台1预计完成
+        ll t2 = max(free2, arrive) + b;       // 柜台2预计完成
+        if (t1 &lt;= t2) {                       // 相等优先柜台1
+            cout &lt;&lt; 1 &lt;&lt; '\n'; free1 = t1;
+        } else {
+            cout &lt;&lt; 2 &lt;&lt; '\n'; free2 = t2;
+        }
+    }
+    cout &lt;&lt; max(free1, free2) &lt;&lt; '\n';
+    return 0;
+}</div>
+    <div class="track"></div><div class="footer">第二课时 · 贪心</div>
+</section>
+
+<!-- ═══════════ 25 C4 数字拼图 ═══════════ -->
 <section class="slide" data-note="先让学生按直觉排 3、32、321：多数按数值大到小排 3,321,32 → 332132；也有排成 321,32,3 → 321323。都不是 332321！引导发现新比较法则：x 放前面 ⟺ x+y &gt; y+x。字符串拼接比较，别转数字。">
-    <h2><span class="no">18</span>亮点题 C4：数字拼最大数</h2>
+    <h2><span class="no">24</span>亮点题 C4：数字拼最大数</h2>
     <p class="sub">卡片 3、32、321 —— 怎么排拼出的数最大？</p>
     <div class="cols" style="margin-top:36px">
         <div style="flex:1">
@@ -644,10 +827,34 @@ for (int i = 0; i &lt; n; i++) {
     <div class="track"></div><div class="footer">第二课时 · 贪心</div>
 </section>
 
-<!-- ═══════════ 20 抢答② ═══════════ -->
+<!-- ═══════════ 26 C4 代码 ═══════════ -->
+<section class="slide" data-note="抠两点：全程用 string 不能转整数；cmp 返回 x+y > y+x，不是 x>y。可让学生代入 3 与 32 验证 332>323。">
+    <h2><span class="no">25</span>C4 数字拼图 参考代码</h2>
+    <p class="sub">S0508C4_数字拼图.cpp —— 字符串拼接比较自定义排序</p>
+    <div class="code" style="width:100%; font-size:19px; line-height:1.28; margin-top:16px">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+const int MAXN = 1005;
+string s[MAXN];
+bool cmp(const string&amp; x, const string&amp; y) {
+    return x + y &gt; y + x;                     // 拼接字典序更大者排前
+}
+int main() {
+    ios::sync_with_stdio(false); cin.tie(0);
+    int n; cin &gt;&gt; n;
+    for (int i = 0; i &lt; n; i++) cin &gt;&gt; s[i];
+    sort(s, s + n, cmp);
+    string ans;
+    for (int i = 0; i &lt; n; i++) ans += s[i];
+    cout &lt;&lt; ans &lt;&lt; '\n';
+    return 0;
+}</div>
+    <div class="track"></div><div class="footer">第二课时 · 贪心</div>
+</section>
+
+<!-- ═══════════ 27 抢答② ═══════════ -->
 <section class="slide quiz" data-note="先举手再点。选对后追问区间选点的策略（按右端点排，点放右端点），把两道双胞胎题串起来记。">
     <div class="trophy">🥈</div>
-    <h2><span class="no">19</span>抢答 ②</h2>
+    <h2><span class="no">26</span>抢答 ②</h2>
     <div class="qq">n 个活动选最多互不冲突的，正确的贪心策略是？</div>
     <div class="opts">
         <button class="opt" data-a="0">A. 按开始时间排序，先开始先选</button>
@@ -659,9 +866,9 @@ for (int i = 0; i &lt; n; i++) {
     <div class="track"></div><div class="footer">抢答 2 / 3</div>
 </section>
 
-<!-- ═══════════ 21 P11 递归两要素 ═══════════ -->
+<!-- ═══════════ 28 P11 递归两要素 ═══════════ -->
 <section class="slide" data-note="第三课时开场。先板书递归两要素：出口 + 减半。让学生口头算 f(2)（=2+1=3？错！f(1)=1+f(0)=1，f(2)=2+1=3 对，f(2)=2+f(1)=2+1=3）——注意 f(2)=2+f(1)=2+1=3。强调 n/2 整数除法：3/2=1。">
-    <h2><span class="no">20</span>递归专题 P11：拆分求和</h2>
+    <h2><span class="no">27</span>递归专题 P11：拆分求和</h2>
     <p class="sub">定义：f(0) = 0，f(n) = n + f(n/2) —— 求 f(n)？</p>
     <div class="cols" style="margin-top:36px">
         <div style="flex:1">
@@ -683,9 +890,9 @@ for (int i = 0; i &lt; n; i++) {
     <div class="track"></div><div class="footer">第三课时 · 递归递推</div>
 </section>
 
-<!-- ═══════════ 22 Demo D f(12) 展开 ═══════════ -->
+<!-- ═══════════ 29 Demo D f(12) 展开 ═══════════ -->
 <section class="slide" data-note="先让学生在草稿纸上算 f(12)，再按「下一步」逐层展开对答案。第 4 步强调 3/2=1 整数除法；第 5 步强调出口触发回头；最后合计 22。追问：n=10¹² 时递归多少层？约 40 层。">
-    <h2><span class="no">21</span>动手：展开 f(12)</h2>
+    <h2><span class="no">28</span>动手：展开 f(12)</h2>
     <p class="sub">先在草稿纸上算，再按「下一步」逐层验证 —— 每层记下一个数</p>
     <div class="demo">
         <div style="min-height:330px; margin-top:4px" id="fcLines"></div>
@@ -695,9 +902,27 @@ for (int i = 0; i &lt; n; i++) {
     <div class="track"></div><div class="footer">第三课时 · 递归递推</div>
 </section>
 
-<!-- ═══════════ 23 C6 递推 ═══════════ -->
+<!-- ═══════════ 30 P11 代码 ═══════════ -->
+<section class="slide" data-note="完整代码只有十余行：f(0)=0 出口，n+f(n/2) 减半；传入和返回都用 long long（n 可达 1e12）。呼应上一页 f(12)=22 的手算展开。">
+    <h2><span class="no">29</span>P11 小杨的拆分求和 参考代码</h2>
+    <p class="sub">S0508P11_小杨的拆分求和.cpp —— 递归两要素</p>
+    <div class="code" style="width:100%; font-size:19px; line-height:1.28; margin-top:16px">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+long long f(long long n) {
+    if (n == 0) return 0;            // ① 出口
+    return n + f(n / 2);             // ② 每次规模减半
+}
+int main() {
+    ios::sync_with_stdio(false); cin.tie(0);
+    long long n; cin &gt;&gt; n;
+    cout &lt;&lt; f(n) &lt;&lt; '\n'; return 0;
+}</div>
+    <div class="track"></div><div class="footer">第三课时 · 递归递推</div>
+</section>
+
+<!-- ═══════════ 31 C6 递推 ═══════════ -->
 <section class="slide" data-note="先问：m=2 时是什么？（斐波那契！）推广成加 m 项。逐行出递推表对答案。抠两个易错：f[0]=1 是起点不是 0；取模要每步做，不是最后做。枚举验证 f[4]=5：1+1+1+1 / 1+1+2 / 1+2+1 / 2+1+1 / 2+2。">
-    <h2><span class="no">22</span>递推 C6：爬楼梯方案数</h2>
+    <h2><span class="no">30</span>递推 C6：爬楼梯方案数</h2>
     <p class="sub">n 阶楼梯，每步跨 1~m 阶，方案数模 1e9+7 —— m=2 就是<b>斐波那契</b>！</p>
     <div class="cols" style="margin-top:30px">
         <div style="flex:1">
@@ -724,10 +949,32 @@ for (int i = 0; i &lt; n; i++) {
     <div class="track"></div><div class="footer">第三课时 · 递归递推</div>
 </section>
 
-<!-- ═══════════ 24 抢答③ ═══════════ -->
+<!-- ═══════════ 32 C6 代码 ═══════════ -->
+<section class="slide" data-note="完整代码：MOD=1e9+7，f[0]=1 起点；外层 i=1..n，内层 j=1..min(m,i) 累加 f[i-j]，每步 %MOD 防溢出。对照上一页手算表 f[4]=5。">
+    <h2><span class="no">31</span>C6 楼梯方案数 参考代码</h2>
+    <p class="sub">S0508C6_楼梯方案数.cpp —— 双重循环递推 + 每步取模</p>
+    <div class="code" style="width:100%; font-size:19px; line-height:1.28; margin-top:16px">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+const long long MOD = 1000000007LL;
+long long f[10005];                  // f[i]：爬到第 i 阶的方案数
+int main() {
+    ios::sync_with_stdio(false); cin.tie(0);
+    int n, m; cin &gt;&gt; n &gt;&gt; m;
+    f[0] = 1;                        // 站地面算 1 种（递推起点）
+    for (int i = 1; i &lt;= n; i++) {
+        for (int j = 1; j &lt;= m &amp;&amp; j &lt;= i; j++) {
+            f[i] = (f[i] + f[i - j]) % MOD;  // 每步取模
+        }
+    }
+    cout &lt;&lt; f[n] &lt;&lt; '\n'; return 0;
+}</div>
+    <div class="track"></div><div class="footer">第三课时 · 递归递推</div>
+</section>
+
+<!-- ═══════════ 33 抢答③ ═══════════ -->
 <section class="slide quiz" data-note="判断题。先投票再点。选「错误」后追问：f[0] 应该是多少？为什么？（1 —— 站在地面本身就是一种「不动」的方案；把 f[0] 写成 0 会让 f[1]、f[2] 全错）。">
     <div class="trophy">🥉</div>
-    <h2><span class="no">23</span>抢答 ③</h2>
+    <h2><span class="no">32</span>抢答 ③</h2>
     <div class="qq">判断：爬楼梯递推中，起点应写成 f[0] = 0，因为还没爬任何台阶。</div>
     <div class="opts">
         <button class="opt" data-a="0">✓ 正确</button>
@@ -737,9 +984,9 @@ for (int i = 0; i &lt; n; i++) {
     <div class="track"></div><div class="footer">抢答 3 / 3</div>
 </section>
 
-<!-- ═══════════ 25 总结表 ═══════════ -->
+<!-- ═══════════ 34 总结表 ═══════════ -->
 <section class="slide" data-note="带学生逐行复述：给识别特征说套路。抽问两行：区间调度和区间选点都是按右端点排，差别在哪？（能选就选 / 没点才放）。总结口诀表让学生拍照或抄录。">
-    <h2><span class="no">24</span>今天学到了什么？</h2>
+    <h2><span class="no">33</span>今天学到了什么？</h2>
     <p class="sub">七大模型一张表 —— 识别特征 → 套路 → 易错点</p>
     <table style="margin-top:26px; font-size:26px">
         <tr><th style="width:17%">模型</th><th style="width:27%">识别特征</th><th style="width:31%">核心套路</th><th>易错点</th></tr>
@@ -754,9 +1001,9 @@ for (int i = 0; i &lt; n; i++) {
     <div class="track"></div><div class="footer">课堂小结</div>
 </section>
 
-<!-- ═══════════ 26 作业 ═══════════ -->
+<!-- ═══════════ 35 作业 ═══════════ -->
 <section class="slide" data-note="布置作业：必做课上未提交的全部题目；选做两道体会贪心正确性；思考题二分 vs 贪心的选择标准。提醒：先手算小例子再写代码，交前检查 long long 和取模。">
-    <h2><span class="no">25</span>课后作业</h2>
+    <h2><span class="no">34</span>课后作业</h2>
     <p class="sub">配套 OJ 第 15 章 · S0508 系列</p>
     <div class="path frag" style="margin-top:40px">
         <span class="pchip">P1 分组搬运<i>二分</i></span><span style="color:var(--dim); font-size:30px">→</span>
