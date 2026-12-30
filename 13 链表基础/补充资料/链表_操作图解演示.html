@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>链表操作图解演示</title>
+<style>
+:root{--bg1:#0F172A;--bg2:#1E293B;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--t1:#F8FAFC;--t2:#CBD5E1;--t3:#94A3B8;--ac:#22D3EE;--hi:#FB7185;--c1:#A5F3FC;--c2:#FDE68A;--c3:#4ADE80;--c5:#60A5FA;--c6:#64748B;--c7:#475569;--c8:#334155;--c9:#F1F5F9;--c10:rgba(2,6,23,.55);--c11:rgba(51,65,85,.7);--top:rgba(15,23,42,.6);--box:rgba(255,255,255,.07);--sent:rgba(148,163,184,.12);--pf:rgba(34,211,238,.13);--bg3:#334155;--c1g:#818CF8;--cur:#FECDD3}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.6 Inter,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--t1);background:linear-gradient(180deg,var(--bg1),var(--bg2) 60%,var(--bg3));min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;transition:all .2s}
+.top button{white-space:nowrap}
+button:hover:not(:disabled){transform:translateY(-1px);border-color:var(--ac);box-shadow:0 0 12px rgba(34,211,238,.35)}
+button:disabled{opacity:.35;cursor:default}
+.top{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--top)}
+.top h1{font-size:19px;margin:0;background:linear-gradient(90deg,var(--ac),var(--c1g));-webkit-background-clip:text;background-clip:text;color:transparent}
+.top small{color:var(--t3)}
+.top .sp{flex:1}
+.wrap{display:flex;flex:1;min-height:0}
+#side{width:270px;flex:none;overflow-y:auto;padding:12px;border-right:1px solid var(--line);transition:width .3s,padding .3s}
+body.hide #side{width:0;padding:0;overflow:hidden;border:0}
+#side h3{font-size:13px;color:var(--ac);margin:16px 8px 6px;letter-spacing:.5px}
+.gh{width:100%;text-align:left;margin:6px 0 2px;padding:6px 10px;border-color:transparent;background:none;color:var(--ac);font-size:13px;font-weight:600;letter-spacing:.5px}
+.gh:hover:not(:disabled){transform:none;border-color:transparent;background:var(--glass)}
+.gh small{display:block;color:var(--t3);font-weight:400;font-size:11px}
+.gh::before{content:"▸ ";display:inline-block;transition:transform .2s}
+.grp.open .gh::before{content:"▾ "}
+.grp:not(.open) .ops{display:none}
+.op{display:block;width:100%;text-align:left;padding:6px 10px;margin:2px 0;border-color:transparent;background:none}
+.op code{font-size:13px;color:var(--c1)}
+.op span{display:block;font-size:12px;color:var(--t3);line-height:1.3}
+.op.on{background:rgba(34,211,238,.15);border-color:var(--ac);box-shadow:none;transform:none}
+main{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px 20px 8px;overflow-y:auto}
+.ophead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.ophead h2{margin:0;font:600 24px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--c1)}
+.ophead .meta{color:var(--t3)}.ophead .meta b{color:var(--t2)}.meta a{color:var(--t2)}
+.ophead .zh{color:var(--t2)}
+.stage{margin-top:10px;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:10px 14px;min-height:230px;flex:1;display:flex;flex-direction:column;justify-content:center}
+#vars{display:flex;flex-wrap:wrap;gap:8px;min-height:30px;margin-bottom:4px}
+.chip{font:13px ui-monospace,Menlo,Consolas,monospace;background:var(--c11);border:1px solid var(--line);border-radius:8px;padding:2px 10px}
+.chip b{color:var(--c1)}.chip.nil{opacity:.6}.chip.v b{color:var(--c2)}
+#out{font:14px ui-monospace,Menlo,Consolas,monospace;color:var(--t2);margin-top:6px}#out b{color:var(--c3)}
+.read{font:14px ui-monospace,Menlo,Consolas,monospace;color:var(--t3)}.read b{color:var(--t1)}
+.cap{display:flex;align-items:baseline;gap:12px;margin:12px 2px 4px;flex-wrap:wrap}
+#stepNo{font-size:12px;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:1px 10px;white-space:nowrap}
+#stepTitle{font:600 17px ui-monospace,Menlo,Consolas,monospace;color:var(--c2)}
+#stepNote{margin:0;color:var(--t2);flex-basis:100%}
+.panel{display:flex;gap:16px;margin-top:auto;padding-top:8px}
+.ctrl{width:320px;flex:none;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:12px}
+.ctrl input[type=range]{width:100%;accent-color:var(--ac)}
+.codebox{flex:1;min-width:0;background:var(--c10);border:1px solid var(--line);border-radius:16px;padding:12px 14px;overflow-x:auto}
+#code{margin:0;font:14px/1.75 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+.cl{padding:0 10px;border-radius:6px;color:var(--t2)}.cl.cur{background:rgba(251,113,133,.18);color:#FECDD3;outline:1px solid rgba(251,113,133,.5);color:var(--cur)}
+footer{text-align:center;color:var(--t3);font-size:12px;padding:8px;border-top:1px solid var(--line)}
+@media (max-width:900px){.wrap{flex-direction:column}#side{width:100%;max-height:32vh;border-right:0;border-bottom:1px solid var(--line)}.panel{flex-direction:column}.ctrl{width:100%}}
+body[data-th=th-light]{--bg1:#FFFFFF;--bg2:#F1F5F9;--bg3:#E2E8F0;--t1:#0F172A;--t2:#334155;--t3:#64748B;--ac:#0891B2;--hi:#E11D48;--glass:rgba(15,23,42,.04);--line:rgba(15,23,42,.16);--c1:#0E7490;--c1g:#6366F1;--c2:#B45309;--c3:#15803D;--c5:#2563EB;--c6:#94A3B8;--c7:#CBD5E1;--c8:#E2E8F0;--c9:#0F172A;--c10:#F8FAFC;--c11:#F1F5F9;--top:rgba(255,255,255,.85);--box:#FFFFFF;--sent:#EEF2F7;--pf:rgba(8,145,178,.1);--cur:#9F1239}
+body[data-th=th-chalk]{--bg1:#16302B;--bg2:#1C3D34;--bg3:#22493E;--t1:#F5F5EC;--t2:#DDE5DB;--t3:#A9BDB0;--ac:#FDE68A;--hi:#FCA5A5;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.22);--c1:#FDE68A;--c1g:#FDE68A;--c2:#FFFFFF;--c3:#86EFAC;--c5:#93C5FD;--c6:#A9BDB0;--c7:#3D5F52;--c8:#2A4A3F;--c9:#FFFFFF;--c10:rgba(0,0,0,.28);--c11:#2A4A3F;--top:rgba(0,0,0,.22);--box:rgba(255,255,255,.06);--sent:rgba(255,255,255,.12);--pf:rgba(253,230,138,.15);--cur:#FECDD3}
+/* SVG */
+svg{width:100%;height:auto;display:block}
+svg text{font-family:inherit}
+.hint{fill:var(--c6);font-size:14px}
+.an{stroke:var(--t3);stroke-width:2;fill:none;marker-end:url(#an)}
+.ap{stroke:var(--c5);stroke-width:2;fill:none;marker-end:url(#ap)}
+.hi{stroke:var(--hi)!important;stroke-width:3!important;marker-end:url(#hi)!important;stroke-dasharray:900;stroke-dashoffset:900;animation:draw .8s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.nd .box{fill:var(--box);stroke:var(--t3);stroke-width:1.5}
+.nd .pf{fill:var(--pf)}
+.nd .dv{stroke:var(--t3);stroke-width:1}
+.fld{fill:var(--t3);font-size:10px;text-anchor:middle}
+.val{fill:var(--t1);font-size:17px;font-weight:600;text-anchor:middle}
+.sent .box{stroke-dasharray:6 4;fill:var(--sent)}.sent .val{fill:var(--t2);font-size:13px}
+.hln .box{stroke:var(--hi);stroke-width:2.5;animation:flash 1.2s ease}
+@keyframes flash{0%{fill:rgba(251,113,133,.6)}100%{fill:rgba(251,113,133,.16)}}
+.dead{opacity:.45}.dead .box{stroke-dasharray:3 4}
+.deadt{fill:#FDA4AF;font-size:12px;text-anchor:middle}
+.nid{fill:var(--c6);font-size:12px;text-anchor:middle}
+.tl{stroke:var(--c7);stroke-width:1.5}.tag{fill:var(--c8);stroke:var(--c6);stroke-width:1}.tagt{fill:var(--c9);font-size:13px;text-anchor:middle}
+.tag.hit{fill:var(--hi);stroke:var(--hi);animation:flash 1.2s ease}.tag.hit+.tagt{fill:#fff;font-weight:700}
+.null{fill:var(--c6);font-size:16px;text-anchor:middle}
+.arrwrap{overflow-x:auto}.arr{border-collapse:collapse;margin:6px auto;font:14px ui-monospace,Menlo,Consolas,monospace}
+.arr th{color:var(--ac);font-weight:600}.arr th,.arr td{border:1px solid var(--c7);padding:7px 30px;text-align:center;min-width:90px}
+.arr .hc{background:rgba(251,113,133,.3);color:#fff;font-weight:700;animation:flash 1.2s ease}
+.arr tr.dead td{opacity:.45;text-decoration:line-through}.arr small{text-decoration:none;font-size:11px;color:var(--t3)}
+.legend{color:var(--t3);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<header class="top"><h1>🔗 链表操作图解演示</h1><small>配套《链表_全知识点详解》· 共 <span id="count"></span> 个操作 · ← → 翻步，空格播放</small><span class="sp"></span>
+  <button onclick="document.body.classList.toggle('hide')">📚 目录收起/展开</button><button id="bTheme" onclick="cycleTheme()">🎨 风格</button><button onclick="document.documentElement.requestFullscreen()">⛶ 全屏</button></header>
+<div class="wrap">
+  <nav id="side"></nav>
+  <main>
+    <div class="ophead"><h2 id="opTitle"></h2><span class="meta" id="opMeta"></span><span class="zh" id="opDesc"></span></div>
+    <section class="stage"><div id="vars"></div><div id="stage"></div><div id="out"></div></section>
+    <div class="cap"><span id="stepNo"></span><span id="stepTitle"></span><p id="stepNote"></p></div>
+    <div class="panel">
+      <div class="ctrl">
+        <button id="bPlay" onclick="play()">▶ 播放</button><button id="bPrev" onclick="show(step-1)">⏮ 上一步</button><button id="bNext" onclick="show(step+1)">下一步 ⏭</button>
+        <input id="slider" type="range" min="0" max="1" value="0" oninput="show(+this.value)">
+        <button onclick="select(cur-1)">⏪ 上一个操作</button><button onclick="select(cur+1)">下一个操作 ⏩</button>
+      </div>
+      <div class="codebox"><pre id="code"></pre></div>
+    </div>
+  </main>
+</div>
+<footer>每改一根箭头，都问自己一句：谁还指着它？—— 把每一步都看清，链表就不难了。 ❤️</footer>
+<script>
+// ================= 引擎：状态机 + 快照 + SVG 绘图 =================
+// 每个操作用 run(m) 描述真实算法，m.s() 在关键语句后拍一张"快照"，
+// 图是由快照画出来的，所以图和代码永远一致。
+const N = null;
+const COLS = 7, PITCH = 180, TOP = 80, ROWH = 210, BW_S = 100, BW_D = 136, BH = 48;
+
+function M(kind, mode) {
+  const m = { kind, mode: mode || 'svg', n: {}, order: [], ptr: {}, pord: [], vars: {}, out: '',
+              steps: [], k: 0, arr: null };
+  m.node = (v, sent) => { const id = 'x' + (++m.k); m.n[id] = { v, next: N, prev: N, sent: !!sent, dead: false, id: m.k }; m.order.push(id); return id; };
+  m.at = (id, after) => { m.order = m.order.filter(x => x !== id); m.order.splice(after ? m.order.indexOf(after) + 1 : 0, 0, id); };
+  m.ln = (a, b) => { m.n[a].next = b; };            // a->next = b
+  m.lp = (a, b) => { m.n[a].prev = b; };            // a->prev = b
+  m.p = (name, id) => { m.ptr[name] = id; if (!m.pord.includes(name)) m.pord.push(name); };
+  m.v = (name, val) => { m.vars[name] = val; };     // 普通变量（n、i、ans……）
+  m.ghost = id => { Object.assign(m.n[id], { dead: true, next: N, prev: N }); };         // 已 delete，图上淡显一拍
+  m.del = id => { delete m.n[id]; m.order = m.order.filter(x => x !== id);
+                  for (const k in m.ptr) if (m.ptr[k] === id) m.ptr[k] = N; };
+  m.s = (title, note, hl = {}, line = -1) => m.steps.push({
+    nodes: JSON.parse(JSON.stringify(m.n)), order: [...m.order], ptr: { ...m.ptr }, pord: [...m.pord],
+    vars: { ...m.vars }, out: m.out, arr: m.arr ? JSON.parse(JSON.stringify(m.arr)) : N,
+    title, note, line, hn: hl.n || [], hp: hl.p || [], hc: hl.c || [],
+    ha: (hl.a || []).map(([f, t, k]) => f + '>' + (t || 'null') + ':' + (k || 'n')) });
+  return m;
+}
+
+// 建一条初始链表：vals 为数据，sent 为是否带哨兵（D / CD 自带）
+function build(kind, vals, sent) {
+  const m = M(kind), dbl = kind === 'D' || kind === 'CD', circ = kind === 'C' || kind === 'CD';
+  let h = N, prev = N;
+  if (kind === 'D' || kind === 'CD') sent = true;
+  if (sent) { h = m.node('哨兵', true); prev = h; }
+  for (const v of vals) {
+    const id = m.node(v);
+    if (prev) { m.ln(prev, id); if (dbl) m.lp(id, prev); } else h = id;
+    prev = id;
+  }
+  if (circ && prev) { m.ln(prev, h); if (dbl) m.lp(h, prev); }
+  if (dbl && !circ) m.p('L.tail', prev);
+  m.p(kind === 'CD' ? 'h' : kind === 'D' ? 'L.head' : 'head', h);
+  return m;
+}
+
+const OPS = [];
+function op(group, id, name, zh, ref, cx, init, code, run) { OPS.push({ group, id, name, zh, ref, cx, init, code, run }); }
+const make = o => typeof o.init === 'function' ? o.init() : build(o.group, o.init);
+
+// ---------- 绘图 ----------
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const tw = s => [...s].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 14 : 8.2), 0);
+
+function arrowSvg(id, n, pos, bw, dbl, hiSet) {
+  let s = '', a = pos[id], y = a.y + BH / 2, t = n.next, c = hiSet.has(id + '>' + (t || 'null') + ':n');
+  if (t === N) s += `<line class="an${c ? ' hi' : ''}" x1="${a.x + bw}" y1="${y}" x2="${a.x + bw + 26}" y2="${y}"/><text class="null" x="${a.x + bw + 42}" y="${y + 5}">∅</text>`;
+  else if (t === id) s += `<path class="an${c ? ' hi' : ''}" d="M${a.x + 16} ${a.y} C${a.x - 30} ${a.y - 62} ${a.x + bw + 30} ${a.y - 62} ${a.x + bw - 16} ${a.y}"/>`;
+  else {
+    const b = pos[t];
+    if (b.y === a.y && b.x - a.x === PITCH) s += `<line class="an${c ? ' hi' : ''}" x1="${a.x + bw}" y1="${y}" x2="${b.x}" y2="${y}"/>`;
+    else { const left = b.x < a.x, ox = left ? a.x + 16 : a.x + bw - 16, ix = left ? b.x + bw - 16 : b.x + 16,
+             lift = b.y === a.y ? 54 + Math.min(40, Math.abs(b.x - a.x) / 6) : 70;
+           s += `<path class="an${c ? ' hi' : ''}" d="M${ox} ${a.y} C${ox} ${a.y - lift} ${ix} ${b.y - lift} ${ix} ${b.y}"/>`; }
+  }
+  if (!dbl) return s;
+  t = n.prev; c = hiSet.has(id + '>' + (t || 'null') + ':p');
+  const y1 = a.y + BH, x1 = a.x + 19;
+  if (t === N) s += `<line class="ap${c ? ' hi' : ''}" x1="${a.x}" y1="${y1 - 22}" x2="${a.x - 26}" y2="${y1 - 22}"/><text class="null" x="${a.x - 44}" y="${y1 - 17}">∅</text>`;
+  else if (t === id) s += `<path class="ap${c ? ' hi' : ''}" d="M${x1} ${y1} C${x1 - 30} ${y1 + 56} ${a.x + bw - 19 + 30} ${y1 + 56} ${a.x + bw - 19} ${y1}"/>`;
+  else { const b = pos[t], x2 = b.x + bw - 19, y2 = b.y + BH, adj = b.y === a.y && Math.abs(b.x - a.x) === PITCH,
+           d = Math.min(y1, y2) + (adj ? 34 : 62);
+         s += `<path class="ap${c ? ' hi' : ''}" d="M${x1} ${y1} V${d} H${x2} V${y2}"/>`; }
+  return s;
+}
+
+function render(m, k) {
+  const st = m.steps[k];
+  if (m.mode === 'arr') return renderArr(st);
+  const dbl = m.kind === 'D' || m.kind === 'CD', bw = dbl ? BW_D : BW_S;
+  const rows = Math.max(1, Math.ceil(st.order.length / COLS)), H = TOP + (rows - 1) * ROWH + BH + 120;
+  const pos = {}, hiN = new Set(st.hn), hiP = new Set(st.hp), hiA = new Set(st.ha);
+  st.order.forEach((id, i) => { pos[id] = { x: 20 + (i % COLS) * PITCH, y: TOP + Math.floor(i / COLS) * ROWH }; });
+  let s = `<svg viewBox="0 0 ${Math.min(COLS, Math.max(st.order.length, 4)) * PITCH + 40} ${H}" xmlns="http://www.w3.org/2000/svg">` + defs() +
+    `<text class="hint" x="20" y="${H - 6}">${dbl ? "蓝色箭头是 prev（走节点下方），灰色箭头是 next（从 next 格出发）" : "箭头从节点的 next 格出发"}；∅ 表示 nullptr；虚线框是哨兵节点</text>`;
+  for (const id of st.order) s += arrowSvg(id, st.nodes[id], pos, bw, dbl, hiA);
+  for (const id of st.order) {
+    const n = st.nodes[id], p = pos[id], cls = ['nd', n.sent && 'sent', n.dead && 'dead', hiN.has(id) && 'hln'].filter(Boolean).join(' ');
+    const cols = dbl ? [[0, 38, 'prev'], [38, 60, 'val'], [98, 38, 'next']] : [[0, 62, 'val'], [62, 38, 'next']];
+    s += `<g class="${cls}"><rect class="box" x="${p.x}" y="${p.y}" width="${bw}" height="${BH}" rx="8"/>`;
+    for (const [o, w, name] of cols) { if (name !== 'val') s += `<rect class="pf" x="${p.x + o}" y="${p.y}" width="${w}" height="${BH}" rx="0 8 8 0"/>`;
+      s += `<text class="fld" x="${p.x + o + w / 2}" y="${p.y + 14}">${name}</text><text class="val" x="${p.x + o + w / 2}" y="${p.y + 37}">${name === 'val' ? esc(n.v) : ''}</text>`; }
+    if (dbl) s += `<line class="dv" x1="${p.x + 38}" y1="${p.y}" x2="${p.x + 38}" y2="${p.y + BH}"/>`;
+    s += `<line class="dv" x1="${p.x + (dbl ? 98 : 62)}" y1="${p.y}" x2="${p.x + (dbl ? 98 : 62)}" y2="${p.y + BH}"/>`;
+    if (n.dead) s += `<text class="deadt" x="${p.x + bw / 2}" y="${p.y + BH + 18}">已 delete</text>`;
+    s += `<text class="nid" x="${p.x + bw / 2}" y="${p.y + BH + (n.dead ? 34 : 18)}">${String.fromCharCode(96 + n.id)}</text></g>`;
+  }
+  const groups = {};
+  for (const name of st.pord) { const t = st.ptr[name]; if (t && pos[t]) (groups[t] = groups[t] || []).push(name); }
+  for (const t in groups) {
+    const names = groups[t], p = pos[t], ws = names.map(x => tw(x) + 14), tot = ws.reduce((a, b) => a + b, 0) + (names.length - 1) * 4;
+    let x = p.x + (bw - tot) / 2;
+    names.forEach((name, i) => { const cx = x + ws[i] / 2;
+      s += `<line class="tl" x1="${cx}" y1="${p.y - 10}" x2="${cx}" y2="${p.y}"/><rect class="tag${hiP.has(name) ? ' hit' : ''}" x="${x}" y="${p.y - 36}" width="${ws[i]}" height="26" rx="7"/><text class="tagt" x="${cx}" y="${p.y - 17}">${esc(name)}</text>`;
+      x += ws[i] + 4; });
+  }
+  return s + '</svg>';
+}
+
+function renderArr(st) {
+  const a = st.arr, dbl = a.cols.includes('pre'), hc = new Set(st.hc);
+  let h = '<div class="arrwrap"><table class="arr"><tr><th>编号 i</th>' + a.cols.map(c => `<th>${c}[i]</th>`).join('') + '</tr>';
+  for (const id of a.rows) h += `<tr class="${a.dead[id] ? 'dead' : ''}"><td>${id}${a.dead[id] ? '<small>（已释放）</small>' : ''}</td>` +
+      a.cols.map(c => `<td class="${hc.has(id + '.' + c) ? 'hc' : ''}">${a[c][id]}</td>`).join('') + '</tr>';
+  h += '</table><p class="legend">0 表示"空"，相当于 nullptr。被释放的编号不会回收，所以数组要按"插入总次数"开。</p></div>';
+  return h;
+}
+
+function listText(st) {   // 数组版：顺着 nxt / pre 读出链表内容
+  const a = st.arr; if (!a) return ''; const dbl = a.cols.includes('pre');
+  const go = (start, col) => { let p = start, out = [], seen = new Set();
+    while (p && !seen.has(p)) { seen.add(p); out.push(a.val[p]); p = a[col][p]; } return out.length ? out.join(' → ') + (p ? ' → …（有环）' : ' → ∅') : '（空）'; };
+  return `<p>从 head 顺着 nxt 读：<b>${go(st.vars.head, 'nxt')}</b></p>` +
+         (dbl ? `<p>从 tail 顺着 pre 读：<b>${go(st.vars.tail, 'pre')}</b></p>` : '');
+}
+
+function defs() {
+  const mk = (id, color) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${color}"/></marker>`;
+  return `<defs>${mk('an', '#94A3B8')}${mk('ap', '#60A5FA')}${mk('hi', '#FB7185')}</defs>`;
+}
+// ================= 单链表（指针版） =================
+const nx = (m, id) => m.n[id].next;
+const byVal = (m, v) => m.order.find(id => m.n[id].v === v);
+
+op('S', 'S-pushFront', 'pushFront(head, 99)', '头插', '2.5', 'O(1)', [1,2,3],
+  ['Node* p = new Node(x);', 'p->next = head;   // 新节点先牵住原来的头', 'head = p;         // 新节点成为新的头'],
+  m => { m.s('初始状态', '链表 1 → 2 → 3。head 是引用参数（Node*&），函数里改 head，外面的 head 才会跟着变', {}, -1);
+    const p = m.node(99); m.at(p, N); m.p('p', p);
+    m.s('Node* p = new Node(x)', '先新建节点 p，值为 99。它的 next 暂时是 nullptr，还没有接入链表', { n: [p], p: ['p'] }, 0);
+    m.ln(p, m.ptr.head); m.s('p->next = head', '① 让新节点先牵住原来的头节点。顺序不能反：如果先改 head，原来的链表就找不回来了', { n: [p], a: [[p, m.ptr.head]] }, 1);
+    m.p('head', p); m.s('head = p', '② 再让 head 指向新节点。结果：99 → 1 → 2 → 3。头插不用遍历，所以是 O(1)', { p: ['head'] }, 2); });
+
+op('S', 'S-buildHead', 'buildHead(a)', '头插法建表（顺序相反）', '2.3', 'O(n)', [],
+  ['Node* head = nullptr;', 'for (int x : a) pushFront(head, x);', '    p->next = head;', '    head = p;'],
+  m => { m.p('head', N); m.s('初始状态', 'head = nullptr，从空链表开始。依次插入 a = [1, 2, 3]', {}, 0);
+    for (const x of [1, 2, 3]) { const p = m.node(x); m.at(p, N); m.p('p', p);
+      m.s(`x = ${x}：new Node(${x})`, '每读到一个数，就新建一个节点', { n: [p], p: ['p'] }, 1);
+      m.ln(p, m.ptr.head); m.s('p->next = head', `新节点牵住"上一轮的头"${x === 1 ? '（此时 head 还是 nullptr）' : ''}`, { n: [p], a: [[p, m.ptr.head]] }, 2);
+      m.p('head', p); m.s('head = p', `新节点成为头。当前链表：${m.order.map(id => m.n[id].v).join(' → ')} → ∅`, { p: ['head'] }, 3); }
+    m.s('完成 ✓', '读入顺序 1、2、3，建出的链表是 3 → 2 → 1。头插法建表的结果与输入顺序相反', {}, 1); });
+
+op('S', 'S-buildTail', 'buildTail(a)', '尾插法建表（顺序相同）', '2.3', 'O(n)', [],
+  ['Node* head = nullptr; Node* tail = nullptr;', 'for (int x : a) {', '    Node* p = new Node(x);', '    if (head == nullptr) head = p;   // 第一个节点', '    else tail->next = p;             // 接到尾巴后面', '    tail = p;                        // tail 永远指向最后一个节点', '}'],
+  m => { m.p('head', N); m.p('tail', N); m.s('初始状态', 'head 和 tail 都是 nullptr。因为一直记着 tail，每次都能直接接到尾巴上，不用从头找', {}, 0);
+    for (const x of [1, 2, 3]) { const p = m.node(x); m.p('p', p);
+      m.s(`x = ${x}：new Node(${x})`, '新建节点', { n: [p], p: ['p'] }, 2);
+      if (x === 1) { m.p('head', p); m.s('head == nullptr，所以 head = p', '第一个节点特殊：它就是头', { n: [p], p: ['head'] }, 3); }
+      else { m.ln(m.ptr.tail, p); m.s('否则 tail->next = p', '接到尾巴后面', { n: [p], a: [[m.ptr.tail, p]] }, 4); }
+      m.p('tail', p); m.s('tail = p', `tail 移到新节点。当前链表：${m.order.map(id => m.n[id].v).join(' → ')} → ∅`, { p: ['tail'] }, 5); }
+    m.s('完成 ✓', '尾插法建出的链表是 1 → 2 → 3，与输入顺序相同', {}, 6); });
+
+op('S', 'S-print', 'print(head)', '遍历输出', '2.4', 'O(n)', [1,2,3,4],
+  ["for (Node* p = head; p != nullptr; p = p->next)", "    cout << p->val << ' ';", "cout << '\\n';"],
+  m => { let p = m.ptr.head; m.p('p', p); m.s('p = head', '遍历的固定写法：p 从 head 出发，只要 p 不是 nullptr 就访问它，然后 p = p->next 后移', { p: ['p'] }, 0);
+    while (p) { m.out += m.n[p].v + ' '; m.s(`p 指向值为 ${m.n[p].v} 的节点`, `输出 p->val，结果是"${m.out.trim()}"`, { n: [p], p: ['p'] }, 1);
+      p = nx(m, p); m.p('p', p); if (p) m.s('p = p->next', 'p 后移一步', { p: ['p'] }, 0); }
+    m.s('p == nullptr，循环结束', 'p 走到空，说明整条链表访问完了，最后输出换行', {}, 2); });
+
+op('S', 'S-getLength', 'getLength(head)', '求长度', '2.4', 'O(n)', [1,2,3,4],
+  ['int n = 0;', 'for (Node* p = head; p != nullptr; p = p->next)', '    n++;', 'return n;'],
+  m => { let p = m.ptr.head, n = 0; m.v('n', n); m.p('p', p); m.s('n = 0，p = head', '用一个计数器 n，走一步加一', { p: ['p'] }, 0);
+    while (p) { n++; m.v('n', n); m.s(`走到值为 ${m.n[p].v} 的节点`, `n++ ，现在 n = ${n}`, { n: [p], p: ['p'] }, 2); p = nx(m, p); m.p('p', p); }
+    m.s(`p == nullptr，返回 n = ${n}`, '链表没有现成的长度，必须从头走到尾数一遍', {}, 3); });
+
+op('S', 'S-find', 'find(head, 5)', '查找（找到）', '2.4', 'O(n)', [1,3,5,7],
+  ['for (Node* p = head; p != nullptr; p = p->next)', '    if (p->val == x) return p;', 'return nullptr;'],
+  m => { let p = m.ptr.head; m.p('p', p); m.s('要找 x = 5', 'p 从 head 出发，逐个比较', { p: ['p'] }, 0);
+    while (m.n[p].v !== 5) { m.s(`p->val = ${m.n[p].v} ≠ 5`, '不相等，p 后移', { n: [p], p: ['p'] }, 1); p = nx(m, p); m.p('p', p); }
+    m.s('p->val == 5，返回 p', '返回的是节点地址（指针），不是位置，也不是值', { n: [p], p: ['p'] }, 1); });
+
+op('S', 'S-findNF', 'find(head, 9)', '查找（没找到）', '2.4', 'O(n)', [1,3,5,7],
+  ['for (Node* p = head; p != nullptr; p = p->next)', '    if (p->val == x) return p;', 'return nullptr;'],
+  m => { let p = m.ptr.head; m.p('p', p); m.s('要找 x = 9', '链表里没有 9', { p: ['p'] }, 0);
+    while (p) { m.s(`p->val = ${m.n[p].v} ≠ 9`, '不相等，p 后移', { n: [p], p: ['p'] }, 1); p = nx(m, p); m.p('p', p); }
+    m.s('p == nullptr，返回 nullptr', '走到表尾都没有找到，用返回 nullptr 表示"没找到"。调用者要先判断再使用返回值', {}, 2); });
+
+op('S', 'S-getKth', 'getKth(head, 3)', '访问第 k 个节点', '2.4', 'O(k)', [1,2,3,4],
+  ['if (k < 1) return nullptr;', 'Node* p = head;', 'for (int i = 1; i < k && p != nullptr; i++)', '    p = p->next;   // 走 k-1 步', 'return p;'],
+  m => { let p = m.ptr.head; m.p('p', p); m.v('i', 1); m.s('k = 3，p = head', '第 1 个节点就是 head 指向的节点，所以只需再走 k-1 = 2 步', { p: ['p'] }, 1);
+    for (let i = 1; i < 3; i++) { p = nx(m, p); m.p('p', p); m.v('i', i + 1); m.s(`i = ${i}：p = p->next`, `走了 ${i} 步，p 现在是第 ${i + 1} 个节点`, { n: [p], p: ['p'] }, 3); }
+    m.s('i == k，循环结束，返回 p', '返回第 3 个节点。循环条件里的 p != nullptr 保证链表不够长时不会访问空指针', { n: [p], p: ['p'] }, 4); });
+
+op('S', 'S-insertAfter', 'insertAfter(pos, 99)', '在 pos 之后插入', '2.5', 'O(1)', [1,2,3,4],
+  ['Node* p = new Node(x);', 'p->next = pos->next;   // ① 新节点先牵住后继', 'pos->next = p;         // ② 前驱再牵住新节点'],
+  m => { const pos = byVal(m, 2); m.p('pos', pos); m.s('初始状态', '在值为 2 的节点（pos）后面插入 99。已知前驱 pos 时，插入不需要遍历', { p: ['pos'] }, -1);
+    const p = m.node(99); m.at(p, pos); m.p('p', p); m.s('Node* p = new Node(x)', '新建节点 p', { n: [p], p: ['p'] }, 0);
+    m.ln(p, nx(m, pos)); m.s('p->next = pos->next', '① 新节点先牵住后继（值为 3 的节点）', { n: [p], a: [[p, nx(m, pos)]] }, 1);
+    m.ln(pos, p); m.s('pos->next = p', '② 前驱再牵住新节点。如果先做这一步，原来 2 后面的链表就丢了。结果：1 → 2 → 99 → 3 → 4', { a: [[pos, p]] }, 2); });
+
+op('S', 'S-pushBack', 'pushBack(head, 4)', '尾插（没有 tail 指针）', '2.5', 'O(n)', [1,2,3],
+  ['Node* p = new Node(x);', 'if (head == nullptr) { head = p; return; }', 'Node* cur = head;', 'while (cur->next != nullptr) cur = cur->next;', 'cur->next = p;'],
+  m => { m.s('初始状态', '在链表末尾插入 4。单链表没有 tail 指针，要先走到最后一个节点', {}, -1);
+    const p = m.node(4); m.p('p', p); m.s('Node* p = new Node(x)', '新建节点 p', { n: [p], p: ['p'] }, 0);
+    let cur = m.ptr.head; m.p('cur', cur); m.s('head != nullptr，cur = head', '链表非空，不需要特判（空表时新节点直接就是头）', { p: ['cur'] }, 2);
+    while (nx(m, cur)) { cur = nx(m, cur); m.p('cur', cur); m.s('cur->next != nullptr，cur = cur->next', '只要 cur 后面还有节点，就往后走', { n: [cur], p: ['cur'] }, 3); }
+    m.s('cur->next == nullptr，循环结束', 'cur 停在最后一个节点（值为 3）', { n: [cur], p: ['cur'] }, 3);
+    m.ln(cur, p); m.s('cur->next = p', '接上新节点。结果：1 → 2 → 3 → 4', { n: [p], a: [[cur, p]] }, 4); });
+
+op('S', 'S-insertKth', 'insertKth(head, 3, 99)', '按位置插入（哨兵）', '2.5 / 2.7', 'O(k)', [1,2,3,4],
+  ['if (k < 1) return;', 'Node dummy(0); dummy.next = head;', 'Node* pre = &dummy;', 'for (int i = 1; i < k; i++) { pre = pre->next; if (pre == nullptr) return; }', 'insertAfter(pre, x);', 'head = dummy.next;'],
+  m => { const d = m.node('dummy', true); m.at(d, N); m.ln(d, m.ptr.head); m.p('pre', d); m.s('初始状态', '要插到第 3 个位置。先在前面放一个哨兵 dummy，让 dummy.next = head：这样"插到第 1 个位置"也变成了普通情况', { n: [d], a: [[d, m.ptr.head]] }, 1);
+    m.s('Node* pre = &dummy', 'pre 从哨兵出发。目标：走 k-1 = 2 步，停在第 k-1 个节点（它将成为新节点的前驱）', { n: [d], p: ['pre'] }, 2);
+    for (let i = 1; i < 3; i++) { const t = nx(m, m.ptr.pre); m.p('pre', t); m.s(`i = ${i}：pre = pre->next`, `走了 ${i} 步，pre 现在是第 ${i} 个节点`, { n: [t], p: ['pre'] }, 3); }
+    const p = m.node(99); m.at(p, m.ptr.pre); m.p('p', p);
+    m.ln(p, nx(m, m.ptr.pre)); m.s('insertAfter：p->next = pre->next', '找到前驱后，就是在 pre 后面插入：① 新节点先牵住后继', { n: [p], a: [[p, nx(m, p)]] }, 4);
+    m.ln(m.ptr.pre, p); m.s('insertAfter：pre->next = p', '② 前驱牵住新节点', { n: [p], a: [[m.ptr.pre, p]] }, 4);
+    m.s('head = dummy.next', 'head 可能变也可能不变（插在第 1 个位置时会变），统一写 dummy.next 最省事', {}, 5);
+    m.del(d); m.p('pre', N); m.p('p', N); m.s('完成 ✓', '结果：1 → 2 → 99 → 3 → 4。dummy 是栈上的局部变量，函数结束自动消失', {}, 5); });
+
+op('S', 'S-insertSorted', 'insertSorted(head, 4)', '有序链表插入', '2.5', 'O(n)', [1,3,5,7],
+  ['Node dummy(0);', 'dummy.next = head;', 'Node* pre = &dummy;', 'while (pre->next != nullptr && pre->next->val < x)', '    pre = pre->next;', 'insertAfter(pre, x);', 'head = dummy.next;'],
+  m => { const d = m.node('dummy', true); m.at(d, N); m.ln(d, m.ptr.head); m.p('pre', d); m.s('初始状态', '把 4 插进有序链表 1 → 3 → 5 → 7，保持有序。同样先用哨兵，这样 4 比所有节点都小的情况也不用特判', { n: [d], a: [[d, m.ptr.head]] }, 1);
+    while (nx(m, m.ptr.pre) && m.n[nx(m, m.ptr.pre)].v < 4) { const t = nx(m, m.ptr.pre); m.p('pre', t);
+      m.s(`pre->next->val = ${m.n[t].v} < 4，pre = pre->next`, '后继的值还比 4 小，说明插入点在后面，pre 后移', { n: [t], p: ['pre'] }, 4); }
+    m.s('pre->next->val = 5，不小于 4，循环结束', 'pre 停在"第一个 ≥ 4 的节点"的前面，新节点就插在这里', { n: [nx(m, m.ptr.pre)], p: ['pre'] }, 3);
+    const p = m.node(4); m.at(p, m.ptr.pre); m.ln(p, nx(m, m.ptr.pre)); m.s('insertAfter：p->next = pre->next', '① 新节点牵住后继', { n: [p], a: [[p, nx(m, p)]] }, 5);
+    m.ln(m.ptr.pre, p); m.s('insertAfter：pre->next = p', '② 前驱牵住新节点', { n: [p], a: [[m.ptr.pre, p]] }, 5);
+    m.del(d); m.p('pre', N); m.p('p', N); m.s('完成 ✓', 'head = dummy.next。结果：1 → 3 → 4 → 5 → 7', {}, 6); });
+
+op('S', 'S-eraseAfter', 'eraseAfter(pos)', '删除 pos 的后继', '2.6', 'O(1)', [1,2,3,4],
+  ['Node* p = pos->next;    // p 是要删的节点', 'pos->next = p->next;    // 前驱跨过 p', 'delete p;'],
+  m => { const pos = byVal(m, 2); m.p('pos', pos); m.s('初始状态', '删除值为 2 的节点（pos）的后继，也就是值为 3 的节点', { p: ['pos'] }, -1);
+    const p = nx(m, pos); m.p('p', p); m.s('Node* p = pos->next', '先用 p 记住要删的节点。调用者必须保证 pos 的后继存在', { n: [p], p: ['p'] }, 0);
+    m.ln(pos, nx(m, p)); m.s('pos->next = p->next', '让前驱跨过 p，直接牵住 p 的后继。这一步之后，p 已经不在链表上了', { a: [[pos, nx(m, p)]], n: [p] }, 1);
+    m.ghost(p); m.s('delete p', '释放 p 的内存。delete 之后 p 是悬空指针，不能再访问', { n: [p], p: ['p'] }, 2);
+    m.del(p); m.p('p', N); m.s('完成 ✓', '结果：1 → 2 → 4', {}, 2); });
+
+op('S', 'S-popFront', 'popFront(head)', '删除头节点', '2.6', 'O(1)', [1,2,3,4],
+  ['if (head == nullptr) return;', 'Node* p = head;', 'head = head->next;', 'delete p;'],
+  m => { m.s('初始状态', '删除头节点。链表非空，不用返回', {}, 0);
+    const p = m.ptr.head; m.p('p', p); m.s('Node* p = head', '用 p 记住头节点', { n: [p], p: ['p'] }, 1);
+    m.p('head', nx(m, p)); m.s('head = head->next', 'head 移到第二个节点。只改 head 的原因是头节点没有前驱', { p: ['head'] }, 2);
+    m.ghost(p); m.s('delete p', '释放原来的头节点', { n: [p], p: ['p'] }, 3);
+    m.del(p); m.p('p', N); m.s('完成 ✓', '结果：2 → 3 → 4', {}, 3); });
+
+op('S', 'S-popBack', 'popBack(head)', '删除尾节点', '2.6', 'O(n)', [1,2,3,4],
+  ['if (head == nullptr) return;', 'if (head->next == nullptr) { delete head; head = nullptr; return; }', 'Node* pre = head;', 'while (pre->next->next != nullptr) pre = pre->next;', 'delete pre->next;', 'pre->next = nullptr;'],
+  m => { let pre = m.ptr.head; m.p('pre', pre); m.s('head->next != nullptr，不止一个节点', '删尾节点必须找到它的前驱，所以要走到倒数第二个节点', { n: [pre], p: ['pre'] }, 1);
+    while (nx(m, nx(m, pre))) { pre = nx(m, pre); m.p('pre', pre); m.s('pre->next->next != nullptr，pre = pre->next', '再往后走一步', { n: [pre], p: ['pre'] }, 3); }
+    m.s('pre->next->next == nullptr，循环结束', 'pre 停在倒数第二个节点，pre->next 就是尾节点', { n: [pre, nx(m, pre)], p: ['pre'] }, 3);
+    const t = nx(m, pre); m.ghost(t); m.s('delete pre->next', '释放尾节点', { n: [t] }, 4);
+    m.del(t); m.ln(pre, N); m.s('pre->next = nullptr', '关键一步：新的尾节点 next 必须置空，否则它指向一块已经释放的内存', { n: [pre], a: [[pre, N]] }, 5); });
+
+op('S', 'S-eraseKth', 'eraseKth(head, 2)', '删除第 k 个节点', '2.6 / 2.7', 'O(k)', [1,2,3,4],
+  ['Node dummy(0);', 'dummy.next = head;', 'Node* pre = &dummy;', 'for (int i = 1; i < k; i++) { pre = pre->next; if (pre == nullptr) return; }', 'if (pre->next == nullptr) return;', 'eraseAfter(pre, x);', 'head = dummy.next;'],
+  m => { const d = m.node('dummy', true); m.at(d, N); m.ln(d, m.ptr.head); m.p('pre', d); m.s('初始状态', '删除第 2 个节点。有哨兵 dummy，pre 从哨兵出发，走 k-1 = 1 步', { n: [d], a: [[d, m.ptr.head]] }, 1);
+    let t = nx(m, m.ptr.pre); m.p('pre', t); m.s('i = 1：pre = pre->next', 'pre 现在是第 1 个节点，pre->next 就是要删的第 2 个节点', { n: [t], p: ['pre'] }, 3);
+    t = nx(m, m.ptr.pre); m.s('pre->next != nullptr', '要删的节点存在，继续', { n: [t] }, 5);
+    m.ln(m.ptr.pre, nx(m, t)); m.s('eraseAfter：pre->next = p->next', '前驱跨过被删节点', { a: [[m.ptr.pre, nx(m, t)]], n: [t] }, 5);
+    m.ghost(t); m.s('eraseAfter：delete p', '释放被删节点', { n: [t] }, 5);
+    m.del(t); m.del(d); m.p('pre', N); m.s('完成 ✓', 'head = dummy.next。结果：1 → 3 → 4', {}, 6); });
+
+op('S', 'S-eraseValue', 'eraseValue(head, 3)', '删除第一个值为 x 的节点', '2.6', 'O(n)', [1,2,3,4],
+  ['if (head == nullptr) return;', 'if (head->val == x) { popFront(head); return; }', 'Node* pre = head;', 'while (pre->next != nullptr && pre->next->val != x)', '    pre = pre->next;', 'if (pre->next == nullptr) return;', 'eraseAfter(pre);'],
+  m => { let pre = m.ptr.head; m.p('pre', pre); m.s('head->val = 1 ≠ 3，要删的不是头节点', '如果头节点就是要删的，它没有前驱，只能用 popFront 改 head', { n: [pre], p: ['pre'] }, 1);
+    while (nx(m, pre) && m.n[nx(m, pre)].v !== 3) { pre = nx(m, pre); m.p('pre', pre); m.s(`pre->next->val = ${m.n[nx(m, pre)].v} ≠ 3，pre = pre->next`, '检查的是 pre 的后继，这样找到时 pre 正好是它的前驱', { n: [pre], p: ['pre'] }, 4); }
+    m.s('pre->next->val == 3，循环结束', 'pre 的后继就是要删的节点', { n: [pre, nx(m, pre)], p: ['pre'] }, 3);
+    const t = nx(m, pre); m.ln(pre, nx(m, t)); m.s('eraseAfter：pre->next = p->next', '前驱跨过被删节点', { a: [[pre, nx(m, t)]], n: [t] }, 6);
+    m.ghost(t); m.s('eraseAfter：delete p', '释放被删节点', { n: [t] }, 6);
+    m.del(t); m.p('pre', N); m.s('完成 ✓', '结果：1 → 2 → 4', {}, 6); });
+
+op('S', 'S-eraseAll', 'eraseAll(head, 2)', '删除所有值为 x 的节点', '2.6 / 2.7', 'O(n)', [2,1,2,3,2],
+  ['Node dummy(0);', 'dummy.next = head;', 'Node* pre = &dummy;', 'while (pre->next != nullptr) {', '    if (pre->next->val == x) eraseAfter(pre);   // pre 不动', '    else pre = pre->next;', '}'],
+  m => { const d = m.node('dummy', true); m.at(d, N); m.ln(d, m.ptr.head); m.p('pre', d); m.s('初始状态', '删除所有的 2。用哨兵 dummy，头节点也是"pre 的后继"，不需要特判', { n: [d], a: [[d, m.ptr.head]] }, 1);
+    let t = nx(m, m.ptr.pre);
+    while (t) {
+      if (m.n[t].v === 2) { m.ln(m.ptr.pre, nx(m, t)); m.s('pre->next->val == 2：pos->next = p->next', '删掉 pre 的后继。注意 pre 不动，因为跨过来一个新的后继还没检查', { a: [[m.ptr.pre, nx(m, t)]], n: [t], p: ['pre'] }, 4);
+        m.ghost(t); m.s('delete p', '连续两个 2 的情况，下一轮检查的还是 pre 的新后继', { n: [t] }, 4); m.del(t); t = nx(m, m.ptr.pre); }
+      else { m.p('pre', t); m.s(`pre->next->val = ${m.n[t].v} ≠ 2：pre = pre->next`, '这个节点要保留，pre 后移', { n: [t], p: ['pre'] }, 5); t = nx(m, t); }
+    }
+    m.del(d); m.p('pre', N); m.s('完成 ✓', 'pre->next == nullptr，循环结束。head = dummy.next。结果：1 → 3', {}, 6); });
+
+op('S', 'S-clear', 'clear(head)', '清空（反复删头）', '2.6', 'O(n)', [1,2,3],
+  ['while (head != nullptr) popFront(head);', '// popFront：p = head; head = head->next; delete p;'],
+  m => { m.s('初始状态', '清空链表：只要 head 不为空，就不停地删头节点', {}, 0);
+    let g = N;
+    while (m.ptr.head) { const p = m.ptr.head; if (g) m.del(g); m.p('head', nx(m, p)); m.ghost(p); m.p('p', p);
+      m.s(`删掉头节点 ${m.n[p].v}，head 后移`, 'head = head->next，然后 delete p。释放前必须先让 head 移开', { p: ['head', 'p'], n: [p] }, 1); g = p; }
+    if (g) m.del(g); m.p('p', N); m.s('head == nullptr，循环结束', '链表已清空，head 为 nullptr（空链表），没有内存泄漏', {}, 0); });
+
+op('S', 'S-reverse', 'reverse(head)', '反转链表（迭代）', '2.8', 'O(n)', [1,2,3,4],
+  ['Node* pre = nullptr;', 'Node* cur = head;', 'while (cur != nullptr) {', '    Node* nxt = cur->next;   // ① 先记住后继', '    cur->next = pre;         // ② 调头', '    pre = cur;               // ③ 前进', '    cur = nxt;               // ④ 前进', '}', 'return pre;'],
+  m => { m.p('pre', N); let cur = m.ptr.head; m.p('cur', cur); m.s('pre = nullptr，cur = head', 'pre 指向"已经反转好的那一截"的头，cur 指向"正在处理"的节点', { p: ['cur'] }, 1);
+    while (cur) { const nxt = nx(m, cur); m.p('nxt', nxt); m.s('① nxt = cur->next', '先把后继记下来。② 会让 cur->next 改指向，不先记就丢了', { n: [cur], p: ['cur', 'nxt'] }, 3);
+      m.ln(cur, m.ptr.pre); m.s('② cur->next = pre', '调头：让 cur 反过来指向前面的节点', { a: [[cur, m.ptr.pre]], n: [cur] }, 4);
+      m.p('pre', cur); cur = nxt; m.p('cur', cur); m.s('③④ pre = cur，cur = nxt', '两个指针整体前移一格，准备处理下一个节点', { p: ['pre', 'cur'] }, 5); }
+    m.p('cur', N); m.p('nxt', N); m.p('newHead', m.ptr.pre); m.s('cur == nullptr，循环结束，返回 pre', 'cur 走出了链表，pre 正好停在原来的尾节点，也就是新的头', { p: ['pre'] }, 8); });
+
+op('S', 'S-reverseRec', 'reverseRec(head)', '反转链表（递归）', '2.8', 'O(n)', [1,2,3,4],
+  ['if (head == nullptr || head->next == nullptr) return head;', 'Node* newHead = reverseRec(head->next);', 'head->next->next = head;   // 让后继反过来指向我', 'head->next = nullptr;      // 我变成新的尾', 'return newHead;'],
+  m => { m.s('初始状态', '思路：先让"后面那一截"反转好（递归），再让我的后继指回我，我变成尾', {}, -1);
+    const ids = [...m.order], last = ids[ids.length - 1];
+    m.p('newHead', last); m.s('递归到表尾', 'head->next == nullptr，到达边界，返回最后一个节点，它就是反转后的 newHead', { n: [last], p: ['newHead'] }, 0);
+    for (let i = ids.length - 2; i >= 0; i--) { const h = ids[i], nxid = ids[i + 1]; m.p('head', h);
+      m.s(`回到 reverseRec(值为 ${m.n[h].v} 的节点)`, '后面那截已经反转好了（看箭头），现在处理自己', { n: [h], p: ['head'] }, 1);
+      m.ln(nxid, h); m.s('head->next->next = head', '让我的后继反过来指向我', { a: [[nxid, h]], n: [h, nxid] }, 2);
+      m.ln(h, N); m.s('head->next = nullptr', '我暂时变成尾节点（上一层递归会再把我接上）', { a: [[h, N]], n: [h] }, 3); }
+    m.p('head', N); m.s('return newHead', '递归逐层返回，每层都返回同一个 newHead。结果：4 → 3 → 2 → 1', { p: ['newHead'] }, 4); });
+
+op('S', 'S-middle', 'middle(head)', '快慢指针找中点', '2.9', 'O(n)', [1,2,3,4,5],
+  ['Node* slow = head;', 'Node* fast = head;', 'while (fast != nullptr && fast->next != nullptr) {', '    slow = slow->next;', '    fast = fast->next->next;', '}', 'return slow;'],
+  m => { let s = m.ptr.head, f = m.ptr.head; m.p('slow', s); m.p('fast', f); m.s('slow = fast = head', '慢指针一次走 1 步，快指针一次走 2 步。快指针走到尾时，慢指针正好在中间', { p: ['slow', 'fast'] }, 1);
+    let r = 0;
+    while (f && nx(m, f)) { r++; s = nx(m, s); m.p('slow', s); m.s(`第 ${r} 轮：slow = slow->next`, '慢指针走 1 步', { n: [s], p: ['slow'] }, 3);
+      f = nx(m, nx(m, f)); m.p('fast', f); m.s(`第 ${r} 轮：fast = fast->next->next`, '快指针走 2 步', { n: [f], p: ['fast'] }, 4); }
+    m.s('fast->next == nullptr，循环结束', '返回 slow，它指向中间的节点（偶数个节点时是后一个中点）', { n: [s], p: ['slow'] }, 6); });
+
+op('S', 'S-kthFromEnd', 'kthFromEnd(head, 2)', '倒数第 k 个节点', '2.9', 'O(n)', [1,2,3,4,5],
+  ['Node* fast = head;', 'for (int i = 0; i < k; i++) {', '    if (fast == nullptr) return nullptr;', '    fast = fast->next;', '}', 'Node* slow = head;', 'while (fast != nullptr) { fast = fast->next; slow = slow->next; }', 'return slow;'],
+  m => { let f = m.ptr.head; m.p('fast', f); m.s('fast = head', '求倒数第 2 个节点。先让 fast 走 k = 2 步', { p: ['fast'] }, 0);
+    for (let i = 1; i <= 2; i++) { f = nx(m, f); m.p('fast', f); m.s(`fast = fast->next（第 ${i} 步）`, `fast 领先起点 ${i} 步`, { n: [f], p: ['fast'] }, 3); }
+    let s = m.ptr.head; m.p('slow', s); m.s('slow = head', '现在 fast 领先 slow 正好 2 步', { p: ['slow', 'fast'] }, 5);
+    while (f) { f = nx(m, f); s = nx(m, s); m.p('fast', f); m.p('slow', s); m.s('fast 和 slow 各走 1 步', '两者的距离保持不变', { p: ['slow', 'fast'] }, 6); }
+    m.s('fast == nullptr，返回 slow', 'fast 走到表尾后再走一步变成 nullptr，此时 slow 离表尾正好 2 步，就是倒数第 2 个节点', { n: [s], p: ['slow'] }, 7); });
+
+op('S', 'S-hasCycle', 'hasCycle(head)', '判断链表是否有环', '2.9 / 4.6', 'O(n)', [1,2,3,4,5],
+  ['Node* slow = head; Node* fast = head;', 'while (fast != nullptr && fast->next != nullptr) {', '    slow = slow->next;', '    fast = fast->next->next;', '    if (slow == fast) return true;', '}', 'return false;'],
+  m => { const ids = [...m.order]; m.ln(ids[4], ids[2]); let s = m.ptr.head, f = m.ptr.head; m.p('slow', s); m.p('fast', f);
+    m.s('初始状态', '最后一个节点（5）的 next 指回了值为 3 的节点，形成环。slow 每次走 1 步，fast 每次走 2 步', { a: [[ids[4], ids[2]]] }, 0);
+    let r = 0;
+    while (true) { r++; s = nx(m, s); f = nx(m, nx(m, f)); m.p('slow', s); m.p('fast', f);
+      if (s !== f) m.s(`第 ${r} 轮：slow 走 1 步，fast 走 2 步`, '两者还没相遇，继续', { p: ['slow', 'fast'] }, 4);
+      else { m.s(`第 ${r} 轮：slow == fast，相遇`, '有环时 fast 会在环里"套圈"追上 slow，所以相遇就说明有环，返回 true。如果没有环，fast 会先走到 nullptr', { p: ['slow', 'fast'] }, 4); break; } } });
+
+op('S', 'S-cycleStart', 'cycleStart(head)', '环的入口节点', '2.9', 'O(n)', [1,2,3,4,5],
+  ['Node* slow = head; Node* fast = head;', 'while (fast != nullptr && fast->next != nullptr) {', '    slow = slow->next; fast = fast->next->next;', '    if (slow == fast) {', '        Node* p = head;', '        while (p != slow) { p = p->next; slow = slow->next; }', '        return p;', '    }', '}', 'return nullptr;'],
+  m => { const ids = [...m.order]; m.ln(ids[4], ids[2]); let s = m.ptr.head, f = m.ptr.head; m.p('slow', s); m.p('fast', f);
+    m.s('初始状态', '先用快慢指针找到相遇点', { a: [[ids[4], ids[2]]] }, 0);
+    let r = 0;
+    while (true) { r++; s = nx(m, s); f = nx(m, nx(m, f)); m.p('slow', s); m.p('fast', f);
+      if (s !== f) m.s(`第 ${r} 轮：slow 走 1 步，fast 走 2 步`, '继续前进', { p: ['slow', 'fast'] }, 2);
+      else { m.s(`第 ${r} 轮：slow == fast，相遇`, '相遇后换一种走法：一个指针从 head 出发，另一个从相遇点出发，同速前进', { p: ['slow', 'fast'] }, 3); break; } }
+    let p = m.ptr.head; m.p('p', p); m.s('Node* p = head', 'p 从头出发，slow 留在相遇点', { p: ['p', 'slow'] }, 5);
+    while (p !== s) { p = nx(m, p); s = nx(m, s); m.p('p', p); m.p('slow', s);
+      if (p !== s) m.s('p 和 slow 各走 1 步', '继续', { p: ['p', 'slow'] }, 5); }
+    m.s('p == slow，返回 p', '两者在环的入口相遇，入口是值为 3 的节点', { n: [p], p: ['p', 'slow'] }, 6); });
+
+op('S', 'S-merge', 'merge(a, b)', '合并两个有序链表', '2.10', 'O(n+m)', [1,4,2,3,5],
+  ['Node dummy(0); Node* tail = &dummy;', 'while (a != nullptr && b != nullptr) {', '    if (a->val <= b->val) { tail->next = a; a = a->next; }', '    else                   { tail->next = b; b = b->next; }', '    tail = tail->next;', '}', 'tail->next = (a != nullptr) ? a : b;', 'return dummy.next;'],
+  m => { const d = m.node('dummy', true); m.at(d, N); const [a1, a2, b1, b2, b3] = [...m.order];
+    m.ln(a1, a2); m.ln(a2, N); m.ln(b1, b2); m.ln(b2, b3); m.ln(b3, N);
+    m.p('head', N); m.p('a', a1); m.p('b', b1); m.p('tail', d);
+    m.s('初始状态', 'a 链表：1 → 4，b 链表：2 → 3 → 5。tail 指向结果链表的尾（现在是哨兵）', { p: ['a', 'b', 'tail'] }, 0);
+    const adv = (cur, other, which, line) => { m.ln(m.ptr.tail, cur); m.s(`a->val = ${m.n[m.ptr.a].v}，b->val = ${m.n[m.ptr.b].v}：牵 ${which}`, `谁小牵谁：tail->next = ${which}`, { a: [[m.ptr.tail, cur]], n: [cur], p: ['tail'] }, line);
+      m.p(which, nx(m, cur)); m.s(`${which} = ${which}->next`, '被牵走的节点从它原来的链表上"退下来"', { p: [which] }, line); };
+    const mv = () => { m.p('tail', nx(m, m.ptr.tail)); m.s('tail = tail->next', 'tail 移到结果的最后一个节点', { p: ['tail'] }, 4); };
+    adv(a1, b1, 'a', 2); mv(); adv(b1, a2, 'b', 3); mv(); adv(b2, a2, 'b', 3); mv(); adv(a2, b3, 'a', 2); mv();
+    m.s('a == nullptr，循环结束', 'a 链表走完了，b 链表还剩一段', { p: ['a'] }, 1);
+    m.ln(m.ptr.tail, m.ptr.b); m.s('tail->next = b', '把没走完的那条整段接上，不需要一个个复制', { a: [[m.ptr.tail, m.ptr.b]], n: [m.ptr.b] }, 6);
+    m.p('head', nx(m, d)); m.del(d); m.p('tail', N); m.p('a', N); m.p('b', N); m.s('完成 ✓', '返回 dummy.next。结果：1 → 2 → 3 → 4 → 5', {}, 7); });
+
+op('S', 'S-dedupe', 'dedupeSorted(head)', '有序链表去重', '2.10', 'O(n)', [1,2,2,3,3,3],
+  ['Node* p = head;', 'while (p != nullptr && p->next != nullptr) {', '    if (p->next->val == p->val) eraseAfter(p);', '    else p = p->next;', '}'],
+  m => { let p = m.ptr.head; m.p('p', p); m.s('p = head', 'p 是"保留下来"的节点，检查它的后继是否和它重复', { p: ['p'] }, 0);
+    while (p && nx(m, p)) { const t = nx(m, p);
+      if (m.n[t].v === m.n[p].v) { m.ln(p, nx(m, t)); m.s(`p->next->val == p->val == ${m.n[p].v}：eraseAfter(p)`, '后继和我重复，删掉后继。p 不动，下一轮继续检查新的后继', { a: [[p, nx(m, t)]], n: [t], p: ['p'] }, 2);
+        m.ghost(t); m.s('delete p->next', '释放重复节点', { n: [t] }, 2); m.del(t); }
+      else { m.s(`p->next->val = ${m.n[t].v} ≠ ${m.n[p].v}`, '后继不重复，保留，p 后移', { n: [p, t], p: ['p'] }, 3); p = t; m.p('p', p); } }
+    m.p('p', N); m.s('p->next == nullptr，循环结束', '结果：1 → 2 → 3。每种值只留第一个', {}, 4); });
+
+// ================= 单链表（数组模拟版） =================
+function arrM(vals, dbl) {
+  const m = M(dbl ? 'DA' : 'A', 'arr');
+  m.arr = { cols: dbl ? ['val', 'nxt', 'pre'] : ['val', 'nxt'], rows: [], val: {}, nxt: {}, pre: {}, dead: {}, tot: 0 };
+  m.new = v => { const a = m.arr, id = ++a.tot; a.rows.push(id); a.val[id] = v; a.nxt[id] = 0; a.pre[id] = 0; return id; };
+  m.kill = id => { m.arr.dead[id] = 1; };
+  for (const v of vals) m.new(v);
+  m.v('head', vals.length ? 1 : 0); m.v('tail', vals.length ? vals.length : 0); m.v('tot', vals.length);
+  return m;
+}
+const cell = (id, c) => [[id, c]];
+
+op('A', 'A-insertHead', 'insertHead(x)', '数组模拟：头插', '2.12', 'O(1)', () => arrM([]),
+  ['int p = newNode(x);', 'nxt[p] = head;', 'head = p;', 'if (tail == 0) tail = p;'],
+  m => { m.s('初始状态', '空链表：head = tail = 0。先插入 10，再插入 5', {}, -1);
+    for (const x of [10, 5]) { const p = m.new(x); m.v('tot', m.arr.tot); m.v('p', p); m.s(`newNode(${x})`, 'tot 加 1，新编号 p = ' + p + '，nxt[p] 先置 0', { c: cell(p, 'val').concat(cell(p, 'nxt')) }, 0);
+      m.arr.nxt[p] = m.vars.head; m.s('nxt[p] = head', '新节点的后继 = 原来的头' + (m.vars.head ? '' : '（空表时 head 是 0）'), { c: cell(p, 'nxt') }, 1);
+      m.v('head', p); m.s('head = p', '新节点成为头', { c: cell(p, 'val') }, 2);
+      if (m.vars.tail === 0) { m.v('tail', p); m.s('tail == 0，所以 tail = p', '原来是空表，头尾都是新节点', {}, 3); }
+      else m.s('tail != 0，这一行不执行', '原来有节点，tail 不用改', {}, 3); }
+    m.v('p', 0); m.s('完成 ✓', '两次插入后，链表是 5 → 10 → ∅。tot = 2，编号用掉就不会回收', {}, 3); });
+
+op('A', 'A-insertTail', 'insertTail(x)', '数组模拟：尾插', '2.12', 'O(1)', () => arrM([]),
+  ['int p = newNode(x);', 'if (head == 0) head = p;', 'else nxt[tail] = p;', 'tail = p;'],
+  m => { m.s('初始状态', '空链表。依次插入 10、20', {}, -1);
+    for (const x of [10, 20]) { const p = m.new(x); m.v('tot', m.arr.tot); m.v('p', p); m.s(`newNode(${x})`, '新编号 p = ' + p, { c: cell(p, 'val').concat(cell(p, 'nxt')) }, 0);
+      if (m.vars.head === 0) { m.v('head', p); m.s('head == 0，所以 head = p', '空表：新节点就是头', {}, 1); }
+      else { m.arr.nxt[m.vars.tail] = p; m.s(`nxt[tail] = p`, '让原来的尾节点牵住新节点', { c: cell(m.vars.tail, 'nxt') }, 2); }
+      m.v('tail', p); m.s('tail = p', 'tail 永远指向最后一个节点', {}, 3); }
+    m.v('p', 0); m.s('完成 ✓', '链表：10 → 20 → ∅', {}, 3); });
+
+op('A', 'A-insertAfter', 'insertAfter(pos, 25)', '数组模拟：在 pos 后插入', '2.12', 'O(1)', () => arrM([10,20,30]),
+  ['int p = newNode(x);', 'nxt[p] = nxt[pos];   // ① 新节点先牵住后继', 'nxt[pos] = p;        // ② 前驱再牵住新节点', 'if (pos == tail) tail = p;'],
+  m => { m.v('pos', 2); m.v('head', 1); m.v('tail', 3); m.s('初始状态', '在编号 2 的节点（值 20）后面插入 25', { c: cell(2, 'val') }, -1);
+    const p = m.new(25); m.v('tot', m.arr.tot); m.v('p', p); m.s('newNode(25)', '新编号 p = 4', { c: cell(p, 'val').concat(cell(p, 'nxt')) }, 0);
+    m.arr.nxt[p] = m.arr.nxt[2]; m.s('nxt[p] = nxt[pos]', '① 新节点牵住后继（编号 3）', { c: cell(p, 'nxt') }, 1);
+    m.arr.nxt[2] = p; m.s('nxt[pos] = p', '② 前驱牵住新节点', { c: cell(2, 'nxt') }, 2);
+    m.s('pos == tail？2 ≠ 3，这一行不执行', '只有插在末尾时才需要更新 tail', {}, 3);
+    m.v('p', 0); m.s('完成 ✓', '链表：10 → 20 → 25 → 30 → ∅', {}, 3); });
+
+op('A', 'A-eraseAfter', 'eraseAfter(pos)', '数组模拟：删除后继', '2.12', 'O(1)', () => arrM([10,20,30]),
+  ['int p = nxt[pos];       // 被删节点的编号', 'nxt[pos] = nxt[p];', 'if (p == tail) tail = pos;'],
+  m => { m.v('pos', 2); m.s('初始状态', '删除编号 2 的节点（值 20）的后继，也就是编号 3', { c: cell(2, 'val') }, -1);
+    m.v('p', 3); m.s('int p = nxt[pos]', 'p = 3，是要删的编号', { c: cell(2, 'nxt') }, 0);
+    m.arr.nxt[2] = m.arr.nxt[3]; m.s('nxt[pos] = nxt[p]', '前驱跨过 p。编号 3 的格子没有清空，但已经没有任何 nxt 指向它', { c: cell(2, 'nxt').concat(cell(3, 'nxt')) }, 1);
+    m.v('tail', 2); m.s('p == tail，所以 tail = pos', '被删的正好是尾节点，tail 要退回前驱', {}, 2);
+    m.kill(3); m.v('p', 0); m.s('完成 ✓', '编号 3 作废（不回收）。链表：10 → 20 → ∅', {}, 2); });
+
+op('A', 'A-eraseValue', 'eraseValue(x)', '数组模拟：按值删除', '2.12', 'O(n)', () => arrM([10,20,30]),
+  ['if (head == 0) return;', 'if (val[head] == x) { if (tail == head) tail = 0; head = nxt[head]; return; }', 'int pre = head;', 'while (nxt[pre] != 0 && val[nxt[pre]] != x) pre = nxt[pre];', 'if (nxt[pre] != 0) eraseAfter(pre);'],
+  m => { m.s('初始状态', '删除第一个值为 20 的节点。val[head] = 10 ≠ 20，不是头节点', { c: cell(1, 'val') }, 1);
+    let pre = m.vars.head; m.v('pre', pre); m.s('pre = head', 'pre 的后继是正在检查的节点', {}, 2);
+    while (m.arr.nxt[pre] && m.arr.val[m.arr.nxt[pre]] !== 20) { pre = m.arr.nxt[pre]; m.v('pre', pre); m.s('pre = nxt[pre]', '后继的值不等于 20，pre 后移', { c: cell(pre, 'val') }, 3); }
+    m.s(`val[nxt[pre]] = ${m.arr.val[m.arr.nxt[pre]]} == 20`, '找到了，pre 是它的前驱', { c: cell(m.arr.nxt[pre], 'val') }, 3);
+    const p = m.arr.nxt[pre]; m.arr.nxt[pre] = m.arr.nxt[p]; m.s('eraseAfter(pre)：nxt[pre] = nxt[p]', '前驱跨过被删节点', { c: cell(pre, 'nxt') }, 4);
+    m.s('p == tail？' + (p === m.vars.tail ? '是' : '不是') + '，tail ' + (p === m.vars.tail ? '' : '不') + '需要改', '', {}, 4);
+    m.kill(p); m.v('pre', 0); m.s('完成 ✓', '链表：10 → 30 → ∅', {}, 4); });
+
+op('A', 'A-reverse', 'reverse()', '数组模拟：反转', '2.12', 'O(n)', () => arrM([10,20,30]),
+  ['int pre = 0, cur = head;', 'while (cur != 0) {', '    int nx = nxt[cur];   // ① 先记住后继', '    nxt[cur] = pre;      // ② 调头', '    pre = cur; cur = nx; // ③④ 前进', '}', 'tail = head; head = pre;'],
+  m => { m.v('pre', 0); m.v('cur', 1); m.s('初始状态', '思路和指针版完全一样，只是把"指针"换成了"编号"', {}, 0);
+    while (m.vars.cur) { const cur = m.vars.cur, nxid = m.arr.nxt[cur]; m.v('nx', nxid);
+      m.s('① nx = nxt[cur]', '先记住后继', { c: cell(cur, 'nxt') }, 2);
+      m.arr.nxt[cur] = m.vars.pre; m.s('② nxt[cur] = pre', '调头：后继改成前驱的编号' + (m.vars.pre ? '' : '（0 表示空）'), { c: cell(cur, 'nxt') }, 3);
+      m.v('pre', cur); m.v('cur', nxid); m.s('③④ pre = cur，cur = nx', '前进', {}, 4); }
+    m.v('tail', 1); m.v('head', m.vars.pre); m.s('tail = head; head = pre', '别忘了一开始就记下的头，反转后它变成尾', {}, 6);
+    m.v('nx', 0); m.s('完成 ✓', '链表：30 → 20 → 10 → ∅', {}, 6); });
+// ================= 双链表（指针版，带哨兵） =================
+const DH = m => m.ptr['L.head'];
+const swap = (m, id) => { const a = nx(m, id), b = m.n[id].prev; m.ln(id, b); m.lp(id, a); return [[id, b, 'n'], [id, a, 'p']]; };
+
+op('D', 'D-pushFront', 'pushFront(L, 0)', '双链表头插', '3.4', 'O(1)', [1, 2, 3],
+  ['DNode* p = new DNode(x);', 'p->next = L.head->next;   // ① 新节点牵住后继', 'p->prev = L.head;         // ② 新节点牵住前驱（哨兵）', 'if (L.head->next != nullptr) L.head->next->prev = p;   // ③ 原来的第一个节点回头牵住新节点', 'L.head->next = p;         // ④ 哨兵牵住新节点', 'if (p->next == nullptr) L.tail = p;                  // ⑤ 新节点后面没有人，它就是尾'],
+  m => { const h = DH(m); m.s('初始状态', '带哨兵的双链表：L.head 永远指向哨兵，L.tail 指向最后一个真实节点。在哨兵后面插入就是头插', { p: ['L.head', 'L.tail'] }, -1);
+    const p = m.node(0); m.at(p, h); m.p('p', p); m.s('DNode* p = new DNode(x)', '新建节点，prev 和 next 先都是 nullptr', { n: [p], p: ['p'] }, 0);
+    m.ln(p, nx(m, h)); m.s('① p->next = L.head->next', '新节点先牵住后继（原来的第一个节点）', { n: [p], a: [[p, nx(m, h)]] }, 1);
+    m.lp(p, h); m.s('② p->prev = L.head', '再牵住前驱（哨兵）', { n: [p], a: [[p, h, 'p']] }, 2);
+    const f = nx(m, p); m.lp(f, p); m.s('③ L.head->next->prev = p', '原来的第一个节点回头牵住新节点。双链表每个箭头都有反向的那一根，两边都要改', { n: [f], a: [[f, p, 'p']] }, 3);
+    m.ln(h, p); m.s('④ L.head->next = p', '最后哨兵牵住新节点', { a: [[h, p]] }, 4);
+    m.s('⑤ p->next != nullptr，这一行不执行', '新节点后面还有节点，所以它不是尾，L.tail 不用改', {}, 5);
+    m.p('p', N); m.s('完成 ✓', '结果：0 → 1 → 2 → 3。一共改了 4 根箭头', {}, 5); });
+
+op('D', 'D-pushFrontE', 'pushFront(L, 0) 空表', '双链表头插（空表特判）', '3.4', 'O(1)', [],
+  ['DNode* p = new DNode(x);', 'p->next = L.head->next;   // ① 新节点牵住后继', 'p->prev = L.head;         // ② 新节点牵住前驱（哨兵）', 'if (L.head->next != nullptr) L.head->next->prev = p;   // ③ 空表时跳过', 'L.head->next = p;         // ④ 哨兵牵住新节点', 'if (p->next == nullptr) L.tail = p;                  // ⑤ 原来是空表，更新 tail'],
+  m => { const h = DH(m); m.s('初始状态', '空表：哨兵的 next 是 nullptr，L.tail == L.head（指向哨兵）', { p: ['L.head', 'L.tail'] }, -1);
+    const p = m.node(0); m.at(p, h); m.p('p', p); m.s('DNode* p = new DNode(x)', '新建节点', { n: [p], p: ['p'] }, 0);
+    m.ln(p, nx(m, h)); m.s('① p->next = L.head->next', 'L.head->next 是 nullptr，所以新节点的 next 仍然是空', { n: [p], a: [[p, N]] }, 1);
+    m.lp(p, h); m.s('② p->prev = L.head', '牵住哨兵', { n: [p], a: [[p, h, 'p']] }, 2);
+    m.s('③ L.head->next == nullptr，这一行跳过', '没有"原来的第一个节点"，所以 ③ 不能执行，否则就是解引用空指针', {}, 3);
+    m.ln(h, p); m.s('④ L.head->next = p', '哨兵牵住新节点', { a: [[h, p]] }, 4);
+    m.p('L.tail', p); m.s('⑤ p->next == nullptr，所以 L.tail = p', '新节点是唯一的节点，也是尾节点，必须更新 L.tail', { n: [p], p: ['L.tail'] }, 5);
+    m.p('p', N); m.s('完成 ✓', '结果：0。这正是非循环双链表里需要特判的地方（循环双链表不需要，见第 6 组）', {}, 5); });
+
+op('D', 'D-pushBack', 'pushBack(L, 4)', '双链表尾插', '3.4', 'O(1)', [1, 2, 3],
+  ['DNode* p = new DNode(x);', 'p->prev = L.tail;         // ① 新节点牵住前驱（原来的尾）', 'L.tail->next = p;         // ② 原来的尾牵住新节点', 'L.tail = p;               // ③ tail 后移'],
+  m => { const t = m.ptr['L.tail']; m.s('初始状态', '有 L.tail 指针，尾插不用遍历', { p: ['L.tail'] }, -1);
+    const p = m.node(4); m.p('p', p); m.s('DNode* p = new DNode(x)', '新建节点，next 构造时已经是 nullptr', { n: [p], p: ['p'] }, 0);
+    m.lp(p, t); m.s('① p->prev = L.tail', '新节点牵住原来的尾', { n: [p], a: [[p, t, 'p']] }, 1);
+    m.ln(t, p); m.s('② L.tail->next = p', '原来的尾牵住新节点', { n: [p], a: [[t, p]] }, 2);
+    m.p('L.tail', p); m.s('③ L.tail = p', 'tail 后移到新节点', { n: [p], p: ['L.tail'] }, 3);
+    m.p('p', N); m.s('完成 ✓', '结果：1 → 2 → 3 → 4', {}, 3); });
+
+op('D', 'D-insertAfter', 'insertAfter(L, pos, 9)', '双链表：在 pos 后插入', '3.4', 'O(1)', [1, 2, 3],
+  ['DNode* p = new DNode(x);', 'p->next = pos->next;      // ① 新节点牵住后继', 'p->prev = pos;            // ② 新节点牵住前驱', 'if (pos->next != nullptr) pos->next->prev = p;   // ③ 后继回头牵住新节点', 'pos->next = p;            // ④ 前驱牵住新节点', 'if (pos == L.tail) L.tail = p;                   // ⑤ 插在了末尾，更新 tail'],
+  m => { const pos = byVal(m, 2); m.p('pos', pos); m.s('初始状态', '在值为 2 的节点后面插入 9', { p: ['pos'] }, -1);
+    const p = m.node(9); m.at(p, pos); m.p('p', p); m.s('DNode* p = new DNode(x)', '新建节点', { n: [p], p: ['p'] }, 0);
+    m.ln(p, nx(m, pos)); m.s('① p->next = pos->next', '新节点牵住后继', { n: [p], a: [[p, nx(m, pos)]] }, 1);
+    m.lp(p, pos); m.s('② p->prev = pos', '新节点牵住前驱', { n: [p], a: [[p, pos, 'p']] }, 2);
+    const f = nx(m, p); m.lp(f, p); m.s('③ pos->next->prev = p', '后继回头牵住新节点', { n: [f], a: [[f, p, 'p']] }, 3);
+    m.ln(pos, p); m.s('④ pos->next = p', '前驱牵住新节点', { a: [[pos, p]] }, 4);
+    m.s('⑤ pos == L.tail？不是，这一行不执行', '只有插在末尾时，新节点才是新的尾', {}, 5);
+    m.p('p', N); m.s('完成 ✓', '结果：1 → 2 → 9 → 3', {}, 5); });
+
+op('D', 'D-insertBefore', 'insertBefore(L, pos, 9)', '双链表：在 pos 前插入', '3.4', 'O(1)', [1, 2, 3],
+  ['void insertBefore(DList& L, DNode* pos, int x) {   // 不需要更新 tail', '    insertAfter(L, pos->prev, x);   // 在 pos 前面插入 = 在 pos 的前驱后面插入', '}'],
+  m => { const pos = byVal(m, 3); m.p('pos', pos); m.s('初始状态', '在值为 3 的节点前面插入 9。双链表的优势：已知节点就能直接拿到它的前驱（pos->prev），不需要从头找', { p: ['pos'] }, 0);
+    const q = m.n[pos].prev; m.p('pos->prev', q); m.s('pos->prev 就是值为 2 的节点', '于是问题变成"在 2 的后面插入"，直接调用 insertAfter', { n: [q], a: [[pos, q, 'p']], p: ['pos->prev'] }, 1);
+    const p = m.node(9); m.at(p, q); m.p('p', p); m.ln(p, pos); m.lp(p, q); m.s('insertAfter：①② 新节点牵住后继和前驱', '① p->next = pos，② p->prev = 2', { n: [p], p: ['p'], a: [[p, pos], [p, q, 'p']] }, 1);
+    m.lp(pos, p); m.ln(q, p); m.s('insertAfter：③④ 后继和前驱都牵住新节点', '③ 3->prev = p，④ 2->next = p', { n: [p], a: [[pos, p, 'p'], [q, p]] }, 1);
+    m.p('p', N); m.p('pos->prev', N); m.s('完成 ✓', '结果：1 → 2 → 9 → 3。新节点后面至少还有 pos，它不可能是尾节点，所以不需要更新 tail', {}, 1); });
+
+op('D', 'D-insertKth', 'insertKth(L, 2, 9)', '双链表：按位置插入', '3.4', 'O(k)', [1, 2, 3],
+  ['DNode* pre = (k == 1) ? L.head : getKth(L, k - 1);   // pre 是第 k-1 个节点', 'insertAfter(L, pre, x);'],
+  m => { let pre = DH(m); m.p('pre', pre); m.s('k = 2，需要先找到第 k-1 = 1 个节点', 'k == 1 时 pre 就是哨兵；否则用 getKth 走过去', { p: ['pre'] }, 0);
+    pre = nx(m, DH(m)); m.p('pre', pre); m.s('getKth(L, 1)：pre = 第 1 个节点', '从哨兵的 next 出发走 k-1 步', { n: [pre], p: ['pre'] }, 0);
+    const p = m.node(9); m.at(p, pre); m.p('p', p); m.ln(p, nx(m, pre)); m.lp(p, pre); m.s('insertAfter：①②', '新节点牵住后继和前驱', { n: [p], p: ['p'], a: [[p, nx(m, pre)], [p, pre, 'p']] }, 1);
+    m.lp(nx(m, p), p); m.ln(pre, p); m.s('insertAfter：③④', '后继和前驱都牵住新节点', { n: [p], a: [[nx(m, p), p, 'p'], [pre, p]] }, 1);
+    m.s('insertAfter：⑤ pos == L.tail？不是，不执行', '', {}, 1);
+    m.p('p', N); m.p('pre', N); m.s('完成 ✓', '结果：1 → 9 → 2 → 3', {}, 1); });
+
+op('D', 'D-erase', 'erase(L, p)', '双链表：删除已知节点', '3.5', 'O(1)', [1, 2, 3],
+  ['p->prev->next = p->next;    // ① 前驱跨过 p', 'if (p->next != nullptr) p->next->prev = p->prev;   // ② 后继回头牵住前驱', 'if (p == L.tail) L.tail = p->prev;                 // ③ 删的是尾节点，tail 退回前驱', 'delete p;'],
+  m => { const p = byVal(m, 2); m.p('p', p); m.s('初始状态', '删除 p（值为 2 的节点）。p 的前驱和后继都能直接拿到，所以不用遍历，O(1)', { n: [p], p: ['p'] }, -1);
+    const a = m.n[p].prev, b = nx(m, p); m.ln(a, b); m.s('① p->prev->next = p->next', '前驱跨过 p', { a: [[a, b]] }, 0);
+    m.lp(b, a); m.s('② p->next->prev = p->prev', '后继回头牵住前驱', { a: [[b, a, 'p']] }, 1);
+    m.s('③ p == L.tail？不是，这一行不执行', '删的不是尾节点，L.tail 不用改', {}, 2);
+    m.ghost(p); m.s('delete p', '释放 p', { n: [p] }, 3);
+    m.del(p); m.p('p', N); m.s('完成 ✓', '结果：1 → 3', {}, 3); });
+
+op('D', 'D-popBack', 'popBack(L)', '双链表：删除尾节点', '3.5', 'O(1)', [1, 2, 3],
+  ['if (!empty(L)) erase(L, L.tail);', '// erase：① p->prev->next = p->next;', '//        ② p->next != nullptr？是尾节点，跳过', '//        ③ p == L.tail，所以 L.tail = p->prev', '//        delete p;'],
+  m => { const p = m.ptr['L.tail']; m.p('p', p); m.s('empty(L)？不空，执行 erase(L, L.tail)', '有 L.tail，删尾节点也是 O(1)，这是单链表做不到的', { n: [p], p: ['p', 'L.tail'] }, 0);
+    const a = m.n[p].prev; m.ln(a, N); m.s('① p->prev->next = p->next', 'p->next 是 nullptr，所以前驱的 next 被置空', { a: [[a, N]] }, 1);
+    m.s('② p->next == nullptr，这一行跳过', 'p 是尾节点，没有后继需要回头牵', {}, 2);
+    m.p('L.tail', a); m.s('③ p == L.tail，所以 L.tail = p->prev', 'tail 退回前驱', { n: [a], p: ['L.tail'] }, 3);
+    m.ghost(p); m.s('delete p', '释放 p', { n: [p] }, 4);
+    m.del(p); m.p('p', N); m.s('完成 ✓', '结果：1 → 2', {}, 4); });
+
+op('D', 'D-eraseAll', 'eraseAll(L, 2)', '双链表：删除所有值为 x 的节点', '3.5', 'O(n)', [1, 2, 2, 3],
+  ['DNode* p = L.head->next;', 'while (p != nullptr) {', '    DNode* nxt = p->next;   // 先记住后继，因为 p 可能被删', '    if (p->val == x) erase(L, p);', '    p = nxt;', '}'],
+  m => { let p = nx(m, DH(m)); m.p('p', p); m.s('p = L.head->next', '从第一个真实节点开始检查', { n: [p], p: ['p'] }, 0);
+    while (p) { const nxt = nx(m, p); m.p('nxt', nxt);
+      if (m.n[p].v === 2) { const a = m.n[p].prev, b = nxt; m.ln(a, b); if (b) m.lp(b, a); m.s(`p->val == 2：erase(L, p)`, 'nxt = p->next 先记下来。erase 的三步：前驱跨过 p，后继牵住前驱，p 不是尾所以 tail 不变', { n: [p], p: ['p'], a: [[a, b]].concat(b ? [[b, a, 'p']] : []) }, 3);
+        m.ghost(p); m.s('delete p', '', { n: [p] }, 3); m.del(p); }
+      else m.s(`p->val = ${m.n[p].v} ≠ 2，保留`, '不删除，直接前进', { n: [p], p: ['p'] }, 3);
+      p = nxt; m.p('p', p); m.p('nxt', N); if (p) m.s('p = nxt', '无论删没删，都走到事先记下的 nxt', { n: [p], p: ['p'] }, 4); }
+    m.s('p == nullptr，循环结束', '结果：1 → 3', {}, 5); });
+
+op('D', 'D-reverse', 'reverse(L)', '双链表反转', '3.6', 'O(n)', [1, 2, 3, 4],
+  ['DNode* first = L.head->next;   // 反转后变成最后一个', 'DNode* last = L.tail;          // 反转后变成第一个', 'for (DNode* p = first; p != nullptr; p = p->prev)', '    swap(p->prev, p->next);   // 每个节点的前驱后继互换', 'L.head->next = last;           // 修补边界', 'last->prev = L.head;', 'first->next = nullptr;', 'L.tail = first;'],
+  m => { const h = DH(m), first = nx(m, h), last = m.ptr['L.tail']; m.p('first', first); m.p('last', last);
+    m.s('初始状态', '思路：每个节点把 prev 和 next 互换，整条链就反向了。先记下原来的头 first 和尾 last', { n: [first, last], p: ['first', 'last'] }, 1);
+    let p = first; m.p('p', p);
+    while (p) { const hl = swap(m, p); m.s('swap(p->prev, p->next)', '这个节点的两根箭头互换了。注意：互换后 p->prev 指向的是它原来的 next，所以循环用 p = p->prev 前进', { n: [p], p: ['p'], a: hl }, 3);
+      p = m.n[p].prev; m.p('p', p); }
+    m.s('p == nullptr，循环结束', '节点之间都反向了，但两端的边界还是错的：哨兵仍然牵着 first，last 的 prev 仍然牵着原来的节点', {}, 2);
+    m.ln(h, last); m.lp(last, h); m.s('L.head->next = last; last->prev = L.head', '修补左端：哨兵和新头互相牵住', { n: [last], a: [[h, last], [last, h, 'p']] }, 4);
+    m.ln(first, N); m.s('first->next = nullptr', '修补右端：新尾的 next 置空', { n: [first], a: [[first, N]] }, 6);
+    m.p('L.tail', first); m.p('p', N); m.s('L.tail = first', '原来的头变成新的尾。结果：4 → 3 → 2 → 1', { n: [first], p: ['L.tail'] }, 7); });
+
+op('D', 'D-printRev', 'printReverse(L)', '双链表：从后向前遍历', '3.3', 'O(n)', [1, 2, 3, 4],
+  ['for (DNode* p = L.tail; p != L.head; p = p->prev)', "    cout << p->val << ' ';"],
+  m => { let p = m.ptr['L.tail']; m.p('p', p); m.s('p = L.tail', '从尾节点出发，沿着 prev 往前走，走到哨兵为止', { n: [p], p: ['p'] }, 0);
+    while (p !== DH(m)) { m.out += m.n[p].v + ' '; m.s(`输出 p->val = ${m.n[p].v}`, `当前输出"${m.out.trim()}"`, { n: [p], p: ['p'] }, 1);
+      p = m.n[p].prev; m.p('p', p); if (p !== DH(m)) m.s('p = p->prev', '沿着 prev 往前走一步', { n: [p], p: ['p'] }, 0); }
+    m.s('p == L.head，循环结束', `输出"${m.out.trim()}"。单链表做不到从后往前走`, { n: [DH(m)], p: ['p'] }, 0); });
+
+op('D', 'D-clear', 'clear(L)', '双链表：清空', '3.6', 'O(n)', [1, 2, 3],
+  ['DNode* p = L.head->next;', 'while (p != nullptr) {', '    DNode* nxt = p->next;', '    delete p;', '    p = nxt;', '}', 'L.head->next = nullptr;', 'L.tail = L.head;'],
+  m => { const h = DH(m); let p = nx(m, h); m.p('p', p); m.s('初始状态', '从第一个真实节点开始，逐个释放', { n: [p], p: ['p'] }, 0);
+    const gs = []; while (p) { const nxt = nx(m, p); m.p('nxt', nxt); gs.push(p); m.ghost(p); m.s('delete p', '释放前先记住 nxt = p->next，否则释放后就找不到下一个节点了', { n: [p], p: ['p', 'nxt'] }, 3);
+      p = nxt; m.p('p', p); if (p) m.s('p = nxt', '', { n: [p], p: ['p'] }, 4); }
+    gs.forEach(g => m.del(g)); m.p('nxt', N); m.ln(h, N); m.s('L.head->next = nullptr', '节点都释放完了，把哨兵的 next 置空', { n: [h], a: [[h, N]] }, 6);
+    m.p('L.tail', h); m.s('L.tail = L.head', 'tail 指回哨兵，回到"空表"的状态', { n: [h], p: ['L.tail'] }, 7); });
+
+// ================= 双链表（数组模拟版） =================
+op('DA', 'DA-insertTail', 'insertTail(x)', '数组模拟双链表：尾插', '3.7', 'O(1)', () => arrM([], true),
+  ['int p = newNode(x);', 'pre[p] = tail;', 'if (head == 0) head = p;', 'else nxt[tail] = p;', 'tail = p;'],
+  m => { m.s('初始状态', '多了一列 pre[i]，每个节点同时记着前驱和后继的编号。依次插入 10、20', {}, -1);
+    for (const x of [10, 20]) { const p = m.new(x); m.v('tot', m.arr.tot); m.v('p', p); m.s(`newNode(${x})`, '新编号 p = ' + p, { c: cell(p, 'val') }, 0);
+      m.arr.pre[p] = m.vars.tail; m.s('pre[p] = tail', '新节点的前驱 = 原来的尾' + (m.vars.tail ? '' : '（空表时是 0）'), { c: cell(p, 'pre') }, 1);
+      if (m.vars.head === 0) { m.v('head', p); m.s('head == 0，所以 head = p', '', {}, 2); }
+      else { m.arr.nxt[m.vars.tail] = p; m.s('nxt[tail] = p', '原来的尾牵住新节点', { c: cell(m.vars.tail, 'nxt') }, 3); }
+      m.v('tail', p); m.s('tail = p', '', {}, 4); }
+    m.v('p', 0); m.s('完成 ✓', '正向：10 → 20 → ∅；反向：20 → 10 → ∅', {}, 4); });
+
+op('DA', 'DA-insertAfter', 'insertAfter(pos, 15)', '数组模拟双链表：在 pos 后插入', '3.7', 'O(1)', () => arrM([10, 20], true),
+  ['int p = newNode(x);', 'nxt[p] = nxt[pos];', 'pre[p] = pos;', 'if (nxt[pos] != 0) pre[nxt[pos]] = p;', 'nxt[pos] = p;', 'if (pos == tail) tail = p;'],
+  m => { m.v('pos', 1); m.s('初始状态', '在编号 1（值 10）后面插入 15', { c: cell(1, 'val') }, -1);
+    const p = m.new(15); m.v('tot', m.arr.tot); m.v('p', p); m.s('newNode(15)', '新编号 p = 3', { c: cell(p, 'val') }, 0);
+    m.arr.nxt[p] = m.arr.nxt[1]; m.s('nxt[p] = nxt[pos]', '① 新节点牵住后继', { c: cell(p, 'nxt') }, 1);
+    m.arr.pre[p] = 1; m.s('pre[p] = pos', '② 新节点牵住前驱', { c: cell(p, 'pre') }, 2);
+    m.arr.pre[2] = p; m.s('pre[nxt[pos]] = p', '③ 后继回头牵住新节点（nxt[pos] 不是 0 才做）', { c: cell(2, 'pre') }, 3);
+    m.arr.nxt[1] = p; m.s('nxt[pos] = p', '④ 前驱牵住新节点', { c: cell(1, 'nxt') }, 4);
+    m.s('pos == tail？1 ≠ 2，不执行', '', {}, 5);
+    m.v('p', 0); m.s('完成 ✓', '正向：10 → 15 → 20 → ∅', {}, 5); });
+
+op('DA', 'DA-erase', 'erase(p)', '数组模拟双链表：删除已知节点', '3.7', 'O(1)', () => arrM([10, 20, 30], true),
+  ['if (p == head) head = nxt[p];        // 没有前驱，改 head', 'else nxt[pre[p]] = nxt[p];           // 前驱跨过 p', 'if (p == tail) tail = pre[p];        // 没有后继，改 tail', 'else pre[nxt[p]] = pre[p];           // 后继回头牵住前驱'],
+  m => { m.v('p', 2); m.s('初始状态', '删除编号 2（值 20）。编号 0 相当于哨兵：pre[p] 和 nxt[p] 都不用判空', { c: cell(2, 'val') }, -1);
+    m.s('p == head？2 ≠ 1，走 else', '', {}, 0);
+    m.arr.nxt[m.arr.pre[2]] = m.arr.nxt[2]; m.s('nxt[pre[p]] = nxt[p]', '前驱跨过 p', { c: cell(1, 'nxt') }, 1);
+    m.s('p == tail？2 ≠ 3，走 else', '', {}, 2);
+    m.arr.pre[m.arr.nxt[2]] = m.arr.pre[2]; m.s('pre[nxt[p]] = pre[p]', '后继回头牵住前驱', { c: cell(3, 'pre') }, 3);
+    m.kill(2); m.v('p', 0); m.s('完成 ✓', '正向：10 → 30 → ∅；反向：30 → 10 → ∅', {}, 3); });
+
+// ================= 循环单链表（指针版） =================
+op('C', 'C-build', 'build(n)', '建环（首尾相连）', '4.1', 'O(n)', [],
+  ['CNode* head = new CNode(1);', 'CNode* tail = head;', 'for (int i = 2; i <= n; i++) {', '    tail->next = new CNode(i);', '    tail = tail->next;', '}', 'tail->next = head;   // 首尾相连'],
+  m => { m.s('初始状态', '建一个 1 → 2 → 3 → 4 的环。先用尾插法建普通链表，最后一步把尾接回头', { p: ['head'] }, -1);
+    let t = m.node(1); m.p('head', t); m.p('tail', t); m.s('head = new CNode(1)，tail = head', '第一个节点', { n: [t], p: ['head', 'tail'] }, 0);
+    for (const v of [2, 3, 4]) { const q = m.node(v); m.ln(t, q); m.s(`tail->next = new CNode(${v})`, '接上新节点', { n: [q], a: [[t, q]] }, 3);
+      t = q; m.p('tail', t); m.s('tail = tail->next', 'tail 移到新节点', { n: [t], p: ['tail'] }, 4); }
+    m.ln(t, m.ptr.head); m.s('tail->next = head', '首尾相连：最后一个节点的 next 不再是 nullptr，而是指回头节点。从此链表上没有"空指针"了', { a: [[t, m.ptr.head]], n: [t] }, 6);
+    m.p('tail', N); m.s('完成 ✓', '从任何一个节点出发，沿着 next 走一圈都会回到起点', {}, 6); });
+
+op('C', 'C-last', 'last(head)', '找尾节点', '4.1', 'O(n)', [1, 2, 3, 4],
+  ['CNode* t = head;', 'while (t->next != head) t = t->next;', 'return t;'],
+  m => { let t = m.ptr.head; m.p('t', t); m.s('t = head', '循环链表里尾节点的特征是：它的 next 指回 head。循环条件不能写 t->next != nullptr，因为永远不成立', { n: [t], p: ['t'] }, 0);
+    while (nx(m, t) !== m.ptr.head) { t = nx(m, t); m.p('t', t); m.s('t->next != head，t = t->next', '后继不是头，说明 t 不是尾，继续走', { n: [t], p: ['t'] }, 1); }
+    m.s('t->next == head，循环结束，返回 t', 't 就是尾节点', { n: [t], p: ['t'] }, 2); });
+
+op('C', 'C-pushFront', 'pushFront(head, 9)', '循环单链表头插', '4.2', 'O(n)', [1, 2, 3],
+  ['CNode* p = new CNode(x);', 'CNode* t = last(head);', 'p->next = head;', 't->next = p;       // 尾节点要改牵新节点', 'head = p;'],
+  m => { m.s('初始状态', '在环的最前面插入 9。和普通单链表的区别：尾节点的 next 必须改牵新节点，否则环就不完整了', { p: ['head'] }, -1);
+    const p = m.node(9); m.at(p, N); m.p('p', p); m.s('CNode* p = new CNode(x)', '新建节点', { n: [p], p: ['p'] }, 0);
+    let t = m.ptr.head; m.p('t', t);
+    while (nx(m, t) !== m.ptr.head) { t = nx(m, t); m.p('t', t); m.s('t = last(head)', '先找尾节点，要从头走到尾，所以是 O(n)', { n: [t], p: ['t'] }, 1); }
+    m.ln(p, m.ptr.head); m.s('p->next = head', '新节点牵住原来的头', { n: [p], a: [[p, m.ptr.head]] }, 2);
+    m.ln(t, p); m.s('t->next = p', '尾节点改牵新节点，环保持完整', { n: [p], a: [[t, p]] }, 3);
+    m.p('head', p); m.s('head = p', 'head 指向新节点。结果：9 → 1 → 2 → 3 → 回到 9', { p: ['head'] }, 4);
+    m.p('p', N); m.p('t', N); m.s('完成 ✓', '', {}, 4); });
+
+op('C', 'C-pushBack', 'pushBack(head, 9)', '循环单链表尾插', '4.2', 'O(n)', [1, 2, 3],
+  ['pushFront(head, x);', 'head = head->next;   // 头插后把 head 移到新节点的下一个'],
+  m => { m.s('初始状态', '巧妙的做法：先头插，再把 head 往后挪一格，新节点就变成"尾"了', { p: ['head'] }, -1);
+    const p = m.node(9); m.at(p, N); m.p('p', p); m.ln(p, m.ptr.head); m.ln(m.order[m.order.length - 1], p); m.p('head', p);
+    m.s('① pushFront(head, 9)', '头插之后：9 → 1 → 2 → 3 → 回到 9，head 指向 9', { n: [p], p: ['head'], a: [[p, nx(m, p)]] }, 0);
+    m.p('head', nx(m, p)); m.s('② head = head->next', 'head 移到 9 的下一个节点（1）。从 head 开始看：1 → 2 → 3 → 9 → 回到 1，9 就是尾节点了', { p: ['head'] }, 1);
+    m.order = [nx(m, p), nx(m, nx(m, p)), nx(m, nx(m, nx(m, p))), p]; m.p('p', N);
+    m.s('完成 ✓', '把图重排一下更容易看：链表是 1 → 2 → 3 → 9，尾节点 9 的 next 指回 head', { n: [p] }, 1); });
+
+op('C', 'C-insertKth', 'insertKth(head, 3, 9)', '循环单链表按位置插入', '4.2', 'O(k)', [1, 2, 3, 4],
+  ['if (k == 1) { pushFront(head, x); return; }', 'CNode* pre = getKth(head, k - 1);', 'CNode* p = new CNode(x);', 'p->next = pre->next;   // 和单链表一样', 'pre->next = p;'],
+  m => { m.s('k = 3，不是 1，不需要动尾节点', '插在中间和普通单链表完全一样', {}, 0);
+    let pre = m.ptr.head; m.p('pre', pre);
+    for (let i = 1; i < 2; i++) { pre = nx(m, pre); m.p('pre', pre); m.s('getKth(head, 2)：pre = 第 2 个节点', '走 k-1 步找到前驱', { n: [pre], p: ['pre'] }, 1); }
+    const p = m.node(9); m.at(p, pre); m.p('p', p); m.s('CNode* p = new CNode(x)', '新建节点', { n: [p], p: ['p'] }, 2);
+    m.ln(p, nx(m, pre)); m.s('p->next = pre->next', '① 新节点牵住后继', { n: [p], a: [[p, nx(m, p)]] }, 3);
+    m.ln(pre, p); m.s('pre->next = p', '② 前驱牵住新节点。结果：1 → 2 → 9 → 3 → 4 → 回到 1', { n: [p], a: [[pre, p]] }, 4);
+    m.p('p', N); m.p('pre', N); m.s('完成 ✓', '', {}, 4); });
+
+op('C', 'C-popFront', 'popFront(head)', '循环单链表删头', '4.3', 'O(n)', [1, 2, 3, 4],
+  ['CNode* t = last(head);', 'CNode* p = head;', 't->next = head->next;   // 尾节点改牵新的头', 'delete p;', 'head = t->next;'],
+  m => { let t = m.ptr.head; m.p('t', t);
+    while (nx(m, t) !== m.ptr.head) { t = nx(m, t); m.p('t', t); m.s('t = last(head)', '找尾节点', { n: [t], p: ['t'] }, 0); }
+    const p = m.ptr.head; m.p('p', p); m.s('p = head', '记住要删的头节点', { n: [p], p: ['p'] }, 1);
+    m.ln(t, nx(m, p)); m.s('t->next = head->next', '尾节点改牵新的头。漏掉这一步，环就连不上了', { n: [nx(m, p)], a: [[t, nx(m, p)]] }, 2);
+    m.ghost(p); m.s('delete p', '', { n: [p] }, 3);
+    m.del(p); m.p('p', N); m.p('head', nx(m, t)); m.order = m.order.filter(x => x !== nx(m, t)); m.order.unshift(nx(m, t)); m.p('t', N);
+    m.s('head = t->next', 'head 指向新的头。结果：2 → 3 → 4 → 回到 2', { p: ['head'] }, 4); });
+
+op('C', 'C-popBack', 'popBack(head)', '循环单链表删尾', '4.3', 'O(n)', [1, 2, 3, 4],
+  ['CNode* pre = head;      // pre 是尾节点的前驱', 'while (pre->next->next != head) pre = pre->next;', 'delete pre->next;', 'pre->next = head;       // 新尾指回头节点'],
+  m => { let pre = m.ptr.head; m.p('pre', pre);
+    while (nx(m, nx(m, pre)) !== m.ptr.head) { pre = nx(m, pre); m.p('pre', pre); m.s('pre->next->next != head，pre = pre->next', '让 pre 的后继的 next 指向 head 时，pre 的后继就是尾节点', { n: [pre], p: ['pre'] }, 1); }
+    m.s('pre->next->next == head，循环结束', 'pre 是尾节点（4）的前驱', { n: [pre, nx(m, pre)], p: ['pre'] }, 1);
+    const t = nx(m, pre); m.ghost(t); m.s('delete pre->next', '', { n: [t] }, 2);
+    m.del(t); m.ln(pre, m.ptr.head); m.s('pre->next = head', '新尾的 next 必须指回 head，环才完整。结果：1 → 2 → 3 → 回到 1', { n: [pre], a: [[pre, m.ptr.head]] }, 3);
+    m.p('pre', N); m.s('完成 ✓', '', {}, 3); });
+
+op('C', 'C-eraseKth', 'eraseKth(head, 2)', '循环单链表删除第 k 个', '4.3', 'O(k)', [1, 2, 3, 4],
+  ['CNode* pre = getKth(head, k - 1);', 'CNode* p = pre->next;', 'pre->next = p->next;   // 删最后一个时，p->next 正好是 head', 'delete p;'],
+  m => { const pre = m.ptr.head; m.p('pre', pre); m.s('getKth(head, 1)：pre = 第 1 个节点', 'k = 2，前驱是第 1 个节点（k = 1 的情况交给 popFront）', { n: [pre], p: ['pre'] }, 0);
+    const p = nx(m, pre); m.p('p', p); m.s('CNode* p = pre->next', 'p 是要删的第 2 个节点', { n: [p], p: ['p'] }, 1);
+    m.ln(pre, nx(m, p)); m.s('pre->next = p->next', '前驱跨过 p。如果删的是最后一个节点，p->next 正好是 head，环自动保持完整', { n: [p], a: [[pre, nx(m, p)]] }, 2);
+    m.ghost(p); m.s('delete p', '', { n: [p] }, 3);
+    m.del(p); m.p('p', N); m.p('pre', N); m.s('完成 ✓', '结果：1 → 3 → 4 → 回到 1', {}, 3); });
+
+op('C', 'C-eraseValue', 'eraseValue(head, 3)', '循环单链表按值删除', '4.3', 'O(n)', [1, 2, 3, 4],
+  ['if (head->val == x) { popFront(head); return; }', 'CNode* pre = head;', 'while (pre->next != head && pre->next->val != x)', '    pre = pre->next;', 'CNode* p = pre->next;', 'pre->next = p->next;', 'delete p;'],
+  m => { let pre = m.ptr.head; m.p('pre', pre); m.s('head->val = 1 ≠ 3', '要删的不是头节点', { n: [pre], p: ['pre'] }, 0);
+    while (nx(m, pre) !== m.ptr.head && m.n[nx(m, pre)].v !== 3) { pre = nx(m, pre); m.p('pre', pre); m.s(`pre->next->val = ${m.n[nx(m, pre)].v} ≠ 3，pre = pre->next`, '循环条件里的 pre->next != head 是为了防止找了一圈没找到却无限循环', { n: [pre], p: ['pre'] }, 3); }
+    m.s('pre->next->val == 3，循环结束', '', { n: [pre, nx(m, pre)], p: ['pre'] }, 2);
+    const p = nx(m, pre); m.p('p', p); m.ln(pre, nx(m, p)); m.s('pre->next = p->next', '前驱跨过 p', { n: [p], p: ['p'], a: [[pre, nx(m, p)]] }, 5);
+    m.ghost(p); m.s('delete p', '', { n: [p] }, 6);
+    m.del(p); m.p('p', N); m.p('pre', N); m.s('完成 ✓', '结果：1 → 2 → 4 → 回到 1', {}, 6); });
+
+op('C', 'C-clear', 'clear(head)', '循环单链表清空', '4.3', 'O(n)', [1, 2, 3],
+  ['last(head)->next = nullptr;   // 先断开环', 'while (head != nullptr) {', '    CNode* p = head;', '    head = head->next;', '    delete p;', '}'],
+  m => { const last = m.order[m.order.length - 1]; m.p('t', last); m.s('初始状态', '先找到尾节点', { n: [last], p: ['t'] }, 0);
+    m.ln(last, N); m.s('last(head)->next = nullptr', '先断开环，它就变回一条普通单链表了。不断环的话循环永远结束不了', { n: [last], a: [[last, N]] }, 0);
+    m.p('t', N); let g = N;
+    while (m.ptr.head) { const p = m.ptr.head; if (g) m.del(g); m.p('head', nx(m, p)); m.p('p', p); m.ghost(p); m.s(`删掉 ${m.n[p].v}`, 'head 先后移，再 delete', { n: [p], p: ['head', 'p'] }, 4); g = p; }
+    m.del(g); m.p('p', N); m.s('head == nullptr，循环结束', '和单链表的清空完全一样', { p: ['head'] }, 4); });
+
+op('C', 'C-josephus', 'josephus(5, 3)', '约瑟夫问题', '4.4', 'O(n·k)', [1, 2, 3, 4, 5],
+  ['CNode* pre = last(head);            // pre 跟在"开始报数的人"前面', 'while (pre->next != pre) {', '    for (int i = 1; i < k; i++) pre = pre->next;', '    CNode* p = pre->next;', '    pre->next = p->next;            // 出列', '    delete p;', '}'],
+  m => { const ids = [...m.order]; m.p('pre', ids[4]); m.s('初始状态', '5 个人围成一圈，从 1 号开始报数，报到 3 的人出列。pre 指向"开始报数的人"的前面（一开始是 5 号）', { n: [ids[4]], p: ['pre'] }, 0);
+    let g = N, out = [];
+    while (nx(m, m.ptr.pre) !== m.ptr.pre) { if (g) { m.del(g); g = N; }
+      for (let i = 1; i < 3; i++) { m.p('pre', nx(m, m.ptr.pre)); m.s(`报数 ${i}`, 'pre 走一步，pre->next 就是正在报数的人', { n: [nx(m, m.ptr.pre)], p: ['pre'] }, 2); }
+      const p = nx(m, m.ptr.pre); m.p('p', p); m.s('pre->next 报到 3', `${m.n[p].v} 号出列`, { n: [p], p: ['p'] }, 3);
+      m.ln(m.ptr.pre, nx(m, p)); out.push(m.n[p].v); m.s('pre->next = p->next', '出列：让前驱跨过它', { n: [p], a: [[m.ptr.pre, nx(m, p)]] }, 4);
+      m.ghost(p); m.s('delete p', `出列顺序：${out.join('、')}`, { n: [p] }, 5); g = p; }
+    m.del(g); m.p('p', N); m.s('pre->next == pre，只剩一个人', `出列顺序：${out.join('、')}。最后剩下的 ${m.n[m.ptr.pre].v} 号就是答案`, { n: [m.ptr.pre], p: ['pre'] }, 1); });
+
+// ================= 循环双链表（指针版，带哨兵） =================
+const CH = m => m.ptr.h;
+function cdInsert(m, pos, x, lineBase) {
+  const p = m.node(x); m.at(p, pos); m.p('p', p);
+  m.ln(p, nx(m, pos)); m.s('① p->next = pos->next', '新节点牵住后继', { n: [p], p: ['p'], a: [[p, nx(m, pos)]] }, lineBase);
+  m.lp(p, pos); m.s('② p->prev = pos', '新节点牵住前驱', { n: [p], a: [[p, pos, 'p']] }, lineBase + 1);
+  const f = nx(m, p); m.lp(f, p); m.s('③ pos->next->prev = p', '后继回头牵住新节点。循环链表里后继永远存在（最坏就是哨兵），所以不用判空', { n: [f], a: [[f, p, 'p']] }, lineBase + 2);
+  m.ln(pos, p); m.s('④ pos->next = p', '前驱牵住新节点', { n: [p], a: [[pos, p]] }, lineBase + 3);
+}
+
+op('CD', 'CD-init', 'init()', '初始化：空表自环', '4.5', 'O(1)', [],
+  ['CDNode* h = new CDNode(0);', 'h->next = h;', 'h->prev = h;'],
+  m => { const h = CH(m); m.ln(h, N); m.lp(h, N); m.s('new CDNode(0)', '只需要一个哨兵节点', { n: [h], p: ['h'] }, 0);
+    m.ln(h, h); m.s('h->next = h', 'next 指向自己', { n: [h], a: [[h, h]] }, 1);
+    m.lp(h, h); m.s('h->prev = h', 'prev 也指向自己。空表就是一个"自己指向自己"的哨兵，不需要 tail 指针', { n: [h], a: [[h, h, 'p']] }, 2); });
+
+op('CD', 'CD-insertAfter', 'insertAfter(pos, 9)', '循环双链表：在 pos 后插入', '4.5', 'O(1)', [1, 2, 3],
+  ['p->next = pos->next;       // ① 新节点牵住后继', 'p->prev = pos;             // ② 新节点牵住前驱', 'pos->next->prev = p;       // ③ 后继回头牵住新节点', 'pos->next = p;             // ④ 前驱牵住新节点'],
+  m => { const pos = byVal(m, 2); m.p('pos', pos); m.s('初始状态', '对比普通双链表的 insertAfter：这里一个 if 都没有', { p: ['pos'] }, -1);
+    cdInsert(m, pos, 9, 0);
+    m.p('p', N); m.p('pos', N); m.s('完成 ✓', '结果：1 → 2 → 9 → 3，哨兵的 prev 仍然指向尾节点 3', {}, 3); });
+
+op('CD', 'CD-pushFront', 'pushFront(h, 9)', '循环双链表头插', '4.5', 'O(1)', [1, 2, 3],
+  ['void pushFront(CDNode* h, int x) { insertAfter(h, x); }', 'p->next = pos->next;       // ① 新节点牵住后继', 'p->prev = pos;             // ② 新节点牵住前驱', 'pos->next->prev = p;       // ③ 后继回头牵住新节点', 'pos->next = p;             // ④ 前驱牵住新节点'],
+  m => { const h = CH(m); m.p('pos', h); m.s('insertAfter(h, x)：pos 就是哨兵', '在哨兵后面插入 = 头插。即使原来只有一个哨兵，pos->next 也存在（是哨兵自己），所以同样不用特判', { n: [h], p: ['pos'] }, 0);
+    cdInsert(m, h, 9, 1);
+    m.p('p', N); m.p('pos', N); m.s('完成 ✓', '结果：9 → 1 → 2 → 3', {}, 0); });
+
+op('CD', 'CD-pushBack', 'pushBack(h, 9)', '循环双链表尾插', '4.5', 'O(1)', [1, 2, 3],
+  ['void pushBack(CDNode* h, int x) { insertAfter(h->prev, x); }', 'p->next = pos->next;       // ①', 'p->prev = pos;             // ②', 'pos->next->prev = p;       // ③', 'pos->next = p;             // ④'],
+  m => { const h = CH(m), pos = m.n[h].prev; m.p('pos', pos); m.s('pos = h->prev', '哨兵的 prev 就是尾节点，不需要额外的 tail 指针', { n: [pos], a: [[h, pos, 'p']], p: ['pos'] }, 1);
+    cdInsert(m, pos, 9, 1);
+    m.p('p', N); m.p('pos', N); m.s('完成 ✓', '结果：1 → 2 → 3 → 9。新节点成了新的尾，哨兵的 prev 自动指向它（第 ③ 步）', {}, 1); });
+
+op('CD', 'CD-insertBefore', 'insertBefore(pos, 9)', '循环双链表：在 pos 前插入', '4.5', 'O(1)', [1, 2, 3],
+  ['void insertBefore(CDNode* pos, int x) { insertAfter(pos->prev, x); }', 'p->next = pos->next;       // ①', 'p->prev = pos;             // ②', 'pos->next->prev = p;       // ③', 'pos->next = p;             // ④'],
+  m => { const pos = byVal(m, 3); m.p('pos', pos); m.s('pos = 值为 3 的节点，pos->prev 是 2', '在 pos 前面插入 = 在 pos 的前驱后面插入', { n: [pos], p: ['pos'], a: [[pos, m.n[pos].prev, 'p']] }, 0);
+    cdInsert(m, m.n[pos].prev, 9, 1);
+    m.p('p', N); m.p('pos', N); m.s('完成 ✓', '结果：1 → 2 → 9 → 3', {}, 0); });
+
+op('CD', 'CD-insertKth', 'insertKth(h, 2, 9)', '循环双链表按位置插入', '4.5', 'O(k)', [1, 2, 3],
+  ['CDNode* pre = (k == 1) ? h : getKth(h, k - 1);', 'insertAfter(pre, x);', 'p->next = pos->next;  // ①', 'p->prev = pos;          // ②', 'pos->next->prev = p;  // ③', 'pos->next = p;          // ④'],
+  m => { const pre = nx(m, CH(m)); m.p('pre', pre); m.s('getKth(h, 1)：pre = 第 1 个节点', '找前驱还是要走 k-1 步', { n: [pre], p: ['pre'] }, 0);
+    cdInsert(m, pre, 9, 1);
+    m.p('p', N); m.p('pre', N); m.s('完成 ✓', '结果：1 → 9 → 2 → 3', {}, 1); });
+
+op('CD', 'CD-erase', 'erase(p)', '循环双链表：删除已知节点', '4.5', 'O(1)', [1, 2, 3],
+  ['p->prev->next = p->next;   // 前驱跨过 p', 'p->next->prev = p->prev;   // 后继回头牵住前驱', 'delete p;'],
+  m => { const p = byVal(m, 2); m.p('p', p); m.s('初始状态', '删除值为 2 的节点。普通双链表的 erase 有两个 if，这里一个都没有', { n: [p], p: ['p'] }, -1);
+    const a = m.n[p].prev, b = nx(m, p); m.ln(a, b); m.s('p->prev->next = p->next', '前驱跨过 p', { n: [p], a: [[a, b]] }, 0);
+    m.lp(b, a); m.s('p->next->prev = p->prev', '后继回头牵住前驱。即使 p 是尾节点，p->next 也是哨兵，不会是空指针', { n: [p], a: [[b, a, 'p']] }, 1);
+    m.ghost(p); m.s('delete p', '', { n: [p] }, 2);
+    m.del(p); m.p('p', N); m.s('完成 ✓', '结果：1 → 3，哨兵的 prev 仍然指向尾节点 3', {}, 2); });
+
+op('CD', 'CD-eraseValue', 'eraseValue(h, 3)', '循环双链表按值删除', '4.5', 'O(n)', [1, 2, 3, 4],
+  ['CDNode* p = find(h, x);', 'if (p != nullptr) erase(p);'],
+  m => { let p = nx(m, CH(m)); m.p('p', p); m.s('find：p 从哨兵的 next 出发', '查找时循环条件是 p != h（而不是 p != nullptr）', { n: [p], p: ['p'] }, 0);
+    while (m.n[p].v !== 3) { p = nx(m, p); m.p('p', p); m.s(`p->val = ${m.n[p].v} ≠ 3，p = p->next`, '', { n: [p], p: ['p'] }, 0); }
+    m.s('p->val == 3，find 返回 p', '', { n: [p], p: ['p'] }, 0);
+    const a = m.n[p].prev, b = nx(m, p); m.ln(a, b); m.lp(b, a); m.s('erase(p)', '两根箭头改完，p 就脱离链表了', { n: [p], a: [[a, b], [b, a, 'p']] }, 1);
+    m.ghost(p); m.s('delete p', '', { n: [p] }, 1);
+    m.del(p); m.p('p', N); m.s('完成 ✓', '结果：1 → 2 → 4', {}, 1); });
+
+op('CD', 'CD-reverse', 'reverse(h)', '循环双链表反转', '4.5', 'O(n)', [1, 2, 3, 4],
+  ['for (CDNode* p = h->next; p != h; p = p->prev)', '    swap(p->prev, p->next);', 'swap(h->prev, h->next);   // 哨兵也遵守同样的规则'],
+  m => { const h = CH(m); let p = nx(m, h); m.p('p', p); m.s('初始状态', '每个节点把 prev 和 next 互换，哨兵也不例外', { n: [h, p], p: ['p'] }, 0);
+    while (p !== h) { const hl = swap(m, p); m.s('swap(p->prev, p->next)', '互换后 p->prev 是原来的 next，所以用 p = p->prev 前进', { n: [p], p: ['p'], a: hl }, 1);
+      p = m.n[p].prev; m.p('p', p); }
+    m.p('p', N); const hl = swap(m, h); m.s('p == h，数据节点处理完；swap(h->prev, h->next)', '哨兵也互换：它的 next 指向新头，prev 指向新尾。不需要像普通双链表那样单独修补两端', { n: [h], a: hl }, 2);
+    m.s('完成 ✓', '结果：4 → 3 → 2 → 1', {}, 2); });
+
+op('CD', 'CD-clear', 'clear(h)', '循环双链表清空', '4.5', 'O(n)', [1, 2, 3],
+  ['while (!empty(h)) popFront(h);', '// popFront：erase(h->next)；empty(h) 即 h->next == h'],
+  m => { const h = CH(m); let g = N;
+    while (nx(m, h) !== h) { const p = nx(m, h); if (g) m.del(g); const b = nx(m, p); m.ln(h, b); m.lp(b, h); m.ghost(p);
+      m.s(`erase(h->next)：删掉 ${m.n[p].v}`, '反复删掉哨兵后面的第一个节点', { n: [p], a: [[h, b], [b, h, 'p']] }, 0); g = p; }
+    m.del(g); m.s('h->next == h，循环结束', '回到空表状态：哨兵自己指向自己', { n: [h], a: [[h, h], [h, h, 'p']] }, 0); });
+// ================= 页面逻辑 =================
+const GROUPS = [
+  { id: 'S', name: '单链表（指针版）', tip: '第 2 章 2.3 – 2.10' },
+  { id: 'A', name: '单链表（数组模拟）', tip: '2.12' },
+  { id: 'D', name: '双链表（指针版，带哨兵）', tip: '第 3 章 3.3 – 3.6' },
+  { id: 'DA', name: '双链表（数组模拟）', tip: '3.7' },
+  { id: 'C', name: '循环单链表', tip: '第 4 章 4.1 – 4.4' },
+  { id: 'CD', name: '循环双链表', tip: '4.5' },
+];
+const $ = id => document.getElementById(id);
+const THEMES = [['', '深色夜空'], ['th-light', '浅色教材'], ['th-chalk', '黑板粉笔']];
+function setTheme(k) { document.body.dataset.th = k; $('bTheme').textContent = '🎨 风格：' + THEMES.find(t => t[0] === k)[1]; try { localStorage.setItem('ll-theme', k); } catch (e) {} }
+function cycleTheme() { setTheme(THEMES[(THEMES.findIndex(t => t[0] === document.body.dataset.th) + 1) % THEMES.length][0]); }
+let cur = -1, m = null, step = 0, timer = null;
+
+function select(i, k = 0) {
+  stop(); cur = (i + OPS.length) % OPS.length;
+  const o = OPS[cur]; m = o._m || (o._m = make(o), o.run(o._m), o._m);
+  $('opTitle').textContent = o.name; $('opMeta').innerHTML = `对应文档 <a href="链表_全知识点详解.md" title="打开配套文档">${o.ref}</a> · 时间复杂度 <b>${o.cx}</b>`;
+  $('opDesc').textContent = o.zh;
+  $('code').innerHTML = o.code.map((l, j) => `<div class="cl" id="cl${j}">${esc(l) || ' '}</div>`).join('');
+  $('slider').max = m.steps.length - 1;
+  document.querySelectorAll('.op').forEach((b, j) => b.classList.toggle('on', j === cur));
+  document.querySelector(`.grp[data-g="${o.group}"]`).classList.add('open');
+  try { history.replaceState(null, '', '#' + o.id); } catch (e) {}
+  show(k);
+}
+
+function show(k) {
+  if (location.hash.includes('@')) try { history.replaceState(null, '', '#' + OPS[cur].id + '@' + step); } catch (e) {}
+  const last = m.steps.length - 1; step = Math.max(0, Math.min(k, last));
+  const st = m.steps[step];
+  $('stage').innerHTML = (m.mode === 'arr' ? `<div class="read">${listText(st)}</div>` : '') + render(m, step);
+  $('vars').innerHTML = m.pord.map(n => `<span class="chip${st.ptr[n] ? '' : ' nil'}"><b>${esc(n)}</b> → ${st.ptr[n] ? String.fromCharCode(96 + st.nodes[st.ptr[n]].id) : 'nullptr'}</span>`).join('') +
+    Object.entries(st.vars).map(([n, v]) => `<span class="chip v"><b>${esc(n)}</b> = ${v}</span>`).join('');
+  $('out').innerHTML = st.out ? `输出：<b>${esc(st.out)}</b>` : '';
+  $('stepNo').textContent = `第 ${step + 1} / ${m.steps.length} 步`;
+  $('stepTitle').textContent = st.title; $('stepNote').textContent = st.note || '';
+  $('slider').value = step;
+  OPS[cur].code.forEach((_, j) => $('cl' + j).classList.toggle('cur', j === st.line));
+  $('bPrev').disabled = step === 0; $('bNext').disabled = step === last;
+  if (step === last) { stop(); $('bPlay').textContent = '🔁 重新播放'; } else if (!timer) $('bPlay').textContent = '▶ 播放';
+  document.querySelector('.op.on').scrollIntoView({ block: 'nearest' });
+}
+
+function stop() { clearInterval(timer); timer = null; }
+function play() {
+  if (timer) { stop(); $('bPlay').textContent = '▶ 播放'; return; }
+  if (step >= m.steps.length - 1) show(0);
+  $('bPlay').textContent = '⏸ 暂停';
+  timer = setInterval(() => { if (step >= m.steps.length - 1) { show(step); return; } show(step + 1); }, 1300);
+}
+
+(function init() {
+  let saved = ''; try { saved = new URLSearchParams(location.search).get('th') || localStorage.getItem('ll-theme') || ''; } catch (e) {}
+  setTheme(THEMES.some(t => t[0] === saved) ? saved : '');
+  $('count').textContent = OPS.length;
+  $('side').innerHTML = GROUPS.map(g => `<div class="grp" data-g="${g.id}"><button class="gh" onclick="this.parentNode.classList.toggle('open')">${g.name}<small>${g.tip}</small></button><div class="ops">` +
+    OPS.map((o, i) => o.group === g.id ? `<button class="op" onclick="select(${i})"><code>${esc(o.name)}</code><span>${esc(o.zh)}</span></button>` : '').join('') + '</div></div>').join('');
+  const [id, at] = location.hash.slice(1).split('@'), start = OPS.findIndex(o => o.id === id);
+  select(start >= 0 ? start : 0, +at || 0);
+})();
+</script>
+<script>
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' && e.key !== ' ') return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); show(step + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); show(step - 1); }
+  if (e.key === ' ') { e.preventDefault(); play(); }
+  if (e.key === 'ArrowDown') { e.preventDefault(); select(cur + 1, 0); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); select(cur - 1, 0); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>归并排序与快速排序 · 动画演示</title><style>
+:root{--bg1:#0F172A;--bg2:#1E293B;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--t1:#F8FAFC;--t2:#CBD5E1;--t3:#94A3B8;--ac:#22D3EE;--hi:#FB7185;--c1:#A5F3FC;--c2:#FDE68A;--c3:#4ADE80;--c5:#60A5FA;--c6:#64748B;--c7:#475569;--c8:#334155;--c9:#F1F5F9;--c10:rgba(2,6,23,.55);--c11:rgba(51,65,85,.7);--top:rgba(15,23,42,.6);--box:rgba(255,255,255,.07);--sent:rgba(148,163,184,.12);--pf:rgba(34,211,238,.13);--bg3:#334155;--c1g:#818CF8;--cur:#FECDD3}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.6 Inter,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--t1);background:linear-gradient(180deg,var(--bg1),var(--bg2) 60%,var(--bg3));min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;transition:all .2s}
+.top button{white-space:nowrap}
+button:hover:not(:disabled){transform:translateY(-1px);border-color:var(--ac);box-shadow:0 0 12px rgba(34,211,238,.35)}
+button:disabled{opacity:.35;cursor:default}
+.top{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--top)}
+.top h1{font-size:19px;margin:0;background:linear-gradient(90deg,var(--ac),var(--c1g));-webkit-background-clip:text;background-clip:text;color:transparent}
+.top small{color:var(--t3)}
+.top .sp{flex:1}
+.wrap{display:flex;flex:1;min-height:0}
+#side{width:270px;flex:none;overflow-y:auto;padding:12px;border-right:1px solid var(--line);transition:width .3s,padding .3s}
+body.hide #side{width:0;padding:0;overflow:hidden;border:0}
+#side h3{font-size:13px;color:var(--ac);margin:16px 8px 6px;letter-spacing:.5px}
+.gh{width:100%;text-align:left;margin:6px 0 2px;padding:6px 10px;border-color:transparent;background:none;color:var(--ac);font-size:13px;font-weight:600;letter-spacing:.5px}
+.gh:hover:not(:disabled){transform:none;border-color:transparent;background:var(--glass)}
+.gh small{display:block;color:var(--t3);font-weight:400;font-size:11px}
+.gh::before{content:"▸ ";display:inline-block;transition:transform .2s}
+.grp.open .gh::before{content:"▾ "}
+.grp:not(.open) .ops{display:none}
+.op{display:block;width:100%;text-align:left;padding:6px 10px;margin:2px 0;border-color:transparent;background:none}
+.op code{font-size:13px;color:var(--c1)}
+.op span{display:block;font-size:12px;color:var(--t3);line-height:1.3}
+.op.on{background:rgba(34,211,238,.15);border-color:var(--ac);box-shadow:none;transform:none}
+main{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px 20px 8px;overflow-y:auto}
+.ophead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.ophead h2{margin:0;font:600 24px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--c1)}
+.ophead .meta{color:var(--t3)}.ophead .meta b{color:var(--t2)}.meta a{color:var(--t2)}
+.ophead .zh{color:var(--t2)}
+.stage{margin-top:10px;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:10px 14px;min-height:230px;flex:1;display:flex;flex-direction:column;justify-content:center}
+#vars{display:flex;flex-wrap:wrap;gap:8px;min-height:30px;margin-bottom:4px}
+.chip{font:13px ui-monospace,Menlo,Consolas,monospace;background:var(--c11);border:1px solid var(--line);border-radius:8px;padding:2px 10px}
+.chip b{color:var(--c1)}.chip.nil{opacity:.6}.chip.v b{color:var(--c2)}
+#out{font:14px ui-monospace,Menlo,Consolas,monospace;color:var(--t2);margin-top:6px}#out b{color:var(--c3)}
+.read{font:14px ui-monospace,Menlo,Consolas,monospace;color:var(--t3)}.read b{color:var(--t1)}
+.cap{display:flex;align-items:baseline;gap:12px;margin:12px 2px 4px;flex-wrap:wrap}
+#stepNo{font-size:12px;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:1px 10px;white-space:nowrap}
+#stepTitle{font:600 17px ui-monospace,Menlo,Consolas,monospace;color:var(--c2)}
+#stepNote{margin:0;color:var(--t2);flex-basis:100%}
+.panel{display:flex;gap:16px;flex:1;min-height:0;padding-top:8px}
+.ctrl{width:320px;flex:none;align-self:flex-start;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:12px}
+.ctrl input[type=range]{width:100%;accent-color:var(--ac)}
+.codebox{flex:1;min-width:0;background:var(--c10);border:1px solid var(--line);border-radius:16px;padding:12px 14px;overflow:auto}
+#code{margin:0;font:14px/1.75 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+.cl{padding:0 10px;border-radius:6px;color:var(--t2)}.cl.cur{background:rgba(251,113,133,.18);color:#FECDD3;outline:1px solid rgba(251,113,133,.5)}
+footer{text-align:center;color:var(--t3);font-size:12px;padding:8px;border-top:1px solid var(--line)}
+@media (max-width:900px){.top{flex-wrap:wrap;gap:8px;padding:10px 12px}.top h1{flex:1 1 100%;font-size:16px}.top button{padding:6px 10px;font-size:13px}.top small{flex:1 1 100%;order:3}.top .sp{display:none}.wrap{flex-direction:column}#side{width:100%;max-height:32vh;border-right:0;border-bottom:1px solid var(--line)}.panel{flex-direction:column;flex:none}.ctrl{width:100%;align-self:stretch}.codebox{max-height:40vh}}
+body[data-th=th-light]{--bg1:#FFFFFF;--bg2:#F1F5F9;--bg3:#E2E8F0;--t1:#0F172A;--t2:#334155;--t3:#64748B;--ac:#0891B2;--hi:#E11D48;--glass:rgba(15,23,42,.04);--line:rgba(15,23,42,.16);--c1:#0E7490;--c1g:#6366F1;--c2:#B45309;--c3:#15803D;--c5:#2563EB;--c6:#94A3B8;--c7:#CBD5E1;--c8:#E2E8F0;--c9:#0F172A;--c10:#F8FAFC;--c11:#F1F5F9;--top:rgba(255,255,255,.85);--box:#FFFFFF;--sent:#EEF2F7;--pf:rgba(8,145,178,.1);--cur:#9F1239}
+body[data-th=th-chalk]{--bg1:#16302B;--bg2:#1C3D34;--bg3:#22493E;--t1:#F5F5EC;--t2:#DDE5DB;--t3:#A9BDB0;--ac:#FDE68A;--hi:#FCA5A5;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.22);--c1:#FDE68A;--c1g:#FDE68A;--c2:#FFFFFF;--c3:#86EFAC;--c5:#93C5FD;--c6:#A9BDB0;--c7:#3D5F52;--c8:#2A4A3F;--c9:#FFFFFF;--c10:rgba(0,0,0,.28);--c11:#2A4A3F;--top:rgba(0,0,0,.22);--box:rgba(255,255,255,.06);--sent:rgba(255,255,255,.12);--pf:rgba(253,230,138,.15);--cur:#FECDD3}
+/* SVG */
+svg{width:100%;height:auto;display:block}
+svg text{font-family:inherit}
+
+@keyframes flash{0%{fill:rgba(251,113,133,.6)}100%{fill:rgba(251,113,133,.16)}}
+
+/* ---- 排序页专用 ---- */
+.stage{overflow:auto;justify-content:flex-start}
+svg text{text-anchor:middle;font-family:ui-monospace,Menlo,Consolas,monospace}
+svg .pt{font-size:13px;font-weight:700;fill:#0F172A}
+svg .cv{font-size:19px;font-weight:700;fill:var(--t1)}
+svg .ix{font-size:12px;fill:var(--t3)}
+svg .lbl{font-size:14px;font-weight:700;fill:var(--c2);text-anchor:start}
+svg .cell{fill:var(--c11);stroke:var(--line)}
+svg .cell.dead{fill:none;stroke-dasharray:4 3;opacity:.5}
+svg .cell.hln{stroke:var(--hi);stroke-width:2;fill:rgba(251,113,133,.18);animation:flash .9s}
+svg .te{stroke:var(--c7);stroke-width:1.5}
+svg .tn{fill:var(--glass);stroke:var(--line)}
+svg .tn.on{stroke:var(--ac);stroke-width:2;fill:rgba(34,211,238,.15)}
+svg .tn.fin{opacity:.6}
+svg .tt{font-size:13px;fill:var(--t2)}
+svg .tt.on{fill:var(--c1);font-weight:700}
+#legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;color:var(--t3);font-size:13px;margin-top:6px}
+#legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;opacity:.6}
+#side input{width:100%;box-sizing:border-box;font:14px ui-monospace,Menlo,Consolas,monospace;color:var(--t1);background:var(--c11);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:4px 0}
+.err{color:var(--hi);font-size:13px;min-height:18px}
+.abtn{display:flex;flex-wrap:wrap;gap:6px}
+.abtn button{padding:5px 10px;font-size:13px}
+#side p.tip{color:var(--t3);font-size:13px;line-height:1.6;margin:6px 8px}
+.stage{flex:0 0 auto}</style></head>
+<body>
+<header class="top"><h1>🔀 归并排序与快速排序 · 动画演示</h1><small>配套《14 分治算法基础》· 共 <span id="count"></span> 个演示 · ← → 翻步，空格播放</small><span class="sp"></span>
+  <button onclick="document.body.classList.toggle('hide')">📚 目录收起/展开</button><button id="bTheme" onclick="cycleTheme()">🎨 风格</button><button onclick="document.documentElement.requestFullscreen()">⛶ 全屏</button></header>
+<div class="wrap">
+  <nav id="side"></nav>
+  <main>
+    <div class="ophead"><h2 id="opTitle"></h2><span class="meta" id="opMeta"></span><span class="zh" id="opDesc"></span></div>
+    <section class="stage"><div id="vars"></div><div id="stage"></div><div id="legend"></div><div id="out"></div></section>
+    <div class="cap"><span id="stepNo"></span><span id="stepTitle"></span><p id="stepNote"></p></div>
+    <div class="panel">
+      <div class="ctrl">
+        <button id="bPlay" onclick="play()">▶ 播放</button><button id="bPrev" onclick="show(step-1)">⏮ 上一步</button><button id="bNext" onclick="show(step+1)">下一步 ⏭</button>
+        <input id="slider" type="range" min="0" max="1" value="0" oninput="show(+this.value)">
+      </div>
+      <div class="codebox"><pre id="code"></pre></div>
+    </div>
+  </main>
+</div>
+<footer>分治三步：拆小 → 各自解决 → 合并。每看一步都问自己：现在在排哪个区间？谁和谁在比？ ❤️</footer>
+<script>
+// ================= 引擎：跑一遍真实算法，在关键语句后拍快照 =================
+const NMAX = 10, DEF = [5, 3, 8, 1, 9, 2, 7, 4];
+function esc(s) { return String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+
+function runner(a0) {
+  const a = a0.slice(), tmp = [], m = { steps: [], nodes: [], ptr: {}, vars: {}, cnt: { cmp: 0, mv: 0 }, stack: [], done: new Set(), line: 0 };
+  const key = (l, r) => l + '-' + r;
+  m.enter = (l, r) => { const k = key(l, r); m.nodes.push({ k, l, r, d: m.stack.length, p: m.stack[m.stack.length - 1] || '' }); m.stack.push(k); };
+  m.s = (title, note, x = {}) => {
+    const st = { a: a.slice(), tmp: tmp.slice(), ptr: { ...m.ptr }, vars: { ...m.vars }, cnt: { ...m.cnt }, stack: m.stack.slice(), done: [...m.done], line: m.line, title, note, ...x };
+    m.steps.push(st); return st;
+  };
+  m.finish = k => { m.stack.pop(); m.done.add(k); };
+  return { m, a, tmp, key };
+}
+
+// ---------- 归并排序 ----------
+const MS_CODE = [
+  'void mergeSort(int l, int r) {',
+  '    if (l >= r) return;                    // 区间只有 0 或 1 个数，不用排',
+  '    int mid = (l + r) / 2;',
+  '    mergeSort(l, mid);                     // ① 先排左半',
+  '    mergeSort(mid + 1, r);                 // ② 再排右半',
+  '    // ③ 左右两半各自有序了，现在合并',
+  '    int i = l, j = mid + 1, k = l;',
+  '    while (i <= mid && j <= r)',
+  '        tmp[k++] = (a[i] <= a[j]) ? a[i++] : a[j++];   // 谁小取谁（相等取左边）',
+  '    while (i <= mid) tmp[k++] = a[i++];    // 左边还剩的，直接接上',
+  '    while (j <= r) tmp[k++] = a[j++];      // 右边还剩的，直接接上',
+  '    for (int t = l; t <= r; t++) a[t] = tmp[t];   // ④ 拷回 a',
+  '}'];
+function merge(m, a, tmp, l, mid, r, off) {
+  const L = n => n + off;
+  const B = [[l, mid, 'b1'], [mid + 1, r, 'b2']];
+  Object.assign(m.ptr, { i: l, j: mid + 1, k: l }); m.vars.mid = mid;
+  m.s(`i = ${l}, j = ${mid + 1}, k = ${l}`, 'i 指左半第一个，j 指右半第一个，k 指结果数组的写入位置', { line: L(6), hl: [l, mid + 1, l], bands: [[l, mid, 'b1'], [mid + 1, r, 'b2']] });
+  while (m.ptr.i <= mid && m.ptr.j <= r) {
+    const { i, j } = m.ptr; m.cnt.cmp++;
+    const left = a[i] <= a[j];
+    m.s(`比较 a[i]=${a[i]} ${left ? '≤' : '>'} a[j]=${a[j]} → 取${left ? '左' : '右'}边的`, `${a[i]} ${left ? '不大于' : '大于'} ${a[j]}，较小的先放入 tmp`, { line: L(8), hl: [i, j], bands: B });
+    tmp[m.ptr.k] = left ? a[i] : a[j]; m.cnt.mv++;
+    const from = left ? i : j;
+    m.s(`tmp[${m.ptr.k}] = a[${from}] = ${tmp[m.ptr.k]}，${left ? 'i' : 'j'}++，k++`, '', { line: L(8), hl: [from, m.ptr.k], bands: B });
+    m.ptr[left ? 'i' : 'j']++; m.ptr.k++;
+  }
+  const rest = (ptr, end, msg, line) => {
+    while (m.ptr[ptr] !== null) {
+      tmp[m.ptr.k] = a[m.ptr[ptr]]; m.cnt.mv++;
+      m.s(msg(a[m.ptr[ptr]]), '', { line: L(line), hl: [m.ptr[ptr], m.ptr.k], bands: B });
+      m.ptr[ptr]++; m.ptr.k++; if (m.ptr[ptr] > end) m.ptr[ptr] = null;
+    }
+  };
+  if (m.ptr.j > r) m.ptr.j = null; if (m.ptr.i > mid) m.ptr.i = null;
+  rest('i', mid, v => `右半用完了，左半剩下的 ${v} 直接接上`, 9);
+  rest('j', r, v => `左半用完了，右半剩下的 ${v} 直接接上`, 10);
+  for (let t = l; t <= r; t++) a[t] = tmp[t];
+  m.ptr = {};
+  m.s(`把 tmp[${l}..${r}] 拷回 a[${l}..${r}]`, `区间 [${l}, ${r}] 现在有序了：${a.slice(l, r + 1).join(' ')}`, { line: L(11), hl: Array.from({ length: r - l + 1 }, (_, i) => l + i), bands: [[l, r, 'b1']] });
+  m.ptr = {};
+}
+function runMergeSort(a0) {
+  const { m, a, tmp, key } = runner(a0);
+  const go = (l, r) => {
+    if (l >= r) { m.s(`mergeSort(${l}, ${r})：区间只有 ${r - l + 1} 个数，直接返回`, '长度不超过 1 的区间本来就是有序的，这就是递归的出口', { line: 1, hl: r >= l ? [l] : [] }); m.done.add(key(l, r)); return; }
+    const mid = (l + r) >> 1; m.enter(l, r); m.vars.mid = mid;
+    m.s(`mergeSort(${l}, ${r})：mid = (${l} + ${r}) / 2 = ${mid}`, `把 [${l}, ${r}] 从中间切开：左半 [${l}, ${mid}]，右半 [${mid + 1}, ${r}]，先排左半`, { line: 2, hl: [mid], bands: [[l, mid, 'b1'], [mid + 1, r, 'b2']] });
+    go(l, mid); m.s(`左半 [${l}, ${mid}] 排好了，接着排右半 [${mid + 1}, ${r}]`, '', { line: 4, bands: [[mid + 1, r, 'b2']] });
+    go(mid + 1, r); m.s(`左右两半都排好了，开始合并 [${l}, ${r}]`, `合并两个有序的段，比整体重新排快得多`, { line: 5, bands: [[l, mid, 'b1'], [mid + 1, r, 'b2']] });
+    merge(m, a, tmp, l, mid, r, 0); m.finish(key(l, r));
+    if (!m.stack.length) m.s(`排序完成 ✅ 共比较 ${m.cnt.cmp} 次，写入 tmp ${m.cnt.mv} 次`, `结果：${a.join(' ')}`, { line: 11, hl: a.map((_, i) => i) });
+  };
+  m.s('初始状态', '归并排序：先把数组不断对半分，分到只剩一个数，再两两合并成有序的段', { line: 0 });
+  go(0, a.length - 1); return m;
+}
+// 只看合并：把输入的左右两半分别排好序，直接演示 merge
+function runMergeOnly(a0) {
+  const n = a0.length, mid = n >> 1; let a = a0.slice();
+  a.slice(0, mid).sort((x, y) => x - y).forEach((v, i) => a[i] = v); a.slice(mid).sort((x, y) => x - y).forEach((v, i) => a[mid + i] = v);
+  const R = runner(a), { m, tmp } = R; a = R.a;
+  m.s('初始状态（左右两半已各自有序）', '合并：两个指针 i、j 各指一段的开头，谁小就把谁放进 tmp，然后那个指针后移', { line: 6, bands: [[0, mid - 1, 'b1'], [mid, n - 1, 'b2']] });
+  merge(m, a, tmp, 0, mid - 1, n - 1, -4); m.s(`合并完成 ✅ 共比较 ${m.cnt.cmp} 次`, `结果：${a.join(' ')}`, { line: 6, hl: a.map((_, i) => i) }); return m;
+}
+const MERGE_CODE = MS_CODE.slice(5).map(l => l.replace(/^    /, ''));
+MERGE_CODE.unshift('void merge(int l, int mid, int r) {   // a[l..mid] 和 a[mid+1..r] 各自有序');
+
+// ---------- 快速排序（教案写法：取中间值作基准，与《14 分治算法基础》一致） ----------
+const QS_CODE = [
+  'void qsort(int a[], int l, int r) {',
+  '    if (l >= r) return;',
+  '    int pivot = a[(l + r) / 2];          // 取中间位置的值作基准',
+  '    int i = l - 1, j = r + 1;',
+  '    while (i < j) {',
+  '        do i++; while (a[i] < pivot);    // i 从左往右找 ≥ pivot 的数',
+  '        do j--; while (a[j] > pivot);    // j 从右往左找 ≤ pivot 的数',
+  '        if (i < j) swap(a[i], a[j]);     // 一个该去左边、一个该去右边，交换',
+  '    }',
+  '    qsort(a, l, j);                      // 递归排左边 [l, j]',
+  '    qsort(a, j + 1, r);                  // 递归排右边 [j + 1, r]',
+  '}'];
+function runQuickSort(a0) {
+  const { m, a, key } = runner(a0);
+  const go = (l, r) => {
+    if (l >= r) { m.s(`qsort(${l}, ${r})：区间只有 ${r - l + 1} 个数，直接返回`, '递归出口', { line: 1, hl: r >= l ? [l] : [] }); m.done.add(key(l, r)); return; }
+    m.enter(l, r); const k0 = key(l, r), mid = (l + r) >> 1, pivot = a[mid]; let i = l - 1, j = r + 1; m.vars.pivot = pivot; Object.assign(m.ptr, { i, j });
+    m.s(`qsort(${l}, ${r})：pivot = a[${mid}] = ${pivot}`, `以 ${pivot} 为界：比它小的赶到左边，比它大的赶到右边，它自己也就到位了。i 从 ${l - 1}、j 从 ${r + 1} 出发，下面的 do-while 先各走一步再比较`, { line: 2, hl: [mid], pivot: mid, bands: [[l, r, 'b1']] });
+    const bands = [[l, r, 'b1']], done = [[l, j, 'b2'], [j + 1, r, 'b4']];
+    while (i < j) {
+      while (true) { i++; m.cnt.cmp++; m.ptr.i = i;
+        if (a[i] < pivot) m.s(`i 看第 ${i} 个：a[${i}] = ${a[i]} < ${pivot}，不是要找的，i 继续右移`, '', { line: 5, hl: [i], pivot: mid, bands });
+        else { m.s(`i 从左往右找不小于 ${pivot} 的数，停在 ${i}（a[i] = ${a[i]}）`, `${a[i]} 不小于 ${pivot}，就是 i 要找的位置`, { line: 5, hl: [i], pivot: mid, bands }); break; } }
+      while (true) { j--; m.cnt.cmp++; m.ptr.j = j;
+        if (a[j] > pivot) m.s(`j 看第 ${j} 个：a[${j}] = ${a[j]} > ${pivot}，不是要找的，j 继续左移`, '', { line: 6, hl: [j], pivot: mid, bands });
+        else { m.s(`j 从右往左找不大于 ${pivot} 的数，停在 ${j}（a[j] = ${a[j]}）`, `${a[j]} 不大于 ${pivot}，就是 j 要找的位置`, { line: 6, hl: [j], pivot: mid, bands }); break; } }
+      if (i < j) { [a[i], a[j]] = [a[j], a[i]]; m.cnt.mv++; m.s(`swap(a[${i}], a[${j}])：${a[j]} 去左边，${a[i]} 去右边`, '', { line: 7, hl: [i, j], pivot: mid, bands }); }
+      else m.s(`i = ${i}，j = ${j}，两个指针交叉了，不用再交换，这一趟划分结束`, `[${l}, ${j}] 都不大于 ${pivot}，[${j + 1}, ${r}] 都不小于 ${pivot}`, { line: 7, hl: [i, j], pivot: mid, bands: done });
+    }
+    m.ptr = {};
+    m.s(`递归排左边 [${l}, ${j}]`, j > l ? '' : '左边最多只剩一个数，进去就会直接返回', { line: 9, bands: done });
+    go(l, j);
+    m.s(`左边排好了，递归排右边 [${j + 1}, ${r}]`, r > j + 1 ? '' : '右边最多只剩一个数', { line: 10, bands: [[l, j, 'b3'], [j + 1, r, 'b4']] });
+    go(j + 1, r);
+    m.s(`区间 [${l}, ${r}] 排序完成：${a.slice(l, r + 1).join(' ')}`, '', { line: 10, hl: Array.from({ length: r - l + 1 }, (_, t) => l + t), bands: [[l, r, 'b3']] });
+    m.finish(k0);
+  };
+  m.s('初始状态', '快速排序：每一趟选一个数作基准，把"不大于它的"赶到左边、"不小于它的"赶到右边；再对左右两段重复，不需要合并', { line: 0 });
+  go(0, a.length - 1); m.s(`排序完成 ✅ 共比较 ${m.cnt.cmp} 次，交换 ${m.cnt.mv} 次`, `结果：${a.join(' ')}`, { line: 10, hl: a.map((_, i) => i) }); return m;
+}
+
+// ---------- 三路划分（课堂练习 S0517C1 的写法） ----------
+const Q3_CODE = [
+  'int pivot = a[(l + r) / 2];      // 取中间位置的值作基准',
+  'int i = l, j = r, p = l;',
+  'while (i <= j) {',
+  '    if (a[i] < pivot) {          // 小于基准：换到前面',
+  '        swap(a[i], a[p]); i++; p++;',
+  '    } else if (a[i] > pivot) {   // 大于基准：换到后面',
+  '        swap(a[i], a[j]); j--;',
+  '    } else {                     // 等于基准：留在中间',
+  '        i++;',
+  '    }',
+  '}',
+  '// 结果：[l, p-1] < pivot   [p, j] == pivot   [j+1, r] > pivot'];
+function runQuick3(a0) {
+  const { m, a } = runner(a0); const n = a.length, l = 0, r = n - 1;
+  const bands = () => { const un = m.ptr.i === null ? m.ptr.j + 1 : m.ptr.i; return [[l, m.ptr.p - 1, 'b1'], [m.ptr.p, un - 1, 'b2'], [un, m.ptr.j, 'b4'], [m.ptr.j + 1, r, 'b3']]; };
+  const pivot = a[(l + r) >> 1]; m.vars.pivot = pivot;
+  Object.assign(m.ptr, { i: l, j: r, p: l });
+  m.s(`pivot = a[${(l + r) >> 1}] = ${pivot}，i = ${l}，j = ${r}，p = ${l}`, '四个区域：[l, p-1] 小于基准 ｜ [p, i-1] 等于基准 ｜ [i, j] 还没看 ｜ [j+1, r] 大于基准', { line: 1, hl: [(l + r) >> 1], bands: bands() });
+  while (m.ptr.i !== null && m.ptr.i <= m.ptr.j) {
+    const { i, j, p } = m.ptr; m.cnt.cmp++;
+    if (a[i] < pivot) { m.cnt.mv++; [a[i], a[p]] = [a[p], a[i]]; m.ptr.i++; m.ptr.p++; if (m.ptr.i > m.ptr.j) m.ptr.i = null; m.s(`a[${i}] = ${a[p]} < ${pivot}，swap(a[${i}], a[${p}])，i++，p++`, i === p ? 'i 和 p 在一起，这次交换等于没换' : `${a[i]} 本来就在"等于基准"那段里，被换到后面接着看`, { line: 4, hl: [i, p], bands: bands() }); }
+    else if (a[i] > pivot) { m.cnt.cmp++; m.cnt.mv++; [a[i], a[j]] = [a[j], a[i]]; m.ptr.j--; if (m.ptr.j < l) m.ptr.j = null; m.s(`a[${i}] = ${a[j]} > ${pivot}，swap(a[${i}], a[${j}]，j--`, i === j ? 'i 和 j 正好相遇，这次交换等于没换' : `${a[i]} 被换到前面，下一步再检查它`, { line: 6, hl: [i, j], bands: bands() }); }
+    else { m.cnt.cmp++; m.ptr.i++; if (m.ptr.i > m.ptr.j) m.ptr.i = null; m.s(`a[${i}] = ${pivot}，等于基准，留在中间，i++`, '', { line: 8, hl: [i], bands: bands() }); }
+  }
+  if (m.ptr.i > m.ptr.j) m.ptr.i = null;
+  m.s(`划分完成 ✅ 共比较 ${m.cnt.cmp} 次，交换 ${m.cnt.mv} 次`, `[${l}, ${m.ptr.p - 1}] 都小于 ${pivot}，[${m.ptr.p}, ${m.ptr.j}] 都等于 ${pivot}，[${m.ptr.j + 1}, ${r}] 都大于 ${pivot}；接着对前后两段继续快排，中间这段不用再管`, { line: 11, bands: bands() });
+  return m;
+}
+
+// ---------- 操作表 ----------
+const OPS = [
+  { id: 'ms', name: '归并排序（全过程）', zh: '先对半分，再合并', run: runMergeSort, code: MS_CODE, tree: true },
+  { id: 'merge', name: '只看合并', zh: '两个有序段怎么合成一个', run: runMergeOnly, code: MERGE_CODE, tree: false },
+  { id: 'qs', name: '快速排序（全过程）', zh: '选基准、划分左右两边', run: runQuickSort, code: QS_CODE, tree: true },
+  { id: 'q3', name: '三路划分', zh: '等于基准的不再参与递归', run: runQuick3, code: Q3_CODE, tree: false },
+];
+function getSteps(o, arr) { return (o._c = o._c || {})[arr.join()] || (o._c[arr.join()] = o.run(arr)); }
+
+if (typeof module !== 'undefined') module.exports = { OPS, getSteps, DEF, runQuickSort, runMergeSort, runQuick3 };
+
+</script>
+<script>
+// ================= 页面：侧栏、输入、播放控制、SVG 绘制 =================
+const $ = id => document.getElementById(id);
+const THEMES = [['', '深色夜空'], ['th-light', '浅色教材'], ['th-chalk', '黑板粉笔']];
+function setTheme(k) { document.body.dataset.th = k; $('bTheme').textContent = '🎨 风格：' + THEMES.find(t => t[0] === k)[1]; try { localStorage.setItem('sort-theme', k); } catch (e) {} }
+function cycleTheme() { setTheme(THEMES[(THEMES.findIndex(t => t[0] === document.body.dataset.th) + 1) % THEMES.length][0]); }
+try { setTheme(new URLSearchParams(location.search).get('th') || localStorage.getItem('sort-theme') || ''); } catch (e) { setTheme(''); }
+
+const PCOL = { i: 'var(--ac)', j: 'var(--hi)', k: 'var(--c3)', p: 'var(--c2)' };
+const BCOL = { b1: '#60A5FA', b2: '#4ADE80', b3: '#FB7185', b4: '#FBBF24' };
+const LEG = { ms: [['b1', '左半'], ['b2', '右半']], merge: [['b1', '左半（有序）'], ['b2', '右半（有序）']], qs: [['b1', '还没划分'], ['b2', '≤ pivot'], ['b3', '已排好'], ['b4', '≥ pivot']], q3: [['b1', '< pivot'], ['b2', '= pivot'], ['b4', '还没看'], ['b3', '> pivot']] };
+const CX = { ms: '时间 O(n log n) · 空间 O(n)', merge: '时间 O(n + m) · 空间 O(n)', qs: '平均 O(n log n)，最坏 O(n²) · 空间 O(log n)', q3: '一趟划分 O(r − l + 1)' };
+const REF = { qs: '写法同教案《14 分治算法基础》',  q3: '写法同课堂练习/S0517C1_划分大赛.cpp', merge: '同课堂练习/S0517C5_合并有序序列.cpp' };
+
+let cur = -1, m = null, step = 0, timer = null, arr = DEF.slice();
+
+function select(i, k = 0) {
+  stop(); cur = (i + OPS.length) % OPS.length; const o = OPS[cur];
+  m = getSteps(o, arr);
+  $('opTitle').textContent = o.name; $('opDesc').textContent = o.zh;
+  $('opMeta').innerHTML = `时间复杂度 <b>${CX[o.id]}</b>${REF[o.id] ? ' · ' + REF[o.id] : ''}`;
+  $('code').innerHTML = o.code.map((l, j) => `<div class="cl" id="cl${j}">${esc(l) || ' '}</div>`).join('');
+  $('slider').max = m.steps.length - 1;
+  document.querySelectorAll('.op').forEach((b, j) => b.classList.toggle('on', j === cur));
+  $('legend').innerHTML = LEG[o.id].map(([k, t]) => `<span><i style="background:${BCOL[k]}"></i>${t}</span>`).join('');
+  show(k);
+}
+
+// ---------- SVG 绘制 ----------
+function chip(x, y, txt, color, w = 34) { return `<rect x="${x - w / 2}" y="${y - 24}" width="${w}" height="22" rx="6" fill="${color}"/><text x="${x}" y="${y - 8}" class="pt">${txt}</text>`; }
+function cell(x, y, v, on, dark) { return `<rect x="${x}" y="${y}" width="64" height="44" rx="8" class="cell${on ? ' hln' : ''}${dark ? ' dead' : ''}"/><text x="${x + 32}" y="${y + 29}" class="cv">${v}</text>`; }
+
+function render(o, st) {
+  const a = st.a, n = a.length, X0 = 52, W = 72, AY = 52, TY = 160, PITCH = 46;
+  const x = i => X0 + i * W;
+  const hasTmp = o.id === 'ms' || o.id === 'merge';
+  const nodes = o.tree ? m.nodes : [], maxd = nodes.reduce((v, u) => Math.max(v, u.d), 0);
+  const treeY = hasTmp ? 250 : 152;
+  const width = Math.max(760, X0 + n * W + 40, X0 + nodes.filter(u => !u.p).length * 72 + 40);
+  const height = treeY + (nodes.length ? maxd * PITCH + 68 : -10);
+  let s = `<svg viewBox="0 0 ${width} ${height}" width="100%" style="height:${Math.min(height, document.body.classList.contains('hide') ? 640 : 520)}px;margin:auto;display:block;flex:none">`;
+  for (const [f, t, c] of st.bands || []) if (f <= t) s += `<rect x="${x(f) - 5}" y="${AY - 8}" width="${(t - f + 1) * W - 8}" height="60" rx="12" fill="${BCOL[c]}" opacity=".22" stroke="${BCOL[c]}" stroke-dasharray="4 3"/>`;
+  s += `<text x="${X0 - 30}" y="${AY + 28}" class="lbl">a</text>`;
+  a.forEach((v, i) => { s += cell(x(i), AY, v, (st.hl || []).includes(i)) + `<text x="${x(i) + 32}" y="${AY + 62}" class="ix">${i}</text>`; });
+  // 同一格上的多个指针横向错开，避免叠在一起
+  const tags = Object.entries(st.ptr).filter(([, v]) => v !== null && v >= 0 && v < n).map(([k, v]) => ({ k, v, row: k === 'k' ? TY : AY }));
+  if (st.pivot !== undefined && st.pivot >= 0 && st.pivot < n) tags.push({ k: 'pivot', v: st.pivot, row: AY });
+  const groups = {}; for (const t of tags) (groups[t.row + ':' + t.v] = groups[t.row + ':' + t.v] || []).push(t);
+  for (const g of Object.values(groups)) { const ws = g.map(t => Math.max(34, t.k.length * 9 + 16)), tot = ws.reduce((a, b) => a + b, 0) + (g.length - 1) * 4; let cx = x(g[0].v) + 32 - tot / 2; g.forEach((t, i) => { s += chip(cx + ws[i] / 2, t.row - 2, t.k, PCOL[t.k] || 'var(--hi)', ws[i]); cx += ws[i] + 4; }); }
+  if (hasTmp) {
+    s += `<text x="${X0 - 34}" y="${TY + 28}" class="lbl">tmp</text>`;
+    a.forEach((_, i) => { const v = st.tmp[i]; s += cell(x(i), TY, v === undefined ? '' : v, false, v === undefined) + `<text x="${x(i) + 32}" y="${TY + 62}" class="ix">${i}</text>`; });
+  }
+  if (nodes.length) {
+    const kids = k => nodes.filter(u => u.p === k), pos = {};
+    const place = (u, left) => { const ch = kids(u.k); if (!ch.length) { pos[u.k] = left; return left + 1; } let nx = left; for (const c of ch) nx = place(c, nx); pos[u.k] = (pos[ch[0].k] + pos[ch[ch.length - 1].k]) / 2; return nx; };
+    let left = 0; for (const r of nodes.filter(u => !u.p)) left = place(r, left);
+    const leaves = Math.max(1, nodes.filter(u => !kids(u.k).length).length);
+    const treeCX = X0 + (n - 1) * W / 2 + 32;
+    const tx = k => treeCX - leaves * 36 + pos[k] * 72 + 36;
+    for (const u of nodes) {
+      const cx = tx(u.k), cy = treeY + 42 + u.d * PITCH, on = st.stack.includes(u.k), fin = st.done.includes(u.k);
+      if (u.p) s += `<line x1="${tx(u.p)}" y1="${cy - PITCH}" x2="${cx}" y2="${cy - 26}" class="te"/>`;
+      s += `<rect x="${cx - 31}" y="${cy - 26}" width="62" height="26" rx="7" class="tn${on ? ' on' : ''}${fin ? ' fin' : ''}"/><text x="${cx}" y="${cy - 7}" class="tt${on ? ' on' : ''}">[${u.l},${u.r}]</text>`;
+    }
+    s += `<text x="${treeCX}" y="${treeY + 6}" style="text-anchor:middle" class="lbl">递归树（亮框 = 正在处理）</text>`;
+  }
+  return s + '</svg>';
+}
+
+function show(k) {
+  const last = m.steps.length - 1; step = Math.max(0, Math.min(k, last)); const o = OPS[cur], st = m.steps[step];
+  $('stage').innerHTML = render(o, st);
+  const p = Object.entries(st.ptr);
+  $('vars').innerHTML = p.map(([n, v]) => `<span class="chip${v === null ? ' nil' : ''}"><b>${n}</b> → ${v === null ? '空（已经走完）' : v}</span>`).join('') +
+    Object.entries(st.vars).map(([n, v]) => `<span class="chip v"><b>${n}</b> = ${v}</span>`).join('') +
+    (st.cnt.cmp || st.cnt.mv ? `<span class="chip">比较 <b>${st.cnt.cmp}</b> 次 · ${o.id === 'ms' || o.id === 'merge' ? '写入' : '交换'} <b>${st.cnt.mv}</b> 次</span>` : '') +
+    (st.stack.length ? `<span class="chip v">调用栈：<b>${st.stack.map(k => { const u = m.nodes.find(u => u.k === k); return (o.id === 'ms' ? 'mergeSort(' : 'qsort(') + u.l + ',' + u.r + ')'; }).join(' › ')}</b></span>` : '');
+  try { history.replaceState(null, '', '#' + OPS[cur].id + '@' + step); } catch (e) {}
+  $('stepNo').textContent = `第 ${step + 1} / ${m.steps.length} 步`;
+  $('stepTitle').textContent = st.title; $('stepNote').textContent = st.note || '';
+  $('slider').value = step;
+  o.code.forEach((_, j) => $('cl' + j).classList.toggle('cur', j === st.line));
+  $('bPrev').disabled = step === 0; $('bNext').disabled = step === last;
+  if (step === last) { stop(); $('bPlay').textContent = '🔁 重新播放'; } else if (!timer) $('bPlay').textContent = '▶ 播放';
+}
+
+function stop() { clearInterval(timer); timer = null; }
+function play() {
+  if (timer) { stop(); $('bPlay').textContent = '▶ 播放'; return; }
+  if (step >= m.steps.length - 1) show(0);
+  $('bPlay').textContent = '⏸ 暂停';
+  timer = setInterval(() => { show(step + 1); if (step >= m.steps.length - 1) { stop(); $('bPlay').textContent = '🔁 重新播放'; } }, 1100);
+}
+
+function setArr(list) {
+  if (list) $('ain').value = list.join(',');
+  const v = $('ain').value.split(/[\s,，、]+/).filter(Boolean).map(Number);
+  if (!v.length || v.length > NMAX || v.some(x => !Number.isInteger(x) || Math.abs(x) > 999)) { $('aerr').textContent = '请输入 1 ~ 10 个整数，用逗号隔开'; return; }
+  arr = v; $('aerr').textContent = '';
+  OPS.forEach(o => { o._c = {}; }); select(cur < 0 ? 0 : cur, 0);
+}
+
+// ---------- 启动 ----------
+$('side').innerHTML = `<h3>演示</h3>` + OPS.map((o, j) => `<button class="op" onclick="select(${j})"><code>${o.name}</code><span>${o.zh}</span></button>`).join('') +
+  `<h3>数据（1 ~ ${NMAX} 个整数）</h3><input id="ain" value="${arr.join(',')}" onkeydown="if(event.key==='Enter')setArr()"><div id="aerr" class="err"></div>
+  <div class="abtn"><button onclick="setArr()">✅ 使用</button><button onclick="setArr(Array.from({length:${NMAX}},()=>1+Math.floor(Math.random()*20)))">🎲 随机</button><button onclick="setArr([1,2,3,4,5,6,7,8])">已有序</button><button onclick="setArr([8,7,6,5,4,3,2,1])">逆序</button><button onclick="setArr([5,5,5,5,5,5])">全相同</button><button onclick="setArr(DEF)">恢复默认</button></div>
+  <h3>怎么用</h3><p class="tip">← → 翻一步，空格播放，↑ ↓ 切换演示。<br>改数据后点"✅ 使用"。<br>试试"全相同"：快速排序还是要一层层递归、做很多没用的交换；三路划分一趟就分完，不用再递归。</p>`;
+$('count').textContent = OPS.length;
+const h = location.hash.match(/^#(\w+)@(\d+)/), qa = new URLSearchParams(location.search).get('a');
+if (qa) { $('ain').value = qa; setArr(); }
+select(h ? OPS.findIndex(o => o.id === h[1]) : 0, h ? +h[2] : 0);
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' && e.key !== ' ') return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); show(step + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); show(step - 1); }
+  if (e.key === ' ') { e.preventDefault(); play(); }
+  if (e.key === 'ArrowDown') { e.preventDefault(); select(cur + 1); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); select(cur - 1); }
+});
+
+</script>
+</body></html>
