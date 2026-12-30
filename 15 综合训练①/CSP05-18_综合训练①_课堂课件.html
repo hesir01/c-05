@@ -177,7 +177,7 @@ td b { color: var(--teal); } td .bad { color: var(--coral); font-weight: 700; }
 /* ---------- 封面 ---------- */
 .title-slide { display: flex; flex-direction: column; justify-content: center; }
 .title-slide .kicker { color: var(--teal); font: 700 30px 'JetBrains Mono'; letter-spacing: 6px; }
-.title-slide h1 { font-size: 130px; color: var(--ink); letter-spacing: 10px; line-height: 1.15; margin: 14px 0 6px; }
+.title-slide h1 { font-size: 98px; color: var(--ink); letter-spacing: 6px; line-height: 1.15; margin: 14px 0 6px; max-width: 1120px; white-space: nowrap; }
 .title-slide .meta { color: var(--dim); font-size: 30px; letter-spacing: 4px; }
 .toolbelt { position: absolute; right: 130px; top: 170px; display: flex; flex-direction: column; gap: 34px; }
 .tool {
@@ -358,13 +358,13 @@ td b { color: var(--teal); } td .bad { color: var(--coral); font-weight: 700; }
     <span class="line lit">int cnt = 1;</span>                       <span class="cm">// 至少 1 辆</span>
     <span class="line">long long cur = 0;</span>                 <span class="cm">// 当前车已装重量</span>
     <span class="line frag">for (int i = 0; i &lt; n; i++) {</span>
-    <span class="line frag">    if (cur + a[i] &gt; limit) {</span>      <span class="cm">// 装不下就开新车</span>
+    <span class="line frag">    if (cur + a[i] &gt; limit) {  <span class="cm">// 装不下就开新车</span></span>
     <span class="line frag">        cnt++;</span>
     <span class="line frag">        cur = 0;</span>
     <span class="line frag">    }</span>
     <span class="line frag">    cur += a[i];</span>
     <span class="line frag">}</span>
-    <span class="line frag">return cnt &lt;= k;</span>                  <span class="cm">// k 辆以内装完 = 可行</span>
+    <span class="line frag">return cnt &lt;= k;  <span class="cm">// k 辆以内装完 = 可行</span></span>
 }</div>
         <ul class="pts" style="flex:1; font-size:28px; margin-top:6px">
             <li class="frag"><b class="t">贪心策略</b>：每辆车装到装不下为止</li>
@@ -386,12 +386,12 @@ for (int i = 0; i &lt; n; i++) {
 }
 long long ans = -1;
 <span class="line lit">while (l &lt;= r) {</span>                         <span class="cm">// 闭区间 [l, r]，第 04 章写法</span>
-<span class="line frag">    long long mid = l + (r - l) / 2;</span>     <span class="cm">// 防止 l+r 相加溢出</span>
-<span class="line frag">    if (check(mid)) {</span>                   <span class="cm">// ③检验：mid 可行</span>
+<span class="line frag">    long long mid = l + (r - l) / 2;  <span class="cm">// 防止 l+r 相加溢出</span></span>
+<span class="line frag">    if (check(mid)) {  <span class="cm">// ③检验：mid 可行</span></span>
 <span class="line frag">        ans = mid;</span>
-<span class="line frag">        r = mid - 1;</span>                    <span class="cm">// 记录答案，试更小的</span>
+<span class="line frag">        r = mid - 1;  <span class="cm">// 记录答案，试更小的</span></span>
 <span class="line frag">    } else {</span>
-<span class="line frag">        l = mid + 1;</span>                    <span class="cm">// 不可行，必须更大</span>
+<span class="line frag">        l = mid + 1;  <span class="cm">// 不可行，必须更大</span></span>
 <span class="line frag">    }</span>
 <span class="line frag">}</span>
 cout &lt;&lt; ans;</div>
@@ -535,7 +535,7 @@ bool cmp(const Act &amp;x, const Act &amp;y) {
 sort(a, a + n, cmp);
 long long last = -1, ans = 0;    <span class="cm">// 初始比谁都小</span>
 for (int i = 0; i &lt; n; i++) {
-<span class="line frag">    if (a[i].s &gt;= last) {</span>       <span class="cm">// 不冲突就选（相等也算！）</span>
+<span class="line frag">    if (a[i].s &gt;= last) {  <span class="cm">// 不冲突就选（相等也算！）</span></span>
 <span class="line frag">        ans++;</span>
 <span class="line frag">        last = a[i].e;</span>
 <span class="line frag">    }</span>
