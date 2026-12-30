@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第七章 贪心算法 · 课堂讲解教案</title>
+<style>
+:root{
+  --bg:#fff7ec; --ink:#33302b; --paper:#fffdf8; --line:#ecdcc3;
+  --orange:#f08c2e; --green:#3fa05b; --blue:#3e7bc4; --purple:#8a5fc4;
+  --red:#d9534f; --yellow:#f2c53d; --board:#2f3e38; --board-ink:#fdf6e3;
+  --muted:#8a7f6d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); overflow:hidden; font-size:17px; line-height:1.65;
+}
+/* ---------- 顶栏 ---------- */
+#topbar{
+  position:fixed; top:0; left:0; right:0; height:56px; z-index:50;
+  display:flex; align-items:center; gap:12px; padding:0 16px;
+  background:rgba(255,251,242,.92); backdrop-filter:blur(6px);
+  border-bottom:2px solid var(--line);
+}
+#topbar .tb-btn{
+  border:2px solid var(--line); background:var(--paper); color:var(--ink);
+  border-radius:999px; padding:6px 14px; font-size:15px; cursor:pointer; font-family:inherit;
+}
+#topbar .tb-btn:hover{border-color:var(--orange)}
+#tb-title{flex:1; text-align:center; font-size:15px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#tb-count{font-variant-numeric:tabular-nums; font-size:15px; color:var(--muted)}
+#progress{position:fixed; top:56px; left:0; height:4px; background:var(--orange); width:0; z-index:50; transition:width .3s}
+/* ---------- 目录 ---------- */
+#toc{
+  position:fixed; inset:56px 0 0 0; z-index:60; background:rgba(51,48,43,.55);
+  display:none; overflow:auto; padding:28px 16px;
+}
+#toc.open{display:block}
+#toc .toc-panel{max-width:680px; margin:0 auto; background:var(--paper); border-radius:22px; padding:22px 26px; border:2px solid var(--line)}
+#toc h3{font-size:20px; margin-bottom:12px}
+#toc ol{list-style:none}
+#toc li{border-bottom:1px dashed var(--line)}
+#toc li:last-child{border-bottom:none}
+#toc button{
+  all:unset; display:block; width:100%; cursor:pointer; padding:9px 6px; font-size:16px; font-family:inherit; color:var(--ink);
+}
+#toc button:hover{color:var(--orange)}
+#toc .toc-num{display:inline-block; width:2.2em; color:var(--muted); font-variant-numeric:tabular-nums}
+/* ---------- 幻灯片 ---------- */
+.slide{
+  position:absolute; inset:56px 0 0 0; display:none; overflow-y:auto;
+  padding:34px 20px 60px;
+}
+.slide.active{display:block}
+.wrap{max-width:1020px; margin:0 auto}
+.kicker{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px}
+.chip{
+  display:inline-block; background:var(--paper); border:2px solid var(--line); color:var(--muted);
+  border-radius:999px; padding:3px 14px; font-size:14px;
+}
+.chip.time{border-color:var(--orange); color:var(--orange); font-weight:600}
+h1{font-size:44px; line-height:1.25}
+h2{font-size:32px; line-height:1.3; margin-bottom:8px}
+h3{font-size:21px; margin-bottom:6px}
+.card{
+  background:var(--paper); border:2px solid var(--line); border-radius:22px;
+  padding:20px 24px; margin:14px 0; box-shadow:0 4px 14px rgba(90,70,40,.07);
+}
+.card.hl{border-color:var(--orange); background:#fff6e9}
+.board{
+  background:var(--board); color:var(--board-ink); border-radius:22px;
+  padding:20px 26px; margin:14px 0; box-shadow:0 4px 14px rgba(0,0,0,.18);
+  font-size:19px;
+}
+.board b{color:#ffd479}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.big{font-size:22px}
+.center{text-align:center}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+@media (max-width:760px){ .grid2,.grid3{grid-template-columns:1fr} h1{font-size:34px} h2{font-size:26px} }
+.badge{
+  display:inline-block; border-radius:10px; padding:2px 12px; font-size:14px; font-weight:600; color:#fff;
+}
+.b-orange{background:var(--orange)} .b-green{background:var(--green)} .b-blue{background:var(--blue)}
+.b-purple{background:var(--purple)} .b-red{background:var(--red)} .b-gray{background:#a09480}
+.btn{
+  display:inline-block; border:2px solid var(--line); background:var(--paper); color:var(--ink);
+  border-radius:999px; padding:9px 20px; font-size:16px; cursor:pointer; font-family:inherit; margin:4px 6px 4px 0;
+}
+.btn:hover{border-color:var(--orange); transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--orange); border-color:var(--orange); color:#fff; font-weight:600}
+.btn:disabled{opacity:.45; cursor:default; transform:none}
+.reveal-btn{width:100%; text-align:left}
+.hidden{display:none}
+/* 问答揭示 */
+.qa .q{font-size:19px}
+.qa .a{
+  margin-top:12px; padding:14px 18px; border-radius:14px; background:#eef7ef;
+  border:2px dashed var(--green); font-size:18px;
+}
+/* 动画 */
+@keyframes pop{from{transform:scale(.4); opacity:0} to{transform:scale(1); opacity:1}}
+@keyframes fadeUp{from{transform:translateY(14px); opacity:0} to{transform:translateY(0); opacity:1}}
+.slide.active .wrap{animation:fadeUp .35s ease}
+/* 硬币 */
+.coins{display:flex; flex-wrap:wrap; gap:10px; min-height:64px; align-items:center; margin:10px 0}
+.coin{
+  width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:20px; font-weight:700; color:#fff; animation:pop .3s ease;
+  box-shadow:0 3px 0 rgba(0,0,0,.15);
+}
+.c4{background:#d9a03c} .c3{background:#b8b2a6} .c1{background:#c9a06b}
+.verdict{margin-top:10px; font-size:19px; font-weight:600}
+.verdict.good{color:var(--green)} .verdict.bad{color:var(--red)}
+/* 活动选择 */
+.act-row{display:flex; align-items:center; gap:10px; margin:9px 0}
+.act-name{width:104px; font-size:17px; flex:none}
+.act-track{
+  position:relative; flex:1; height:34px; border-radius:10px; background:#f2e7d3; overflow:hidden;
+  background-image:repeating-linear-gradient(to right, transparent 0, transparent calc(10% - 1px), #e5d5b6 calc(10% - 1px), #e5d5b6 10%);
+}
+.act-bar{
+  position:absolute; top:3px; bottom:3px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+  font-size:14px; background:#cfc4ac; color:var(--ink); transition:all .25s; white-space:nowrap;
+}
+.act-bar.sel{background:var(--green); color:#fff; font-weight:600}
+.act-bar.rej{background:#d8cfc0; opacity:.45; text-decoration:line-through}
+.act-bar.cur{outline:3px solid var(--orange); outline-offset:1px}
+.acts-status{display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:8px; font-size:17px}
+#actCount{font-variant-numeric:tabular-nums; font-weight:700; color:var(--orange); font-size:20px}
+/* 排队打水 */
+.wrow{
+  display:flex; align-items:center; gap:12px; padding:7px 12px; border-radius:12px;
+  background:#f8efe0; margin:7px 0; animation:fadeUp .3s ease;
+}
+.wrow .wt{flex:none; width:120px}
+.wrow .wbar{height:16px; border-radius:8px; background:var(--blue); transition:width .4s; min-width:4px}
+.wrow .wwait{margin-left:auto; font-variant-numeric:tabular-nums; color:var(--muted); font-size:15px; flex:none}
+#waterTotal{font-size:30px; font-weight:700; font-variant-numeric:tabular-nums}
+#waterCmp{margin-top:6px; font-size:18px}
+/* 删数 */
+.delstr{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0}
+.dch{
+  width:46px; height:52px; border-radius:12px; border:2px solid var(--line); background:var(--paper);
+  display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:700; transition:all .2s;
+}
+.dch.cur{border-color:var(--orange); background:#fff0dc; transform:translateY(-4px)}
+.dch.gone{opacity:.22; text-decoration:line-through}
+.stack{display:flex; flex-wrap:wrap; gap:8px; align-items:center; min-height:56px; margin:8px 0}
+.sbox{
+  min-width:46px; height:46px; padding:0 8px; border-radius:12px; background:var(--green); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; animation:pop .25s ease;
+}
+.kbadge{
+  display:inline-block; background:var(--purple); color:#fff; border-radius:999px; padding:4px 16px;
+  font-size:16px; font-weight:600; font-variant-numeric:tabular-nums;
+}
+#delNarr{margin-top:8px; font-size:17px; min-height:2.6em}
+/* 抢答 */
+.quiz{margin:16px 0}
+.quiz .qq{font-size:19px; margin-bottom:8px}
+.opts{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+@media (max-width:700px){ .opts{grid-template-columns:1fr} }
+.opt{
+  text-align:left; border:2px solid var(--line); background:var(--paper); border-radius:14px;
+  padding:11px 16px; font-size:17px; cursor:pointer; font-family:inherit; transition:all .15s;
+}
+.opt:hover{border-color:var(--blue)}
+.opt.correct{background:#e8f6ec; border-color:var(--green); font-weight:700}
+.opt.wrong{background:#fdeaea; border-color:var(--red); animation:pop .3s ease}
+.opt:disabled{cursor:default}
+.ans{
+  margin-top:12px; padding:13px 18px; border-radius:14px; background:#eef4fa; border:2px dashed var(--blue); font-size:17px;
+}
+/* 练习题卡 */
+.prob{
+  background:var(--paper); border:2px solid var(--line); border-radius:18px; padding:16px 18px; margin:10px 0;
+}
+.prob .p-head{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+.prob .p-name{font-size:18px; font-weight:700}
+.prob .p-desc{margin-top:5px; font-size:16px; color:#5c554a}
+.hint{
+  margin-top:10px; padding:12px 16px; border-radius:12px; background:#fff6e9; border:2px dashed var(--orange);
+  font-size:16px;
+}
+/* 表格 */
+table.cmp{width:100%; border-collapse:collapse; margin:10px 0; font-size:17px}
+table.cmp th,table.cmp td{border-bottom:2px dashed var(--line); padding:10px 12px; text-align:left; vertical-align:top}
+table.cmp th{color:var(--muted); font-size:15px; font-weight:600}
+/* 打印：全部平铺 */
+@media print{
+  body{overflow:visible; background:#fff}
+  #topbar,#progress,#toc{display:none !important}
+  .slide{position:static; display:block !important; overflow:visible; page-break-after:always; padding:24px 8px}
+}
+.foot-note{margin-top:26px; font-size:13px; color:var(--muted); text-align:center}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <button class="tb-btn" id="btnToc" aria-label="打开目录">☰ 目录</button>
+  <span id="tb-title"></span>
+  <span id="tb-count"></span>
+  <button class="tb-btn" id="btnPrev" aria-label="上一页">‹</button>
+  <button class="tb-btn" id="btnNext" aria-label="下一页">›</button>
+</div>
+<div id="progress"></div>
+<div id="toc" role="dialog" aria-label="课程目录"><div class="toc-panel">
+  <h3>📖 课程目录</h3>
+  <ol id="tocList"></ol>
+  <p class="small muted" style="margin-top:12px">提示：放映时按 → / 空格 翻页，← 回退；按 P 可整份打印。</p>
+</div></div>
+
+<!-- ========== 1 封面 ========== -->
+<section class="slide" data-title="封面">
+  <div class="wrap center" style="padding-top:8vh">
+    <div style="font-size:90px; line-height:1">🍉</div>
+    <h1>第七章 · 贪心算法</h1>
+    <p class="big" style="margin-top:10px; color:var(--orange); font-weight:700">每一步，都拿眼前最好的！</p>
+    <p class="muted" style="margin-top:6px">不回头 · 不后悔 · 不算总账</p>
+    <div class="kicker" style="justify-content:center; margin-top:22px">
+      <span class="chip">C++ 培优 · GESP 备考</span>
+      <span class="chip">建议课时 90 分钟</span>
+      <span class="chip">配套 OJ 第 07 章</span>
+    </div>
+    <p class="small muted" style="margin-top:26px">按 <b>→</b> 或 <b>空格</b> 开始上课 · 点右上角 <b>☰</b> 看目录 · 按 <b>P</b> 打印全篇</p>
+    <p class="foot-note">教师配套：文字版教案《CSP05-07_贪心算法.md》· 题解见仓库「07 贪心算法 / 课堂练习」</p>
+  </div>
+</section>
+
+<!-- ========== 2 目标 ========== -->
+<section class="slide" data-title="今天的目标">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">课程简介</span><span class="chip time">⏱ 5 分钟</span></div>
+    <h2>🎯 今天的目标</h2>
+    <div class="grid3">
+      <div class="card hl"><h3>🧠 想明白</h3><p>贪心是怎么回事：每步选<b>当前最优</b>，还要知道它<b>什么时候靠谱</b>。</p></div>
+      <div class="card hl"><h3>🗓️⏱️ 两个招牌模型</h3><p><b>区间调度</b>（活动选择）和<b>排队打水</b>（排序不等式），见一次认一次。</p></div>
+      <div class="card hl"><h3>🔍 反例大法</h3><p>证不出就找反例；<b>找到反例，立刻换方法</b>——这是今天最珍贵的本领。</p></div>
+    </div>
+    <div class="board center" style="font-size:20px">
+      今日路线：<b>复习 10'</b> → <b>新知 45'</b> → <b>抢答</b> → <b>上机练习（OJ 07 章）</b> → <b>小结</b>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 3 复习 ========== -->
+<section class="slide" data-title="热身复习">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">知识回顾</span><span class="chip time">⏱ 10 分钟</span></div>
+    <h2>📚 热身复习：贪心其实早见过！</h2>
+    <div class="card qa">
+      <p class="q">🗣️ 上节课的「跳石头」：check(d) 里怎么验证「间距 ≥ d 能放下 m 块」？</p>
+      <button class="btn reveal-btn" data-target="revA1">💡 想好了？点我看答案</button>
+      <div class="a hidden" id="revA1">从<b>最左端</b>开始，<b>能放就放</b>——每一步都把石头放得尽量远。这其实已经是一个<b>贪心</b>策略！今天它要从配角转正啦。</div>
+    </div>
+    <div class="card qa">
+      <p class="q">🗣️ 超市结账，你会挑哪条队？为什么？</p>
+      <button class="btn reveal-btn" data-target="revA2">💡 想好了？点我看答案</button>
+      <div class="a hidden" id="revA2">挑<b>最短的队</b>——只看眼前最优，这就是贪心！<br><b>追问：</b>挑最短的队一定最快吗？🤔 <b>不一定！</b>如果那条队每个人的商品都超多……<br>➡️ 贪心可能出错——这正是今天的主题：<b>什么时候能贪，什么时候不能贪</b>。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 4 故事导入 ========== -->
+<section class="slide" data-title="故事导入：捡西瓜">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">新知导入</span><span class="chip">🎬</span></div>
+    <h2>🎬 捡西瓜，还是捡芝麻？</h2>
+    <div class="card">
+      <p class="big">淘淘路过瓜田。规则：只能拿一次、每次拿一个，瓜太重拿不多。</p>
+      <p class="big" style="margin-top:10px">淘淘的策略很简单：<b style="color:var(--orange)">看到眼前最大的，就抱！</b></p>
+    </div>
+    <div class="board">
+      碰巧的是——如果目标是「<b>抱得越多越好</b>」，而且瓜都抱得动，<br>
+      那么「看见大就拿」这个办法，<b>确实不亏</b>。✅
+    </div>
+    <div class="card hl center">
+      <p class="big">但是……换一个场景，同样的「拿最大」，结局就完全不同了 ⬇️</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 5 硬币实验 ========== -->
+<section class="slide" data-title="小实验：贪心翻车了！">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">新知导入</span><span class="chip">🪙 互动实验</span></div>
+    <h2>🪙 小实验：贪心翻车了！</h2>
+    <div class="card hl center">
+      <p class="big">💰 口袋里有面值 <b>4 元、3 元、1 元</b> 的硬币，要凑出 <b style="color:var(--red)">6 元</b>，用的硬币越少越好。</p>
+      <div class="coins" id="coinPicked" style="justify-content:center"><span class="muted">（还没开始拿硬币）</span></div>
+      <div>
+        <button class="btn primary" id="coinGreedy">🧠 试试贪心：每次拿最大</button>
+        <button class="btn" id="coinBest">⭐ 看看最优解</button>
+        <button class="btn" id="coinReset">↻ 清空</button>
+      </div>
+      <div class="verdict" id="coinVerdict" aria-live="polite"></div>
+    </div>
+    <div class="board hidden" id="coinBoard">
+      贪心要 <b>3 枚</b>（4+1+1），最优只要 <b>2 枚</b>（3+3）——贪心翻车了！💥<br>
+      所以今天真正的问题是：<b>什么时候，贪心才是对的？</b>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 6 概念 ========== -->
+<section class="slide" data-title="什么是贪心算法">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">新知讲解</span><span class="chip">概念</span></div>
+    <h2>💡 什么是贪心算法（Greedy）</h2>
+    <div class="card hl">
+      <p class="big">在每一步决策中，都选<b>当前看起来最好</b>的（局部最优），<br>指望局部最优累起来，正好是全局最优。</p>
+    </div>
+    <p class="big center" style="margin:14px 0">那什么时候能放心贪？要同时满足<b>两大条件</b>（板书👇）</p>
+    <div class="grid2">
+      <div class="board"><b>① 贪心选择性质</b><br>局部最优的选择不会堵死后面的路——<b>选了不后悔</b>。</div>
+      <div class="board"><b>② 最优子结构</b><br>大问题的最优解，由小问题的最优解<b>拼</b>成。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 7 三步 ========== -->
+<section class="slide" data-title="贪心解题三步">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">新知讲解</span><span class="chip">方法论</span></div>
+    <h2>🪜 贪心解题三步</h2>
+    <div class="grid3">
+      <div class="card"><h3>① 猜策略</h3><p>分析问题，大胆猜一个贪心策略——<b>通常和「排序」绑在一起</b>：按什么排？升序还是降序？</p></div>
+      <div class="card"><h3>② 写代码</h3><p>排序 + 一遍扫描，<b>往往很短</b>。贪心代码通常是全场最短的。</p></div>
+      <div class="card" style="border-color:var(--red); background:#fff3f0"><h3>③ 验证！⚠️</h3><p><b>最容易被跳过、最不能跳过</b>的一步：数学证明（交换论证），或者——<b>找一个反例证伪它</b>。</p></div>
+    </div>
+    <div class="board center" style="font-size:21px">口诀：<b>贪心先证后用</b>；证不出就找反例；找到反例，<b>立刻换 DP 或搜索</b>！</div>
+  </div>
+</section>
+
+<!-- ========== 8 排队饮水·模型（OJ 第 1 道编程例题） ========== -->
+<section class="slide" data-title="OJ 例题①：排队饮水">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">OJ 编程例题 ① · S0507P1</span><span class="chip">⏱️ 排序不等式</span></div>
+    <h2>⏱️ 排队饮水：怎么排最省时间？</h2>
+    <div class="card hl">
+      <p class="big">n 个人排队接水，第 i 个人要 <b>t[i] 分钟</b>。一个人接水时，<b>排在他前面的所有人都得等</b>。怎么安排顺序，让<b>所有人的等待时间总和</b>最小？</p>
+    </div>
+    <div class="board">
+      设排队顺序为 t₁ ≤ t₂ ≤ … ≤ tₙ，那么总等待 =<br>
+      <b>(n−1)·t₁ + (n−2)·t₂ + … + 1·tₙ₋₁ + 0·tₙ</b><br>
+      排越前面的人，他的时间会被后面<b>所有人</b>各等一次——所以要让<b>短的在最前</b>！
+    </div>
+    <div class="card">
+      <p class="big">✅ 策略：<b style="color:var(--green)">接水快的人排前面（短的先来）</b></p>
+      <p class="muted">🧮 交换论证：只要队伍里有「长的在前」，把相邻两人一交换——外面的人不受影响，这两人等的总和立刻变小。所以任何「长的在前」的排法都能继续改善，最优排法一定是升序。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 9 排队饮水·演示 ========== -->
+<section class="slide" data-title="动手试：怎么排最省时？">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">S0507P1 · 互动演示</span><span class="chip">⏱️</span></div>
+    <h2>⏱️ 动手试：怎么排最省时？</h2>
+    <div class="card">
+      <p>5 个小朋友接水，用时见下（分钟）。两种排法，各演一遍：</p>
+      <div>
+        <button class="btn" id="waterMessy">🔀 按打乱的顺序排</button>
+        <button class="btn primary" id="waterSorted">⭐ 短的先来</button>
+        <button class="btn" id="waterNew">🎲 换一组数</button>
+      </div>
+      <div id="waterRows" style="margin-top:10px"></div>
+      <div id="waterResult" class="hidden">
+        <p>总等待时间：<span id="waterTotal">0</span> 分钟</p>
+        <p id="waterCmp" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 10 排队打水·进阶（OJ 第 2 道编程例题） ========== -->
+<section class="slide" data-title="OJ 例题②：排队打水问题">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">OJ 编程例题 ② · P1228</span><span class="chip">🚰 排序不等式·进阶</span></div>
+    <h2>🚰 排队打水问题：水龙头变多了！</h2>
+    <div class="card hl">
+      <p class="big">这次有 <b>r 个水龙头</b>，n 个人要接水。怎样安排，让所有人的「<b>排队 + 打水</b>」时间总和最小？</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>① 仍然短的先来</h3>
+        <p>把所有人的接水时间<b>从小到大排序</b>，再按顺序轮流分到 r 个水龙头：第 i 个人去第 <b>i % r</b> 个。</p>
+      </div>
+      <div class="card">
+        <h3>② 每个水龙头分别接龙</h3>
+        <p><b>tap[k] += t[i]</b>：这个人打完时，该水龙头的累计时间也更新；把 tap[k] 累进答案。</p>
+      </div>
+    </div>
+    <div class="board">
+      和上一题的区别：上一题算「<b>等待时间</b>」，这一题算「<b>完成时间</b>」。<br>
+      读题时先圈出：<b>几个水龙头？求等待还是求完成？</b> 答案使用 long long。
+    </div>
+  </div>
+</section>
+
+<!-- ========== 11 活动选择·模型（OJ 第 3 道编程例题） ========== -->
+<section class="slide" data-title="OJ 例题③：活动选择">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">OJ 编程例题 ③ · P1372</span><span class="chip">🗓️ 区间调度</span></div>
+    <h2>🗓️ 活动选择：一天最多能玩几个？</h2>
+    <div class="card hl">
+      <p class="big">礼堂里有 n 个活动，各有<b>开始时间</b>和<b>结束时间</b>。同一时刻只能参加一个，<b>最多能参加几个？</b></p>
+    </div>
+    <p class="big">三种直觉，你会投票给谁？</p>
+    <div class="card qa">
+      <button class="btn reveal-btn" data-target="actVote">🗳️ 点我揭晓：哪种策略是对的？</button>
+      <div class="a hidden" id="actVote">
+        <p>✅ <b>按「结束时间」从早到晚排序，能选就选！</b></p>
+        <p class="muted" style="margin-top:6px">为什么不是「开始早」或「时长短」？因为<b>结束最早的活动，给后面留的时间最大</b>。一个很早开始却很晚结束的活动（比如横跨全天的马戏团🎪），能把 A、B 两个策略全都骗进坑里。</p>
+        <p style="margin-top:6px">🧮 <b>交换论证（说人话）：</b>假设最优解没选「结束最早」的活动 a，就拿它换掉最优解里的第一个活动 b——不冲突、数量不变。所以「以 a 开头」的最优解存在，选 a 安全！</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 12 活动选择·演示 ========== -->
+<section class="slide" data-title="动手试：谁先上场？">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">P1372 · 互动演示</span><span class="chip">🗓️</span></div>
+    <h2>🗓️ 动手试：谁先上场？</h2>
+    <div class="card">
+      <div id="actRows"></div>
+      <div class="acts-status">
+        <label>排序策略：
+          <select id="actStrat" class="btn" style="padding:7px 12px">
+            <option value="e" selected>按结束时间（推荐⭐）</option>
+            <option value="s">按开始时间</option>
+            <option value="d">按时长最短</option>
+          </select>
+        </label>
+        <button class="btn primary" id="actNext">⏭ 下一步</button>
+        <button class="btn" id="actReset">↻ 重来</button>
+        <span>已选 <span id="actCount">0</span> 个</span>
+      </div>
+      <p id="actMsg" style="margin-top:8px; font-size:17px; min-height:2.4em" aria-live="polite">点「下一步」，看这个策略能选到几个活动。</p>
+    </div>
+    <p class="small muted">提示：分别用三种策略跑一遍，比一比各能选到几个——亲手「找到反例」！</p>
+  </div>
+</section>
+
+<!-- ========== 13 删数·教案拓展 ========== -->
+<section class="slide" data-title="教案拓展：删数问题">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">教案拓展例题 · 高位贪心</span><span class="chip">✂️</span></div>
+    <h2>✂️ 删数问题：删谁，数变小？</h2>
+    <div class="card hl">
+      <p class="big">数字串 <b>1432219</b>，删掉 <b>3 个数字</b>，让剩下的数尽量小。删哪 3 个？</p>
+    </div>
+    <div class="card qa">
+      <button class="btn reveal-btn" data-target="delWrong">❌ 先看错误直觉：删掉最大的 3 个？</button>
+      <div class="a hidden" id="delWrong">删 9、4、3 → 剩 <b>1221</b>。看着挺合理？<br>但删 4、3、2 → 剩 <b>1219</b>，而 <b>1219 &lt; 1221</b>！——「删最大的」被骗了。</div>
+    </div>
+    <div class="board">
+      为什么？因为<b>数字的大小，首先由高位决定</b>！<br>
+      ✅ 正确贪心：从左往右扫——<b>只要前一位比后一位大，就删掉前一位</b>；<br>
+      删满 k 个为止；扫完还没删够，就删末尾。（这就是「栈式贪心」：维护一个不下降的栈）⬇️
+    </div>
+  </div>
+</section>
+
+<!-- ========== 14 删数·演示 ========== -->
+<section class="slide" data-title="动手试：一步一步删">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">教案拓展 · 互动演示</span><span class="chip">✂️</span></div>
+    <h2>✂️ 动手试：一步一步删</h2>
+    <div class="card">
+      <p>数字串 <b>1432219</b>，还能删 <span class="kbadge" id="delK">k = 3</span></p>
+      <div class="delstr" id="delStr"></div>
+      <p class="muted small">栈（目前保留的数字，从头到尾不下降）：</p>
+      <div class="stack" id="delStack"><span class="muted">（空）</span></div>
+      <div>
+        <button class="btn primary" id="delNext">⏭ 读下一位</button>
+        <button class="btn" id="delReset">↻ 重置</button>
+      </div>
+      <p id="delNarr" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 14 陷阱 ========== -->
+<section class="slide" data-title="贪心的陷阱">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">新知讲解</span><span class="chip">⚠️ 反例思维</span></div>
+    <h2>⚠️ 贪心的陷阱：策略看似有理，实则翻车</h2>
+    <div class="card qa">
+      <p class="q">🪙 零钱 {1,3,4} 凑 6 元</p>
+      <p class="muted">直觉：每次拿最大面值</p>
+      <button class="btn reveal-btn" data-target="trap1">🔍 看反例</button>
+      <div class="a hidden" id="trap1">4+1+1 = <b>3 枚</b>，而 3+3 只要 <b>2 枚</b>——贪心更费！</div>
+    </div>
+    <div class="card qa">
+      <p class="q">🎒 0-1 背包（东西不能切开）</p>
+      <p class="muted">直觉：先装价值最大的</p>
+      <button class="btn reveal-btn" data-target="trap2">🔍 看反例</button>
+      <div class="a hidden" id="trap2">又大又贵的「大家伙」可能把位置占满，挤掉一堆轻巧的好东西——总价值反而更低。</div>
+    </div>
+    <div class="card qa">
+      <p class="q">🛣️ 选区间盖住一段路</p>
+      <p class="muted">直觉：每次选最长的区间</p>
+      <button class="btn reveal-btn" data-target="trap3">🔍 看反例</button>
+      <div class="a hidden" id="trap3">长区间可能<b>位置偏</b>，根本盖不住目标路段。</div>
+    </div>
+    <div class="board center" style="font-size:20px">口诀：<b>贪心先证后用</b>，证不出就找反例；找到反例，<b>立刻换方法</b>！</div>
+  </div>
+</section>
+
+<!-- ========== 15 抢答 ========== -->
+<section class="slide" data-title="⚡ 抢答时间">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">GESP 真题演练</span><span class="chip time">⚡ 抢答</span></div>
+    <h2>⚡ 抢答时间！</h2>
+    <div class="quiz" data-quiz>
+      <p class="qq">1️⃣（选择）活动选择问题中，正确的贪心策略是每次选（　）的活动？</p>
+      <div class="opts">
+        <button class="opt">A. 开始时间最早</button>
+        <button class="opt">B. 持续时间最短</button>
+        <button class="opt" data-correct>C. 结束时间最早 ✔</button>
+        <button class="opt">D. 编号最小</button>
+      </div>
+      <div class="ans hidden">结束最早，给后面留的时间最多；A、B 都能构造反例——比如一个很早开始、却很晚结束的活动横跨全场。</div>
+    </div>
+    <div class="quiz" data-quiz>
+      <p class="qq">2️⃣（判断）贪心算法对所有最优化问题都能得到最优解。</p>
+      <div class="opts">
+        <button class="opt">对</button>
+        <button class="opt" data-correct>错 ✔</button>
+      </div>
+      <div class="ans hidden">贪心只在「贪心选择性质 + 最优子结构」成立时才正确。0-1 背包、{1,3,4} 凑 6 元都是著名的翻车现场。</div>
+    </div>
+    <div class="quiz" data-quiz>
+      <p class="qq">3️⃣（选择）3 人打水，接水时间 1、2、3 分钟。等待总时间（<b>不含</b>自己接水）最少的排法与最小值是？</p>
+      <div class="opts">
+        <button class="opt">A. 3,2,1 排，等待 4 分钟</button>
+        <button class="opt" data-correct>B. 1,2,3 排，等待 4 分钟 ✔</button>
+        <button class="opt">C. 1,2,3 排，等待 5 分钟</button>
+        <button class="opt">D. 2,1,3 排，等待 4 分钟</button>
+      </div>
+      <div class="ans hidden">短的先来：第 2 人等 1 分钟，第 3 人等 1+2=3 分钟，共 <b>4 分钟</b>——排序不等式的直接应用。</div>
+    </div>
+    <p class="small muted">点击你认为对的选项：答对亮 🍀 绿灯，答错亮红灯，并自动显示解析。</p>
+  </div>
+</section>
+
+<!-- ========== 16 进阶：区间覆盖 ========== -->
+<section class="slide" data-title="进阶：区间覆盖">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">进阶扩展</span><span class="chip">🚀</span></div>
+    <h2>🚀 进阶一瞥：区间覆盖</h2>
+    <div class="card hl">
+      <p class="big">目标：用<b>最少</b>的区间，把 <b>[L, R]</b> 完全盖住。怎么办？</p>
+    </div>
+    <div class="board">
+      贪心：按<b>左端点</b>排序；在所有「左端不超过已覆盖右端」的区间里，选<b>右端最远</b>的——<br>
+      每一步都<b>跳到最远</b>，像跳石头过河一样！🪨
+    </div>
+    <table class="cmp">
+      <tr><th>问题</th><th>排序依据</th><th>口诀</th></tr>
+      <tr><td>🗓️ 选<b>最多</b>不重叠区间</td><td>按<b>结束时间</b>升序</td><td>结束早的先选</td></tr>
+      <tr><td>🛣️ 用<b>最少</b>区间盖住一段</td><td>按<b>左端点</b>升序</td><td>每次跳到最远</td></tr>
+    </table>
+    <p class="muted">📌 两种区间贪心，都是 GESP 五、六级客观题的常客，见一次认一次！</p>
+  </div>
+</section>
+
+<!-- ========== 17 练习·热身组 ========== -->
+<section class="slide" data-title="上机练习 · 热身组">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">课堂练习 · OJ 第 07 章</span><span class="chip time">🔥 热身组</span></div>
+    <h2>💻 上机练习 · 热身组</h2>
+    <div class="prob">
+      <div class="p-head"><span class="badge b-gray">S0507A1</span><span class="p-name">📝 贪心算法 · 客观题</span><span class="badge b-blue">概念</span></div>
+      <p class="p-desc">10 道选择 / 判断，检验两大条件、两个模型和反例意识。</p>
+      <button class="btn reveal-btn" data-target="hA1">💡 提示</button>
+      <div class="hint hidden" id="hA1">拿不准的题，回来翻「两大条件」和「陷阱表」——今天的课件就是小抄。</div>
+    </div>
+    <div class="prob">
+      <div class="p-head"><span class="badge b-green">S0507P1</span><span class="p-name">🚰 排队饮水</span><span class="badge b-orange">排序不等式</span></div>
+      <p class="p-desc">只有一个出水口，输出<b>所有人的等待时间总和</b>。</p>
+      <button class="btn reveal-btn" data-target="hP1">💡 提示</button>
+      <div class="hint hidden" id="hP1">升序排序后，第 i 个人（从 0 数）等前面 i 个人的时间之和 → 答案 = Σ (n−1−i) × t[i]。数据大，long long 防溢出。</div>
+    </div>
+    <div class="prob">
+      <div class="p-head"><span class="badge b-green">P1228</span><span class="p-name">🚰 排队打水问题</span><span class="badge b-orange">排序不等式·进阶</span></div>
+      <p class="p-desc">这次有 <b>r 个水龙头</b>！n 个人，怎么排让「排队 + 打水」总时间最小？</p>
+      <button class="btn reveal-btn" data-target="hP1228">💡 提示</button>
+      <div class="hint hidden" id="hP1228">还是<b>短的先来</b>！排序后按 i%r 轮流分到 r 个水龙头；每个水龙头「接龙」：tap[k] += t[i]，这个人的总时间就是 tap[k]。记得 long long。</div>
+    </div>
+    <div class="prob">
+      <div class="p-head"><span class="badge b-green">P1372</span><span class="p-name">🗓️ 活动选择</span><span class="badge b-purple">区间调度</span></div>
+      <p class="p-desc">礼堂单线程，最多能安排几个活动？（结束 = 开始不算冲突）</p>
+      <button class="btn reveal-btn" data-target="hP1372">💡 提示</button>
+      <div class="hint hidden" id="hP1372">按<b>结束时间升序</b>排序；扫描时「开始 ≥ 上一个被选活动的结束」就选入。注意判断条件用 ≥，相等可以无缝衔接。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 18 练习·挑战组 ========== -->
+<section class="slide" data-title="上机练习 · 挑战组">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">课堂练习 · OJ 第 07 章</span><span class="chip time">🏆 挑战组</span></div>
+    <h2>💻 上机练习 · 挑战组</h2>
+    <div class="prob">
+      <div class="p-head"><span class="badge b-purple">Z9108</span><span class="p-name">📚 书架</span><span class="badge b-orange">选大优先</span></div>
+      <p class="p-desc">奶牛叠罗汉够书架顶 B，用<b>最少</b>的奶牛。</p>
+      <button class="btn reveal-btn" data-target="hZ9108">💡 提示</button>
+      <div class="hint hidden" id="hZ9108">想少搬几头，就<b>踩最高的</b>！从高到矮排序、依次累加，总和 ≥ B 就停，输出用了几头。</div>
+    </div>
+    <div class="prob">
+      <div class="p-head"><span class="badge b-purple">Z9109</span><span class="p-name">🤝 组队</span><span class="badge b-orange">相邻配对</span></div>
+      <p class="p-desc">两人能力值相同才能组队（做题可 +1），人人组上队且总做题数最少。</p>
+      <button class="btn reveal-btn" data-target="hZ9109">💡 提示</button>
+      <div class="hint hidden" id="hZ9109">排序后<b>相邻两人一组</b>（1-2、3-4……），配对差距最小；每组花费 = 后者 − 前者，累加。</div>
+    </div>
+    <div class="prob">
+      <div class="p-head"><span class="badge b-purple">Z9110</span><span class="p-name">🎁 采购奖品</span><span class="badge b-orange">便宜优先</span></div>
+      <p class="p-desc">班费 m 元，每种奖品有单价和库存，买<b>尽量多</b>件。</p>
+      <button class="btn reveal-btn" data-target="hZ9110">💡 提示</button>
+      <div class="hint hidden" id="hZ9110">越便宜，能买的越多！按<b>单价升序</b>；每种买 min(库存, 剩钱 ÷ 单价) 件，买完扣钱。</div>
+    </div>
+    <div class="prob">
+      <div class="p-head"><span class="badge b-purple">Z9111</span><span class="p-name">🎵 压缩歌曲</span><span class="badge b-orange">省得多优先</span></div>
+      <p class="p-desc">硬盘装不下所有歌，每首可压缩（省 a−b 空间），压缩<b>最少</b>首装下全部。</p>
+      <button class="btn reveal-btn" data-target="hZ9111">💡 提示</button>
+      <div class="hint hidden" id="hZ9111">按<b>「能省多少」从大到小</b>压缩；先判断不压缩就装下输出 0；全部压缩还装不下输出 −1。</div>
+    </div>
+    <div class="prob">
+      <div class="p-head"><span class="badge b-purple">Z9112</span><span class="p-name">🧀 奶酪工厂</span><span class="badge b-orange">维护最便宜价</span></div>
+      <p class="p-desc">每周可现产（价格 C）或用存货（每单位每周花 S 存费），总代价最小。</p>
+      <button class="btn reveal-btn" data-target="hZ9112">💡 提示</button>
+      <div class="hint hidden" id="hZ9112">维护 best = 当前最便宜的可供货价：每周先 best = min(best, C)，用 best 交付本周需求；随后 best += S（存货到下周要贴存储费）。</div>
+    </div>
+    <div class="prob">
+      <div class="p-head"><span class="badge b-purple">Z9113</span><span class="p-name">📖 图书管理员</span><span class="badge b-blue">枚举 + 取最小</span></div>
+      <p class="p-desc">书的编码以「需求码」结尾才算符合，输出符合条件中的<b>最小编码</b>。</p>
+      <button class="btn reveal-btn" data-target="hZ9113">💡 提示</button>
+      <div class="hint hidden" id="hZ9113">结尾匹配 = 编号 % 10^len == 需求码；对每个读者扫一遍所有书，取匹配中的最小编号，没有输出 −1。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 19 小结 ========== -->
+<section class="slide" data-title="课堂小结">
+  <div class="wrap">
+    <div class="kicker"><span class="chip">课堂小结</span><span class="chip">🌟</span></div>
+    <h2>🌟 今天我们学会了</h2>
+    <div class="grid3">
+      <div class="card"><h3>💡 核心思想</h3><p>每步局部最优，<b>不回头、不后悔</b>。</p></div>
+      <div class="card"><h3>⏱️ 排序不等式</h3><p><b>短的先来</b>，总等待最小。</p></div>
+      <div class="card"><h3>🗓️ 区间调度</h3><p>按<b>结束时间</b>排序，结束早的先选。</p></div>
+    </div>
+    <div class="card"><h3>🔍 正确性意识</h3><p>贪心<b>先证后用</b>——零钱 {1,3,4} 凑 6、0-1 背包都是反例重灾区；找到反例，立刻换方法。</p></div>
+    <div class="board center" style="font-size:24px">
+      一句话：<b>贪心 = 排序 + 一遍扫描</b>，快而简单，<br>但「<b>想当然</b>」最危险！⚠️
+    </div>
+    <div class="card hl center">
+      <p class="big">🏁 下节课：<b>阶段综合训练①</b></p>
+      <p>把<b>递归、二分、贪心</b>三大模型混在一起辨析——检验这个阶段的真功夫！💪</p>
+    </div>
+    <div class="center" style="font-size:60px; margin-top:16px">🎉📚✏️</div>
+  </div>
+</section>
+
+<script>
+/* ================= 幻灯片导航 ================= */
+var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+var cur = 0;
+var tbTitle = document.getElementById('tb-title');
+var tbCount = document.getElementById('tb-count');
+var progress = document.getElementById('progress');
+
+function go(n){
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  if (n === cur && slides[cur].classList.contains('active')) { updateHud(); return; }
+  slides[cur].classList.remove('active');
+  cur = n;
+  slides[cur].classList.add('active');
+  slides[cur].scrollTop = 0;
+  updateHud();
+}
+function updateHud(){
+  var t = slides[cur].getAttribute('data-title') || '';
+  tbTitle.textContent = (cur + 1) + ' / ' + slides.length + ' · ' + t;
+  tbCount.textContent = (cur + 1) + ' / ' + slides.length;
+  progress.style.width = (100 * (cur + 1) / slides.length) + '%';
+}
+/* 目录 */
+var toc = document.getElementById('toc');
+var tocList = document.getElementById('tocList');
+slides.forEach(function(s, i){
+  var li = document.createElement('li');
+  var b = document.createElement('button');
+  b.innerHTML = '<span class="toc-num">' + (i + 1) + '.</span>' + (s.getAttribute('data-title') || ('第' + (i + 1) + '页'));
+  b.addEventListener('click', function(){ toc.classList.remove('open'); go(i); });
+  li.appendChild(b); tocList.appendChild(li);
+});
+document.getElementById('btnToc').addEventListener('click', function(){ toc.classList.toggle('open'); });
+toc.addEventListener('click', function(e){ if (e.target === toc) toc.classList.remove('open'); });
+document.getElementById('btnPrev').addEventListener('click', function(){ go(cur - 1); });
+document.getElementById('btnNext').addEventListener('click', function(){ go(cur + 1); });
+
+document.addEventListener('keydown', function(e){
+  if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown'){ e.preventDefault(); go(cur + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home'){ go(0); }
+  else if (e.key === 'End'){ go(slides.length - 1); }
+  else if (e.key === 'p' || e.key === 'P'){ window.print(); }
+});
+/* 触屏滑动 */
+var tx = null;
+document.addEventListener('touchstart', function(e){ tx = e.changedTouches[0].clientX; }, {passive:true});
+document.addEventListener('touchend', function(e){
+  if (tx === null) return;
+  var dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 60) go(cur + (dx < 0 ? 1 : -1));
+  tx = null;
+}, {passive:true});
+
+/* ================= 通用：点击揭示 ================= */
+document.querySelectorAll('[data-target]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var el = document.getElementById(btn.getAttribute('data-target'));
+    if (!el) return;
+    el.classList.toggle('hidden');
+    btn.textContent = el.classList.contains('hidden') ? '💡 想好了？点我看答案' : '🙈 收起';
+    if (btn.classList.contains('reveal-btn') && btn.textContent.indexOf('收起') === 0) {
+      /* 保持样式不变 */
+    }
+  });
+});
+/* 抢答题：选项点选 */
+document.querySelectorAll('[data-quiz]').forEach(function(quiz){
+  var opts = quiz.querySelectorAll('.opt');
+  var ans = quiz.querySelector('.ans');
+  var done = false;
+  opts.forEach(function(o){
+    o.addEventListener('click', function(){
+      if (done) return;
+      done = true;
+      opts.forEach(function(x){ x.disabled = true; });
+      if (o.hasAttribute('data-correct')) o.classList.add('correct');
+      else { o.classList.add('wrong'); opts.forEach(function(x){ if (x.hasAttribute('data-correct')) x.classList.add('correct'); }); }
+      ans.classList.remove('hidden');
+    });
+  });
+});
+
+/* ================= 硬币实验 ================= */
+var coinBox = document.getElementById('coinPicked');
+var coinVerdict = document.getElementById('coinVerdict');
+var coinBoard = document.getElementById('coinBoard');
+var coinTimer = [];
+function coinClear(){
+  coinTimer.forEach(clearTimeout); coinTimer = [];
+  coinBox.innerHTML = '<span class="muted">（还没开始拿硬币）</span>';
+  coinVerdict.textContent = ''; coinVerdict.className = 'verdict';
+  coinBoard.classList.add('hidden');
+}
+function coinRun(picks, finalText, good){
+  coinClear();
+  coinBox.innerHTML = '';
+  picks.forEach(function(p, i){
+    coinTimer.push(setTimeout(function(){
+      var c = document.createElement('div');
+      c.className = 'coin c' + p;
+      c.textContent = p + '元';
+      coinBox.appendChild(c);
+    }, 420 * (i + 1)));
+  });
+  coinTimer.push(setTimeout(function(){
+    coinVerdict.textContent = finalText;
+    coinVerdict.className = 'verdict ' + (good ? 'good' : 'bad');
+    if (!good) coinBoard.classList.remove('hidden');
+  }, 420 * (picks.length + 1)));
+}
+document.getElementById('coinGreedy').addEventListener('click', function(){
+  coinRun([4, 1, 1], '贪心拿法：4 + 1 + 1 = 6 元，用了 3 枚 😖', false);
+});
+document.getElementById('coinBest').addEventListener('click', function(){
+  coinRun([3, 3], '最优解：3 + 3 = 6 元，只要 2 枚！🎉', true);
+});
+document.getElementById('coinReset').addEventListener('click', coinClear);
+
+/* ================= 活动选择演示 ================= */
+var acts = [
+  { n: '🎪 马戏', s: 0, e: 10 },
+  { n: '🎨 美术', s: 1, e: 3 },
+  { n: '⚽ 体育', s: 3, e: 5 },
+  { n: '🎵 音乐', s: 5, e: 7 },
+  { n: '🎂 生日会', s: 4, e: 8 }
+];
+var actRows = document.getElementById('actRows');
+var actBars = [];
+acts.forEach(function(a){
+  var row = document.createElement('div'); row.className = 'act-row';
+  var name = document.createElement('span'); name.className = 'act-name'; name.textContent = a.n;
+  var track = document.createElement('div'); track.className = 'act-track';
+  var bar = document.createElement('div'); bar.className = 'act-bar';
+  bar.style.left = (a.s * 10) + '%';
+  bar.style.width = ((a.e - a.s) * 10) + '%';
+  bar.textContent = a.s + '–' + a.e + ' 时';
+  track.appendChild(bar); row.appendChild(name); row.appendChild(track);
+  actRows.appendChild(row); actBars.push(bar);
+});
+var actStrat = document.getElementById('actStrat');
+var actNextBtn = document.getElementById('actNext');
+var actResetBtn = document.getElementById('actReset');
+var actCount = document.getElementById('actCount');
+var actMsg = document.getElementById('actMsg');
+var actOrder = [], actI = 0, actLast = -1e18, actCnt = 0, actDone = false;
+function actReset(){
+  var key = actStrat.value;
+  actOrder = acts.map(function(a, i){ return i; });
+  actOrder.sort(function(x, y){
+    var a = acts[x], b = acts[y];
+    if (key === 'e') return a.e - b.e;
+    if (key === 's') return a.s - b.s;
+    return (a.e - a.s) - (b.e - b.s) || a.e - b.e;
+  });
+  actI = 0; actLast = -1e18; actCnt = 0; actDone = false;
+  actBars.forEach(function(b){ b.classList.remove('sel', 'rej', 'cur'); });
+  actCount.textContent = '0';
+  actMsg.textContent = '点「下一步」，看这个策略能选到几个活动。';
+  actNextBtn.disabled = false;
+}
+function actVerdict(){
+  var key = actStrat.value, cnt = actCnt;
+  if (key === 'e') actMsg.textContent = cnt === 4 ? '按结束排序选到 4 个——最优！✅ 给后面留的空间最大。' : '选到 ' + cnt + ' 个。';
+  else if (key === 's') actMsg.textContent = '只选到 ' + cnt + ' 个——马戏团一开场就占满全天，把后面全堵死了 😱 这就是「按开始时间」的反例！';
+  else actMsg.textContent = '只选到 ' + cnt + ' 个——短活动虽好，但错过了最优组合。按时长也有坑！';
+  actNextBtn.disabled = true;
+}
+actNextBtn.addEventListener('click', function(){
+  if (actDone) return;
+  if (actI >= actOrder.length){ actDone = true; actVerdict(); return; }
+  var a = acts[actOrder[actI]];
+  var bar = actBars[actOrder[actI]];
+  if (a.s >= actLast){
+    actCnt++; actLast = a.e;
+    bar.classList.remove('cur'); bar.classList.add('sel');
+    actMsg.textContent = '「' + a.n + '」（' + a.s + '–' + a.e + '）开始 ≥ 上一个结束，选入！';
+  } else {
+    bar.classList.remove('cur'); bar.classList.add('rej');
+    actMsg.textContent = '「' + a.n + '」（' + a.s + '–' + a.e + '）和已选活动冲突，放弃。';
+  }
+  actCount.textContent = actCnt;
+  actI++;
+  if (actI < actOrder.length) actBars[actOrder[actI]].classList.add('cur');
+  else { actDone = true; actVerdict(); }
+});
+actResetBtn.addEventListener('click', actReset);
+actStrat.addEventListener('change', actReset);
+actReset();
+
+/* ================= 排队打水演示 ================= */
+var wBase = [3, 1, 4, 2, 5];
+var wRows = document.getElementById('waterRows');
+var wResult = document.getElementById('waterResult');
+var wTotal = document.getElementById('waterTotal');
+var wCmp = document.getElementById('waterCmp');
+var wPrev = null, wRun = 0;
+function wShuffle(a){
+  a = a.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function wShow(order, label){
+  var myRun = ++wRun;
+  wRows.innerHTML = ''; wResult.classList.add('hidden');
+  var cur = 0, total = 0;
+  order.forEach(function(t, i){
+    var wait = cur; cur += t; total += wait;
+    var row = document.createElement('div'); row.className = 'wrow';
+    row.style.visibility = 'hidden';
+    var wt = document.createElement('span'); wt.className = 'wt'; wt.textContent = '⏱ 接水 ' + t + ' 分钟';
+    var bar = document.createElement('div'); bar.className = 'wbar';
+    bar.style.width = '0%';
+    var ww = document.createElement('span'); ww.className = 'wwait'; ww.textContent = '等了 ' + wait + ' 分钟';
+    row.appendChild(wt); row.appendChild(bar); row.appendChild(ww);
+    wRows.appendChild(row);
+    setTimeout(function(){
+      if (myRun !== wRun) return;
+      row.style.visibility = 'visible';
+      requestAnimationFrame(function(){ bar.style.width = Math.min(100, wait * 9) + '%'; });
+    }, 380 * (i + 1));
+  });
+  setTimeout(function(){
+    if (myRun !== wRun) return;
+    wResult.classList.remove('hidden');
+    wTotal.textContent = total;
+    var msg = label + '：总等待 ' + total + ' 分钟。';
+    if (wPrev !== null){
+      if (total < wPrev) msg += ' 比【' + wPrev + ' 分钟】少了 ' + (wPrev - total) + ' 分钟！🎉';
+      else if (total > wPrev) msg += ' 比【' + wPrev + ' 分钟】多了 ' + (total - wPrev) + ' 分钟……';
+      else msg += ' 和上次一样。';
+    }
+    wCmp.textContent = msg;
+    wPrev = total;
+  }, 380 * (order.length + 1) + 200);
+}
+document.getElementById('waterMessy').addEventListener('click', function(){ wShow(wShuffle(wBase), '🔀 打乱的顺序'); });
+document.getElementById('waterSorted').addEventListener('click', function(){ wShow(wBase.slice().sort(function(a, b){ return a - b; }), '⭐ 短的先来'); });
+document.getElementById('waterNew').addEventListener('click', function(){
+  wBase = []; for (var i = 0; i < 5; i++) wBase.push(1 + Math.floor(Math.random() * 6));
+  wPrev = null; wRows.innerHTML = ''; wResult.classList.add('hidden');
+  wShow(wShuffle(wBase), '🔀 新一组的乱序');
+});
+
+/* ================= 删数演示 ================= */
+var delS = '1432219', delK0 = 3;
+var delSteps = (function(){
+  var st = [], k = delK0, steps = [];
+  for (var i = 0; i < delS.length; i++){
+    var ch = delS[i], pops = [];
+    while (st.length && k > 0 && st[st.length - 1] > ch){ pops.push(st.pop()); k--; }
+    var narr = '';
+    if (pops.length) narr = '栈顶 ' + pops.join('、') + ' 比 ' + ch + ' 大，删掉' + (pops.length > 1 ? '（共 ' + pops.length + ' 个，还剩 k=' + k + '）' : '（还剩 k=' + k + '）') + '；';
+    else narr = '前一位 ≤ ' + ch + '，不用删；';
+    st.push(ch);
+    narr += '把 ' + ch + ' 入栈 → 栈：[' + st.join(' ') + ']';
+    steps.push({ idx: i, st: st.slice(), k: k, narr: narr });
+  }
+  steps.push({ idx: -1, st: st.slice(), k: k, narr: '扫完了！k 正好用完 → 剩下 「' + st.join('') + '」 🎉（若还有 k 就删末尾；有前导零要去掉）' });
+  return steps;
+})();
+var delI = -1;
+var delStrBox = document.getElementById('delStr');
+var delStackBox = document.getElementById('delStack');
+var delKBadge = document.getElementById('delK');
+var delNarr = document.getElementById('delNarr');
+var delNextBtn = document.getElementById('delNext');
+var delResetBtn = document.getElementById('delReset');
+function delRender(step){
+  Array.prototype.forEach.call(delStrBox.children, function(el, i){
+    el.classList.toggle('cur', step && i === step.idx);
+  });
+  delStackBox.innerHTML = '';
+  var st = step ? step.st : [];
+  if (!st.length) delStackBox.innerHTML = '<span class="muted">（空）</span>';
+  else st.forEach(function(c){
+    var b = document.createElement('div'); b.className = 'sbox'; b.textContent = c;
+    delStackBox.appendChild(b);
+  });
+  var k = step ? step.k : delK0;
+  delKBadge.textContent = 'k = ' + k;
+  delNarr.textContent = step ? step.narr : '点「读下一位」，从左往右扫描。';
+  delNextBtn.disabled = step === delSteps[delSteps.length - 1];
+}
+(function(){
+  for (var i = 0; i < delS.length; i++){
+    var d = document.createElement('div'); d.className = 'dch'; d.textContent = delS[i];
+    delStrBox.appendChild(d);
+  }
+})();
+delNextBtn.addEventListener('click', function(){
+  if (delI >= delSteps.length - 1) return;
+  delI++;
+  delRender(delSteps[delI]);
+});
+delResetBtn.addEventListener('click', function(){ delI = -1; delRender(null); });
+delRender(null);
+
+/* ================= 启动 ================= */
+go(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSP05-15 高精度加减 · 动画课件</title>
+
+<!-- === FONTS: Google Fonts only; CJK falls back to friendly rounded faces === -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;600;700&family=ZCOOL+KuaiLe&family=ZCOOL+XiaoWei&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* === THEME TOKENS === */
+:root {
+  --cream: #F5F0E6;
+  --turquoise: #7ECDC0;
+  --soft-pink: #F7C8D4;
+  --butter: #FDE68A;
+  --mint: #A8E6CF;
+  --lavender: #D4A5E8;
+  --peach: #FFCBA4;
+  --sky: #A8D8F0;
+  --coral: #F8635F;
+  --ink: #2D2D2D;
+  --muted: #6B6B6B;
+  --white: #FFFFFF;
+
+  --font-display: 'Fredoka One', 'ZCOOL KuaiLe', 'ZCOOL XiaoWei', cursive;
+  --font-body: 'Quicksand', 'Noto Sans SC', sans-serif;
+
+  --border: 3px solid var(--ink);
+  --border-thin: 2px solid var(--ink);
+  --shadow: 10px 10px 0 var(--ink);
+  --shadow-small: 5px 5px 0 var(--ink);
+  --text-shadow: 3px 3px 0 var(--ink);
+
+  --ease-bounce: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+
+  --stage-bg: #E9E2D5;
+  --slide-bg: var(--cream);
+}
+
+/* === MANDATORY VIEWPORT BASE === */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* === BASE TYPOGRAPHY AND SLIDE SURFACES === */
+* { box-sizing: border-box; }
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  letter-spacing: 0;
+}
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: .02em;
+  margin: 0;
+  line-height: 1.08;
+}
+h1 { font-size: 112px; }
+h2 { font-size: 78px; }
+h3 { font-size: 42px; letter-spacing: 0; }
+p, li { font-size: 30px; line-height: 1.65; margin: 0; }
+ul { margin: 0; padding-left: 0; list-style: none; }
+button { font-family: var(--font-body); }
+
+.slide { padding: 74px 104px; }
+.slide:not(.surface-cream) h1,
+.slide:not(.surface-cream) h2 {
+  color: var(--white);
+  text-shadow: var(--text-shadow);
+}
+.surface-cream { --slide-bg: var(--cream); }
+.surface-turquoise { --slide-bg: var(--turquoise); }
+.surface-pink { --slide-bg: var(--soft-pink); }
+.surface-butter { --slide-bg: var(--butter); }
+.surface-mint { --slide-bg: var(--mint); }
+.surface-lavender { --slide-bg: var(--lavender); }
+.surface-peach { --slide-bg: var(--peach); }
+.surface-sky { --slide-bg: var(--sky); }
+
+.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.decor-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.orn { position: absolute; display: block; }
+.o1 { left: -34px; top: -30px; width: 182px; transform: rotate(-12deg); }
+.o2 { right: -22px; top: 48px; width: 116px; color: var(--soft-pink); transform: rotate(14deg); }
+.o3 { left: 58px; bottom: -38px; width: 196px; transform: rotate(10deg); }
+.o4 { right: 34px; bottom: -36px; width: 202px; color: var(--mint); transform: rotate(-8deg); }
+.o5 { right: 96px; top: 190px; width: 126px; color: var(--butter); transform: rotate(8deg); }
+.o6 { left: 282px; top: -42px; width: 132px; color: var(--lavender); transform: rotate(-16deg); }
+
+.content { position: relative; z-index: 2; width: 100%; height: 100%; }
+.slide-head { position: relative; margin-bottom: 34px; }
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.slide:not(.surface-cream) .eyebrow { color: var(--white); text-shadow: 2px 2px 0 var(--ink); }
+.slide-time {
+  position: absolute;
+  right: 4px;
+  top: 6px;
+  padding: 10px 22px;
+  border: var(--border-thin);
+  border-radius: 999px;
+  background: var(--butter);
+  box-shadow: var(--shadow-small);
+  font-size: 22px;
+  font-weight: 700;
+}
+.slide-no {
+  position: absolute;
+  right: 104px;
+  bottom: 40px;
+  z-index: 3;
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--muted);
+}
+.slide:not(.surface-cream) .slide-no { color: var(--white); text-shadow: 2px 2px 0 var(--ink); }
+
+/* === CARDS, BADGES, LISTS === */
+.card {
+  background: var(--white);
+  border: var(--border);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+  padding: 44px 52px;
+}
+.card-lg { border-radius: 32px; padding: 52px 62px; }
+.card-sm { padding: 28px 34px; border-radius: 22px; box-shadow: var(--shadow-small); }
+.card p { color: var(--ink); }
+.note { font-size: 24px; color: var(--muted); }
+.lede { font-size: 34px; font-weight: 600; max-width: 1320px; }
+.pill-row { display: flex; flex-wrap: wrap; gap: 16px; }
+.pill {
+  display: inline-block;
+  padding: 12px 26px;
+  border: var(--border);
+  border-radius: 999px;
+  background: var(--butter);
+  box-shadow: var(--shadow-small);
+  font-family: var(--font-display);
+  font-size: 23px;
+  letter-spacing: 0;
+}
+.pill.pink { background: var(--soft-pink); }
+.pill.mint { background: var(--mint); }
+.pill.sky { background: var(--sky); }
+.pill.lav { background: var(--lavender); }
+.pill.coral { background: var(--coral); color: var(--white); }
+.bullet-list li { position: relative; padding-left: 44px; margin: 14px 0; font-weight: 600; }
+.bullet-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 13px;
+  width: 22px;
+  height: 22px;
+  border: var(--border-thin);
+  border-radius: 50%;
+  background: var(--butter);
+}
+.bullet-list li:nth-child(2)::before { background: var(--mint); }
+.bullet-list li:nth-child(3)::before { background: var(--sky); }
+.bullet-list li:nth-child(4)::before { background: var(--lavender); }
+
+/* === LAYOUT HELPERS === */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.center-card { width: 1420px; margin: 0 auto; }
+.wide-card { width: 1620px; }
+.stack { display: flex; flex-direction: column; gap: 22px; }
+.row-mid { display: flex; align-items: center; gap: 26px; }
+
+/* === STEP MARKERS === */
+.step-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.step-card { text-align: center; }
+.step-circle {
+  width: 94px;
+  height: 94px;
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
+  border: var(--border);
+  border-radius: 50%;
+  box-shadow: var(--shadow-small);
+  background: var(--coral);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 42px;
+}
+.step-circle.mint { background: var(--mint); color: var(--ink); }
+.step-circle.sky { background: var(--sky); color: var(--ink); }
+.step-circle.lav { background: var(--lavender); color: var(--ink); }
+.step-circle.butter { background: var(--butter); color: var(--ink); }
+
+/* === CODE CARDS === */
+.code-card { background: var(--white); border: var(--border); border-radius: 28px; box-shadow: var(--shadow); padding: 40px 48px; }
+.code-line {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 29px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  font-variant-numeric: tabular-nums;
+}
+.code-line .kw { color: var(--coral); font-weight: 700; }
+.code-line .num { color: #167A6A; font-weight: 700; }
+.code-line .cm { color: var(--muted); }
+
+/* === DIGIT BOARDS FOR ANIMATED DEMOS === */
+.digit-board {
+  position: relative;
+  width: 660px;
+  background: var(--white);
+  border: var(--border);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+  padding: 38px 42px 46px;
+}
+.digit-row {
+  --cols: 4;
+  display: grid;
+  grid-template-columns: 64px repeat(var(--cols), 92px);
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.digit-row.cols-5 { --cols: 5; }
+.row-label { font-family: var(--font-display); font-size: 30px; color: var(--muted); }
+.digit-cell {
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  border: var(--border-thin);
+  border-radius: 18px;
+  background: var(--white);
+  box-shadow: var(--shadow-small);
+  font-family: var(--font-display);
+  font-size: 50px;
+  letter-spacing: 0;
+}
+.digit-cell.ghost { background: #EFEAE0; color: #B9B1A5; }
+.digit-cell.hot { background: var(--butter); }
+.digit-cell.blue { background: var(--sky); }
+.digit-cell.result { border-color: #167A6A; background: var(--mint); opacity: 0; }
+.divider { height: 3px; background: var(--ink); border-radius: 2px; margin: 24px 0; }
+.board-title { font-family: var(--font-display); font-size: 26px; letter-spacing: 0; margin-bottom: 22px; }
+.board-hint { font-size: 22px; color: var(--muted); margin-top: 18px; }
+
+.carry-token, .borrow-token {
+  position: absolute;
+  top: 252px;
+  left: 396px;
+  padding: 10px 16px;
+  border: var(--border-thin);
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: var(--shadow-small);
+  opacity: 0;
+}
+.carry-token { background: var(--coral); color: var(--white); }
+.borrow-token { background: var(--lavender); color: var(--ink); }
+.cols-5 ~ .carry-token, .cols-5 ~ .borrow-token { left: 504px; }
+.digit-board.has-5 .carry-token, .digit-board.has-5 .borrow-token { left: 504px; }
+
+/* === QUIZ === */
+.quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.option {
+  border: var(--border-thin);
+  border-radius: 20px;
+  background: var(--white);
+  box-shadow: var(--shadow-small);
+  padding: 20px 24px;
+  font-size: 26px;
+  font-weight: 600;
+}
+.answer {
+  margin-top: 24px;
+  padding: 24px 30px;
+  border: var(--border);
+  border-radius: 22px;
+  background: var(--mint);
+  box-shadow: var(--shadow-small);
+  font-size: 28px;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateY(16px) scale(.96);
+  transition: opacity .45s var(--ease-bounce), transform .45s var(--ease-bounce);
+}
+.slide.answered .answer { opacity: 1; transform: translateY(0) scale(1); }
+.reveal-btn {
+  margin-top: 26px;
+  padding: 14px 28px;
+  border: var(--border);
+  border-radius: 999px;
+  background: var(--butter);
+  box-shadow: var(--shadow-small);
+  font-family: var(--font-display);
+  font-size: 23px;
+  cursor: pointer;
+}
+.reveal-btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+
+/* === ACCUMULATOR === */
+.acc-step {
+  display: grid;
+  grid-template-columns: 80px 1fr 160px;
+  align-items: center;
+  gap: 24px;
+  border: var(--border-thin);
+  border-radius: 20px;
+  background: var(--white);
+  box-shadow: var(--shadow-small);
+  padding: 22px 28px;
+  font-size: 28px;
+  opacity: 0;
+}
+.acc-step .n { font-family: var(--font-display); font-size: 34px; color: var(--coral); }
+.acc-step .v { font-family: var(--font-display); font-size: 42px; letter-spacing: 0; }
+
+/* === ENTRANCE ANIMATIONS === */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px) scale(.98);
+  transition: opacity .7s var(--ease-out), transform .7s var(--ease-out);
+}
+.slide.visible .reveal, .slide.active .reveal { opacity: 1; transform: translateY(0) scale(1); }
+.reveal.d1 { transition-delay: .08s; }
+.reveal.d2 { transition-delay: .18s; }
+.reveal.d3 { transition-delay: .28s; }
+.reveal.d4 { transition-delay: .38s; }
+.reveal.d5 { transition-delay: .48s; }
+.reveal.d6 { transition-delay: .58s; }
+
+.slide.play .floaty { animation: floaty 3.4s ease-in-out infinite; }
+.slide.play .floaty.two { animation-delay: .6s; }
+.slide.play .floaty.three { animation-delay: 1.1s; }
+@keyframes floaty { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-16px) rotate(4deg); } }
+
+.slide.play .pop-seq > * { animation: pop-in .6s var(--ease-bounce) both; }
+.slide.play .pop-seq > *:nth-child(1) { animation-delay: .1s; }
+.slide.play .pop-seq > *:nth-child(2) { animation-delay: .22s; }
+.slide.play .pop-seq > *:nth-child(3) { animation-delay: .34s; }
+.slide.play .pop-seq > *:nth-child(4) { animation-delay: .46s; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(22px) scale(.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+.slide.play .slide-in-row { animation: slide-in-row .65s var(--ease-out) .25s both; }
+@keyframes slide-in-row { from { opacity: 0; transform: translate(-28px, 18px); } to { opacity: 1; transform: translate(0, 0); } }
+
+.slide.play .digit-cell.d1 { animation: pop-in .5s var(--ease-bounce) .45s both; }
+.slide.play .digit-cell.d2 { animation: pop-in .5s var(--ease-bounce) .55s both; }
+.slide.play .digit-cell.d3 { animation: pop-in .5s var(--ease-bounce) .65s both; }
+.slide.play .digit-cell.d4 { animation: pop-in .5s var(--ease-bounce) .75s both; }
+.slide.play .digit-cell.d5 { animation: pop-in .5s var(--ease-bounce) .85s both; }
+
+.slide.play .result { animation: result-pop .55s var(--ease-bounce) both; }
+.slide.play .result:nth-child(2) { animation-delay: 2.3s; }
+.slide.play .result:nth-child(3) { animation-delay: 2.1s; }
+.slide.play .result:nth-child(4) { animation-delay: 1.9s; }
+.slide.play .result:nth-child(5) { animation-delay: 1.7s; }
+.slide.play .result:nth-child(6) { animation-delay: 1.5s; }
+@keyframes result-pop {
+  0% { opacity: 0; transform: translateY(18px) scale(.86); }
+  70% { opacity: 1; transform: translateY(-6px) scale(1.06); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.slide.play .carry-token.four { animation: carry4 2.4s var(--ease-out) .55s both; }
+.slide.play .borrow-token.four { animation: borrow4 2.4s var(--ease-out) .55s both; }
+.slide.play .carry-token.five { animation: carry5 2.4s var(--ease-out) .55s both; }
+.slide.play .borrow-token.five { animation: borrow5 2.4s var(--ease-out) .55s both; }
+/* 倒序展示：a[0] 在左，所以进位从左（低位）传向右（高位）。 */
+@keyframes carry4 {
+  0% { left: 72px; opacity: 0; transform: translateY(12px) scale(.85); }
+  12% { opacity: 1; transform: translateY(0) scale(1); }
+  30% { left: 72px; }
+  48% { left: 180px; }
+  66% { left: 288px; }
+  84% { left: 396px; }
+  94% { left: 396px; opacity: 1; }
+  100% { left: 396px; opacity: 0; transform: translateY(-10px) scale(.9); }
+}
+@keyframes carry5 {
+  0% { left: 72px; opacity: 0; transform: translateY(12px) scale(.85); }
+  12% { opacity: 1; transform: translateY(0) scale(1); }
+  30% { left: 72px; }
+  55% { left: 180px; }
+  76% { left: 288px; }
+  94% { left: 288px; opacity: 1; }
+  100% { left: 288px; opacity: 0; transform: translateY(-10px) scale(.9); }
+}
+/* 借位相反：从高位（右）传向低位（左）。 */
+@keyframes borrow4 {
+  0% { left: 396px; opacity: 0; transform: translateY(12px) scale(.85); }
+  12% { opacity: 1; transform: translateY(0) scale(1); }
+  30% { left: 396px; }
+  48% { left: 288px; }
+  66% { left: 180px; }
+  84% { left: 72px; }
+  94% { left: 72px; opacity: 1; }
+  100% { left: 72px; opacity: 0; transform: translateY(-10px) scale(.9); }
+}
+@keyframes borrow5 {
+  0% { left: 504px; opacity: 0; transform: translateY(12px) scale(.85); }
+  12% { opacity: 1; transform: translateY(0) scale(1); }
+  30% { left: 504px; }
+  55% { left: 396px; }
+  76% { left: 288px; }
+  94% { left: 288px; opacity: 1; }
+  100% { left: 288px; opacity: 0; transform: translateY(-10px) scale(.9); }
+}
+
+.slide.play .acc-step:nth-of-type(1) { animation: acc-in .6s var(--ease-bounce) .3s both; }
+.slide.play .acc-step:nth-of-type(2) { animation: acc-in .6s var(--ease-bounce) .75s both; }
+.slide.play .acc-step:nth-of-type(3) { animation: acc-in .6s var(--ease-bounce) 1.2s both; }
+@keyframes acc-in { from { opacity: 0; transform: translateX(-28px) scale(.96); } to { opacity: 1; transform: translateX(0) scale(1); } }
+
+.slide.play .stamp { animation: stamp .5s var(--ease-bounce) 1.1s both; }
+@keyframes stamp { from { opacity: 0; transform: scale(1.5) rotate(-10deg); } to { opacity: 1; transform: scale(1) rotate(-6deg); } }
+
+/* === PRESENTATION CHROME OUTSIDE STAGE === */
+.nav-dots { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 1001; display: flex; flex-direction: column; gap: 10px; }
+.nav-dot { width: 13px; height: 13px; border: 2px solid var(--ink); border-radius: 50%; background: var(--white); cursor: pointer; padding: 0; transition: transform .2s, background .2s; }
+.nav-dot.active { background: var(--butter); transform: scale(1.28); }
+.counter-pill {
+  background: var(--white);
+  border: var(--border);
+  border-radius: 999px;
+  padding: 7px 22px;
+  box-shadow: var(--shadow-small);
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+/* === INLINE EDITING === */
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle {
+  position: fixed; top: 16px; left: 16px; z-index: 10001;
+  width: 48px; height: 48px; border: var(--border); border-radius: 50%;
+  background: var(--butter); box-shadow: var(--shadow-small);
+  font-size: 22px; cursor: pointer;
+  opacity: 0; pointer-events: none; transition: opacity .3s ease;
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+body.editing .editable { outline: 2px dashed var(--coral); outline-offset: 4px; border-radius: 6px; }
+body.editing .deck-controls, body.editing .nav-dots { opacity: .35; }
+</style>
+</head>
+<body>
+
+<!-- === SVG ORNAMENT LIBRARY: reusable hand-drawn stickers === -->
+<svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="daisy" viewBox="0 0 200 200">
+    <g fill="#FFFFFF" stroke="#2D2D2D" stroke-width="5">
+      <ellipse cx="100" cy="42" rx="25" ry="42"/>
+      <ellipse cx="158" cy="100" rx="42" ry="25"/>
+      <ellipse cx="100" cy="158" rx="25" ry="42"/>
+      <ellipse cx="42" cy="100" rx="42" ry="25"/>
+      <ellipse cx="142" cy="58" rx="24" ry="39" transform="rotate(45 142 58)"/>
+      <ellipse cx="58" cy="142" rx="24" ry="39" transform="rotate(45 58 142)"/>
+    </g>
+    <circle cx="100" cy="100" r="31" fill="#FDE68A" stroke="#2D2D2D" stroke-width="5"/>
+  </symbol>
+  <symbol id="star" viewBox="0 0 100 100">
+    <path d="M50 5 L62 36 L95 36 L68 55 L78 88 L50 68 L22 88 L32 55 L5 36 L38 36 Z" fill="currentColor" stroke="#2D2D2D" stroke-width="4" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="cloud" viewBox="0 0 220 120">
+    <path d="M35 100 C10 100 5 72 28 64 C24 38 58 24 76 43 C90 16 132 20 140 48 C168 35 194 55 188 80 C215 82 214 108 188 108 Z" fill="#FFFFFF" stroke="#2D2D2D" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M38 84 C58 74 82 86 102 76" fill="none" stroke="#A8D8F0" stroke-width="6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="sun" viewBox="0 0 160 160">
+    <g stroke="#2D2D2D" stroke-width="5" stroke-linecap="round">
+      <path d="M80 8 V28 M80 132 V152 M8 80 H28 M132 80 H152 M29 29 L44 44 M116 116 L131 131 M131 29 L116 44 M44 116 L29 131"/>
+      <circle cx="80" cy="80" r="42" fill="#FDE68A" stroke-width="5"/>
+      <circle cx="66" cy="74" r="4" fill="#2D2D2D" stroke="none"/>
+      <circle cx="94" cy="74" r="4" fill="#2D2D2D" stroke="none"/>
+      <path d="M66 94 Q80 106 94 94" fill="none" stroke-width="5"/>
+    </g>
+  </symbol>
+  <symbol id="rainbow" viewBox="0 0 220 130">
+    <g fill="none" stroke="#2D2D2D" stroke-width="16" stroke-linecap="round">
+      <path d="M18 120 A92 92 0 0 1 202 120"/>
+    </g>
+    <g fill="none" stroke-width="10" stroke-linecap="round">
+      <path d="M26 120 A84 84 0 0 1 194 120" stroke="#F8635F"/>
+      <path d="M40 120 A70 70 0 0 1 180 120" stroke="#FDE68A"/>
+      <path d="M54 120 A56 56 0 0 1 166 120" stroke="#A8E6CF"/>
+      <path d="M68 120 A42 42 0 0 1 152 120" stroke="#A8D8F0"/>
+    </g>
+  </symbol>
+</svg>
+
+<div class="deck-viewport">
+  <main class="deck-stage" id="deckStage">
+
+    <!-- SLIDE 1: TITLE -->
+    <section class="slide surface-turquoise active visible">
+      <div class="content">
+        <p class="eyebrow reveal d1">CSP05-15 · 第 11 章 · 2 小时课堂</p>
+        <h1 class="reveal d2">高精度加减</h1>
+        <p class="lede reveal d3" style="margin-top:34px;color:var(--white);text-shadow:2px 2px 0 var(--ink);">把每一位装进数组，像列竖式一样算大数</p>
+        <div class="pill-row reveal d4" style="margin-top:46px;">
+          <span class="pill">字符串读入</span><span class="pill pink">倒序存储</span><span class="pill mint">进位 / 借位</span>
+        </div>
+        <div class="pill-row reveal d5" style="margin-top:34px;">
+          <span class="pill floaty">9</span><span class="pill sky floaty two">9</span><span class="pill lav floaty three">9</span><span class="pill coral">+ 1 → 1000</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: ROADMAP -->
+    <section class="slide surface-cream">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">课堂地图</p><h2 class="reveal d2">这 120 分钟</h2><span class="slide-time"></span></div>
+        <div class="card wide-card pop-seq reveal d3">
+          <div class="four-col">
+            <div><div class="step-circle">1</div><h3>看懂问题</h3><p class="note">00′–23′<br>为什么普通整数装不下</p></div>
+            <div><div class="step-circle mint">2</div><h3>学会存储</h3><p class="note">23′–41′<br>普通数组与倒序存储</p></div>
+            <div><div class="step-circle sky">3</div><h3>掌握算法</h3><p class="note">41′–89′<br>加法进位、减法借位</p></div>
+            <div><div class="step-circle lav">4</div><h3>动手练习</h3><p class="note">89′–120′<br>三道当堂任务</p></div>
+          </div>
+        </div>
+        <p class="note reveal d4" style="margin-top:28px;">目标：能独立写出“倒序存、逐位算、处理进位/借位、去前导零”的完整流程。</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: WHY HIGH PRECISION -->
+    <section class="slide surface-pink">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">知识回顾</p><h2 class="reveal d2">小书包装不下大象</h2><span class="slide-time"></span></div>
+        <div class="card center-card reveal d3">
+          <div class="two-col">
+            <div>
+              <h3>long long 的小书包</h3>
+              <p style="margin-top:18px;">最大约 <b>9.2×10<sup>18</sup></b></p>
+              <p class="note">大约 19 位十进制整数，再大就溢出。</p>
+            </div>
+            <div>
+              <h3>题目里的大象</h3>
+              <p class="stamp" style="margin-top:18px;font-family:var(--font-display);font-size:40px;color:var(--coral);transform:rotate(-6deg);">99999999999999999999</p>
+              <p class="note">20 个 9，已经超过 long long。</p>
+            </div>
+          </div>
+        </div>
+        <p class="lede reveal d4" style="margin-top:30px;color:var(--white);text-shadow:2px 2px 0 var(--ink);">办法：把每一位拆开存进数组，手动模拟竖式。</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: PAPER COLUMN ADDITION -->
+    <section class="slide surface-butter">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">竖式回顾</p><h2 class="reveal d2">999 + 1 发生了什么？</h2><span class="slide-time"></span></div>
+        <div class="card center-card reveal d3" style="text-align:center;">
+          <div style="font-family:var(--font-display);font-size:68px;line-height:1.25;letter-spacing:.08em;">
+            <div>9 9 9</div>
+            <div>+ &nbsp;&nbsp;&nbsp;1</div>
+            <div style="border-top:4px solid var(--ink);margin:12px 0;width:340px;display:inline-block;"></div>
+            <div style="color:var(--coral);">1 0 0 0</div>
+          </div>
+          <p class="note" style="margin-top:26px;">个位 9+1=10，写 0 进 1；十位、百位继续“连续进位”。</p>
+        </div>
+        <div class="pill-row reveal d4" style="margin-top:26px;justify-content:center;">
+          <span class="pill">个位进 1</span><span class="pill pink">十位进 1</span><span class="pill mint">百位进 1</span><span class="pill coral">多出千位 1</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: PLAIN ARRAY -->
+    <section class="slide surface-mint">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">工具先行</p><h2 class="reveal d2">普通数组：固定长度的大抽屉</h2><span class="slide-time"></span></div>
+        <div class="two-col reveal d3">
+          <div class="card card-lg">
+            <h3>定义时定好格数</h3>
+            <p style="margin-top:20px;">const int MAXN = 1005;</p>
+            <p style="margin-top:6px;">int a[MAXN];</p>
+            <p class="note">一共 1005 格，从 a[0] 到 a[1004]；格数运行时不变。</p>
+          </div>
+          <div class="card card-lg">
+            <h3>用 len 记录有效位数</h3>
+            <p style="margin-top:20px;">len = 5;</p>
+            <p class="note">车有 1005 个座位，今天只坐 5 人；短数高位按 0 处理。</p>
+          </div>
+        </div>
+        <div class="pill-row reveal d4" style="margin-top:30px;justify-content:center;">
+          <span class="pill">int a[MAXN]</span><span class="pill pink">a[i] 访问</span><span class="pill sky">len 有效位</span><span class="pill lav">全局默认 0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: REVERSED STORAGE -->
+    <section class="slide surface-sky">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">大整数存储</p><h2 class="reveal d2">把 12345 倒着放</h2><span class="slide-time"></span></div>
+        <div class="card center-card reveal d3">
+          <div class="row-mid">
+            <div style="font-family:var(--font-display);font-size:64px;">"12345"</div>
+            <div style="font-family:var(--font-display);font-size:44px;color:var(--coral);">→</div>
+            <div class="pop-seq" style="display:flex;gap:14px;">
+              <div class="digit-cell d1">5</div><div class="digit-cell d2">4</div><div class="digit-cell d3">3</div><div class="digit-cell d4">2</div><div class="digit-cell d5">1</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:30px;margin-top:22px;font-size:23px;color:var(--muted);">
+            <span>下标 0</span><span>1</span><span>2</span><span>3</span><span>4</span>
+          </div>
+        </div>
+        <p class="lede reveal d4" style="margin-top:28px;color:var(--white);text-shadow:2px 2px 0 var(--ink);">个位放在 0 号格：从低位算起，进位/借位只看相邻下标。</p>
+        <p class="note reveal d5" style="margin-top:12px;color:var(--white);text-shadow:1px 1px 0 var(--ink);">统一约定：本课件与练习代码都用普通数组，个位放在 a[0]；下标从 0 开始。</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: ADDITION FORMULA -->
+    <section class="slide surface-cream">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">高精度加法</p><h2 class="reveal d2">加法只需要一句话</h2><span class="slide-time"></span></div>
+        <div class="card center-card card-lg pop-seq reveal d3" style="text-align:center;">
+          <p style="font-family:var(--font-display);font-size:54px;line-height:1.7;">s = a[i] + b[i] + carry</p>
+          <p style="font-family:var(--font-display);font-size:46px;line-height:1.7;color:var(--coral);">c[i] = s % 10</p>
+          <p style="font-family:var(--font-display);font-size:46px;line-height:1.7;color:#167A6A;">carry = s / 10</p>
+        </div>
+        <p class="note reveal d4" style="margin-top:28px;">从 i=0 一路往高位走；循环结束后 carry 若不为 0，再补一位。</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: ADDITION CARRY CHAIN -->
+    <section class="slide surface-lavender">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">动画演示 · 进位</p><h2 class="reveal d2">连续进位：999 + 1</h2><span class="slide-time"></span></div>
+        <div class="center-card reveal d3" style="display:flex;justify-content:center;">
+          <div class="digit-board">
+            <div class="board-title">a[0] 在最左 · 低位在前</div>
+            <div class="digit-row">
+              <span class="row-label">a</span><span class="digit-cell d1">9</span><span class="digit-cell d2">9</span><span class="digit-cell d3">9</span><span class="digit-cell d4">0</span>
+            </div>
+            <div class="digit-row slide-in-row">
+              <span class="row-label">b</span><span class="digit-cell hot d1">1</span><span class="digit-cell ghost d2">0</span><span class="digit-cell ghost d3">0</span><span class="digit-cell ghost d4">0</span>
+            </div>
+            <div class="divider"></div>
+            <div class="digit-row">
+              <span class="row-label">c</span><span class="digit-cell result">0</span><span class="digit-cell result">0</span><span class="digit-cell result">0</span><span class="digit-cell result">1</span>
+            </div>
+            <div class="carry-token four">→ 进位 1</div>
+            <p class="board-hint">看橙色“→ 进位 1”从左（个位）一路传到右（高位）。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: ADDITION CODE -->
+    <section class="slide surface-cream">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">代码模板</p><h2 class="reveal d2">高精度加法（数组版）</h2><span class="slide-time"></span></div>
+        <div class="code-card center-card reveal d3">
+          <span class="code-line"><span class="kw">int</span> len = max(la, lb), carry = <span class="num">0</span>;</span>
+          <span class="code-line"><span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; len; i++) {</span>
+          <span class="code-line">&nbsp;&nbsp;<span class="kw">int</span> s = a[i] + b[i] + carry;</span>
+          <span class="code-line">&nbsp;&nbsp;c[i] = s % <span class="num">10</span>;</span>
+          <span class="code-line">&nbsp;&nbsp;carry = s / <span class="num">10</span>;</span>
+          <span class="code-line">}</span>
+          <span class="code-line"><span class="kw">if</span> (carry) c[len++] = carry; <span class="cm">// 最后补位</span></span>
+        </div>
+        <p class="note reveal d4" style="margin-top:24px;">短的那一端越界后按 0 处理；输出结果时再从高位往低位反向打印。</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: SUBTRACTION STEPS -->
+    <section class="slide surface-peach">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">高精度减法</p><h2 class="reveal d2">减法先别急着减</h2><span class="slide-time"></span></div>
+        <div class="step-grid reveal d3">
+          <div class="card step-card"><div class="step-circle">1</div><h3>比大小</h3><p class="note">位数多的大；位数相同从高位比。</p></div>
+          <div class="card step-card"><div class="step-circle mint">2</div><h3>大减小</h3><p class="note">不够减就向高位借 1 当 10。</p></div>
+          <div class="card step-card"><div class="step-circle sky">3</div><h3>去前导零</h3><p class="note">a &lt; b 时，先算 b-a，最后补负号。</p></div>
+        </div>
+        <p class="lede reveal d4" style="margin-top:30px;color:var(--white);text-shadow:2px 2px 0 var(--ink);">口诀：先定谁大，再借位，最后收拾零和符号。</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: SUBTRACTION BORROW CHAIN -->
+    <section class="slide surface-turquoise">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">动画演示 · 借位</p><h2 class="reveal d2">连续借位：1000 - 1</h2><span class="slide-time"></span></div>
+        <div class="center-card reveal d3" style="display:flex;justify-content:center;">
+          <div class="digit-board">
+            <div class="board-title">a[0] 在最左 · 借位从高位传向低位</div>
+            <div class="digit-row">
+              <span class="row-label">a</span><span class="digit-cell d1">0</span><span class="digit-cell d2">0</span><span class="digit-cell d3">0</span><span class="digit-cell hot d4">1</span>
+            </div>
+            <div class="digit-row slide-in-row">
+              <span class="row-label">b</span><span class="digit-cell blue d1">1</span><span class="digit-cell ghost d2">0</span><span class="digit-cell ghost d3">0</span><span class="digit-cell ghost d4">0</span>
+            </div>
+            <div class="divider"></div>
+            <div class="digit-row">
+              <span class="row-label">c</span><span class="digit-cell result">9</span><span class="digit-cell result">9</span><span class="digit-cell result">9</span><span class="digit-cell result">0</span>
+            </div>
+            <div class="borrow-token four">借 1 ←</div>
+            <p class="board-hint">看紫色“借 1”从右（高位）一路传到左（个位）；最高位被借走后变成 0，要去掉。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: SUBTRACTION CODE -->
+    <section class="slide surface-cream">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">代码模板</p><h2 class="reveal d2">高精度减法（数组版）</h2><span class="slide-time"></span></div>
+        <div class="code-card center-card reveal d3">
+          <span class="code-line"><span class="kw">int</span> borrow = <span class="num">0</span>;</span>
+          <span class="code-line"><span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; len; i++) {</span>
+          <span class="code-line">&nbsp;&nbsp;<span class="kw">int</span> d = a[i] - b[i] - borrow;</span>
+          <span class="code-line">&nbsp;&nbsp;<span class="kw">if</span> (d &lt; <span class="num">0</span>) { d += <span class="num">10</span>; borrow = <span class="num">1</span>; }</span>
+          <span class="code-line">&nbsp;&nbsp;<span class="kw">else</span> borrow = <span class="num">0</span>;</span>
+          <span class="code-line">&nbsp;&nbsp;c[i] = d;</span>
+          <span class="code-line">}</span>
+          <span class="code-line"><span class="kw">while</span> (len &gt; <span class="num">1</span> &amp;&amp; c[len-<span class="num">1</span>] == <span class="num">0</span>) len--;</span>
+        </div>
+        <p class="note reveal d4" style="margin-top:20px;">比较大小要逐位比，不能只看长度；调用前先保证 a ≥ b。</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: EDGE CASES -->
+    <section class="slide surface-butter">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">易错点</p><h2 class="reveal d2">三个容易翻车的地方</h2><span class="slide-time"></span></div>
+        <div class="three-col reveal d3">
+          <div class="card"><div class="step-circle">0</div><h3>前导零</h3><p class="note">000999 → 999；但结果本来就是 0 时，要留一个 0。</p></div>
+          <div class="card"><div class="step-circle mint">−</div><h3>负号</h3><p class="note">小减大不要硬减，先换成“大-小”，输出前补 −。</p></div>
+          <div class="card"><div class="step-circle sky">↔</div><h3>长度对齐</h3><p class="note">短位当 0，循环到 max(len)；别忘了最后一位进位。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: QUIZ 1 -->
+    <section class="slide surface-sky">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">GESP 抢答 ①</p><h2 class="reveal d2">为什么要倒序存？</h2><span class="slide-time"></span></div>
+        <div class="card center-card reveal d3">
+          <div class="quiz-options">
+            <div class="option">A · 倒序便于输出</div>
+            <div class="option">B · 从低位运算，进位/借位只看相邻下标</div>
+            <div class="option">C · 方便与其他数组对齐</div>
+            <div class="option">D · 节省存储空间</div>
+          </div>
+          <div class="answer">答案：B。低位在前，才不用处理长度不同带来的下标错位。</div>
+          <button class="reveal-btn" data-answer>揭晓答案</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 15: QUIZ 2 -->
+    <section class="slide surface-pink">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">GESP 抢答 ②</p><h2 class="reveal d2">两道判断，一眼辨错</h2><span class="slide-time"></span></div>
+        <div class="card center-card reveal d3">
+          <p style="font-weight:700;">① a &lt; b 时，直接小减大也可以。（ &nbsp; ）</p>
+          <div class="answer">× 应先算 b-a，最后补负号。</div>
+          <button class="reveal-btn" data-answer>揭晓①</button>
+          <p style="font-weight:700;margin-top:30px;">② 普通数组的长度在运行时可以自动增长。（ &nbsp; ）</p>
+          <div class="answer">× 定义 int a[MAXN] 后长度固定，用 len 记录实际位数。</div>
+          <button class="reveal-btn" data-answer>揭晓②</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 16: PRACTICE MAP -->
+    <section class="slide surface-cream">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">课堂练习</p><h2 class="reveal d2">2 小时只做这些</h2><span class="slide-time"></span></div>
+        <div class="card wide-card reveal d3">
+          <div class="three-col">
+            <div><div class="step-circle">必做</div><h3>核心模板</h3><ul class="bullet-list"><li>C906B1 大数加法</li><li>C906B3 大数减法</li><li>S0515C2 超级累加器</li></ul></div>
+            <div><div class="step-circle mint">选做</div><h3>有余力再上</h3><ul class="bullet-list"><li>S0515C7 数字天梯</li><li>S0515A6 抽 3 道客观题</li></ul></div>
+            <div><div class="step-circle sky">课后</div><h3>下一课时</h3><ul class="bullet-list"><li>C3 找零 / C5 回文</li><li>C6 兔子数列 / P1、P2 数组操作</li></ul></div>
+          </div>
+        </div>
+        <p class="note reveal d4" style="margin-top:24px;">练习库按 3 课时设计；本节课做不完很正常，先把模板写熟。</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 17: PRACTICE 1 -->
+    <section class="slide surface-mint">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">当堂任务 ① · 6 分钟</p><h2 class="reveal d2">12345 + 2023</h2><span class="slide-time"></span></div>
+        <div class="card center-card reveal d3" style="display:flex;justify-content:center;">
+          <div class="digit-board has-5" style="box-shadow:none;border:none;background:transparent;padding:0;">
+            <div class="board-title">a[0] 在最左：2023 对齐到低位</div>
+            <div class="digit-row cols-5">
+              <span class="row-label">a</span><span class="digit-cell d1">5</span><span class="digit-cell d2">4</span><span class="digit-cell d3">3</span><span class="digit-cell d4">2</span><span class="digit-cell d5">1</span>
+            </div>
+            <div class="digit-row cols-5 slide-in-row">
+              <span class="row-label">b</span><span class="digit-cell hot d1">3</span><span class="digit-cell hot d2">2</span><span class="digit-cell ghost d3">0</span><span class="digit-cell hot d4">2</span><span class="digit-cell ghost d5">0</span>
+            </div>
+            <div class="divider"></div>
+            <div class="digit-row cols-5">
+              <span class="row-label">c</span><span class="digit-cell result">8</span><span class="digit-cell result">6</span><span class="digit-cell result">3</span><span class="digit-cell result">4</span><span class="digit-cell result">1</span>
+            </div>
+            <p class="board-hint">左→右是 a[0]→a[4]；反向打印才是 14368。</p>
+          </div>
+        </div>
+        <p class="note reveal d4" style="margin-top:18px;">关键行：x = a[i] + b[i] + carry；carry = x / 10。</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 18: PRACTICE 2 -->
+    <section class="slide surface-lavender">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">当堂任务 ② · 6 分钟</p><h2 class="reveal d2">12345 - 678</h2><span class="slide-time"></span></div>
+        <div class="center-card reveal d3" style="display:flex;justify-content:center;">
+          <div class="digit-board has-5">
+            <div class="board-title">a[0] 在最左：不够减就借 1</div>
+            <div class="digit-row cols-5">
+              <span class="row-label">a</span><span class="digit-cell d1">5</span><span class="digit-cell d2">4</span><span class="digit-cell d3">3</span><span class="digit-cell d4">2</span><span class="digit-cell d5">1</span>
+            </div>
+            <div class="digit-row cols-5 slide-in-row">
+              <span class="row-label">b</span><span class="digit-cell blue d1">8</span><span class="digit-cell blue d2">7</span><span class="digit-cell blue d3">6</span><span class="digit-cell ghost d4">0</span><span class="digit-cell ghost d5">0</span>
+            </div>
+            <div class="divider"></div>
+            <div class="digit-row cols-5">
+              <span class="row-label">c</span><span class="digit-cell result">7</span><span class="digit-cell result">6</span><span class="digit-cell result">6</span><span class="digit-cell result">1</span><span class="digit-cell result">1</span>
+            </div>
+            <div class="borrow-token five">借 1 ←</div>
+            <p class="board-hint">左→右是 a[0]→a[4]：15-8=7、13-7=6、12-6=6，反向打印为 11667。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 19: PRACTICE 3 -->
+    <section class="slide surface-peach">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">当堂任务 ③ · 5 分钟</p><h2 class="reveal d2">超级累加器</h2><span class="slide-time"></span></div>
+        <div class="card center-card reveal d3">
+          <div class="stack">
+            <div class="acc-step"><span class="n">1</span><span>读入 123，sum = 123</span><span class="v">123</span></div>
+            <div class="acc-step"><span class="n">2</span><span>读入 45，sum = 123 + 45</span><span class="v">168</span></div>
+            <div class="acc-step"><span class="n">3</span><span>读入 6789，sum = 168 + 6789</span><span class="v">6957</span></div>
+          </div>
+        </div>
+        <p class="note reveal d4" style="margin-top:24px;">每读入一个新数，就复用同一套加法模板；别忘了每次清空临时数组。</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 20: CLOSING -->
+    <section class="slide surface-turquoise">
+      <div class="content">
+        <div class="slide-head"><p class="eyebrow reveal d1">课堂小结</p><h2 class="reveal d2">带走这三句话</h2><span class="slide-time"></span></div>
+        <div class="card center-card card-lg reveal d3">
+          <ul class="bullet-list">
+            <li>大数拆位存：<b>字符串读入，个位放在下标 0</b>。</li>
+            <li>加法：逐位求和，<b>c[i]=s%10，carry=s/10</b>，末尾补位。</li>
+            <li>减法：先比大小，不够减借 1 当 10，最后去前导零、补负号。</li>
+          </ul>
+        </div>
+        <p class="lede reveal d4" style="margin-top:32px;color:var(--white);text-shadow:2px 2px 0 var(--ink);">下节课挑战高精度乘法：100! 有 158 位，也能精确算出来。</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- === CHROME: NAV DOTS, COUNTER, INLINE EDIT CONTROLS === -->
+<nav class="nav-dots" id="navDots" aria-label="幻灯片导航"></nav>
+<div class="deck-controls"><div class="counter-pill" id="counter" aria-live="polite">01 / 20</div></div>
+<div class="edit-hotzone" id="editHotzone" title="编辑模式"></div>
+<button class="edit-toggle" id="editToggle" title="编辑模式（E）">✏️</button>
+
+<script>
+/* === STAGE SCALER + SLIDE PRESENTATION CONTROLLER === */
+class SlidePresentation {
+  constructor() {
+    this.slides = [...document.querySelectorAll('.slide')];
+    this.stage = document.getElementById('deckStage');
+    this.counter = document.getElementById('counter');
+    this.nav = document.getElementById('navDots');
+    this.current = 0;
+    this.timings = [3,5,8,7,8,10,6,10,6,6,10,6,4,3,3,5,6,6,5,3];
+    this.setupChrome();
+    this.setupStageScale();
+    this.setupKeyboard();
+    this.setupTouch();
+    this.setupWheel();
+    this.setupAnswers();
+    this.showSlide(0);
+  }
+
+  /* Inject 5 hand-drawn ornaments and real deck chrome into every slide. */
+  setupChrome() {
+    const variants = [
+      ['daisy','star','cloud','daisy','sun'],
+      ['sun','star','daisy','rainbow','star'],
+      ['cloud','daisy','star','daisy','rainbow'],
+      ['daisy','rainbow','sun','star','cloud']
+    ];
+    this.slides.forEach((slide, i) => {
+      const layer = document.createElement('div');
+      layer.className = 'decor-layer';
+      const set = variants[i % variants.length];
+      layer.innerHTML = set.map((name, j) => {
+        const cls = ['o1','o2','o3','o4','o5'][j];
+        const color = ['','style="color:var(--soft-pink)"','','style="color:var(--mint)"','style="color:var(--butter)"'][j];
+        return `<svg class="orn ${cls}" ${color} aria-hidden="true"><use href="#${name}"></use></svg>`;
+      }).join('');
+      slide.prepend(layer);
+
+      const no = document.createElement('div');
+      no.className = 'slide-no';
+      no.textContent = `${String(i + 1).padStart(2, '0')} / ${String(this.slides.length).padStart(2, '0')}`;
+      slide.appendChild(no);
+
+      const time = slide.querySelector('.slide-time');
+      if (time && this.timings[i]) time.textContent = `${this.timings[i]} 分钟`;
+
+      const dot = document.createElement('button');
+      dot.className = 'nav-dot';
+      dot.setAttribute('aria-label', `跳到第 ${i + 1} 页`);
+      dot.addEventListener('click', () => this.showSlide(i));
+      this.nav.appendChild(dot);
+    });
+  }
+
+  setupStageScale() {
+    const fit = () => {
+      const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      const x = (window.innerWidth - 1920 * factor) / 2;
+      const y = (window.innerHeight - 1080 * factor) / 2;
+      this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+    };
+    fit();
+    window.addEventListener('resize', fit);
+  }
+
+  showSlide(index) {
+    this.current = Math.max(0, Math.min(index, this.slides.length - 1));
+    this.slides.forEach((slide, i) => {
+      const on = i === this.current;
+      slide.classList.toggle('active', on);
+      slide.classList.toggle('visible', on);
+      slide.classList.remove('play');
+      if (on) {
+        void slide.offsetWidth;
+        slide.classList.add('play');
+      }
+    });
+    this.counter.textContent = `${String(this.current + 1).padStart(2,'0')} / ${String(this.slides.length).padStart(2,'0')}`;
+    [...this.nav.children].forEach((dot, i) => dot.classList.toggle('active', i === this.current));
+  }
+
+  next() { this.showSlide(this.current + 1); }
+  prev() { this.showSlide(this.current - 1); }
+
+  setupKeyboard() {
+    document.addEventListener('keydown', (e) => {
+      if (document.body.classList.contains('editing') && e.target.isContentEditable) return;
+      if (['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)) { e.preventDefault(); this.next(); }
+      else if (['ArrowLeft','ArrowUp','PageUp'].includes(e.key)) { e.preventDefault(); this.prev(); }
+      else if (e.key === 'Home') { e.preventDefault(); this.showSlide(0); }
+      else if (e.key === 'End') { e.preventDefault(); this.showSlide(this.slides.length - 1); }
+    });
+  }
+
+  setupTouch() {
+    let x = 0, y = 0;
+    window.addEventListener('touchstart', (e) => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+    window.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x;
+      const dy = e.changedTouches[0].clientY - y;
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? this.next() : this.prev();
+    }, { passive: true });
+  }
+
+  setupWheel() {
+    let locked = false;
+    window.addEventListener('wheel', (e) => {
+      if (locked || Math.abs(e.deltaY) < 24) return;
+      locked = true;
+      e.deltaY > 0 ? this.next() : this.prev();
+      setTimeout(() => { locked = false; }, 650);
+    }, { passive: true });
+  }
+
+  setupAnswers() {
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-answer]');
+      if (!btn) return;
+      const slide = btn.closest('.slide');
+      const on = slide.classList.toggle('answered');
+      btn.textContent = on ? '收起答案' : (btn.textContent.includes('①') ? '揭晓①' : btn.textContent.includes('②') ? '揭晓②' : '揭晓答案');
+    });
+  }
+}
+
+/* === INLINE EDITOR: hover toggle, E key, localStorage, export === */
+class InlineEditor {
+  constructor(deck) {
+    this.deck = deck;
+    this.key = 'csp05-15-deck-array-edits-v1';
+    this.toggle = document.getElementById('editToggle');
+    this.hotzone = document.getElementById('editHotzone');
+    this.hideTimer = null;
+    this.isActive = false;
+    this.prepareEditable();
+    this.restore();
+    this.bind();
+  }
+
+  prepareEditable() {
+    this.deck.slides.forEach((slide, si) => {
+      slide.querySelectorAll('h1,h2,h3,p,li,.option,.answer,.pill,.row-label,.board-title,.board-hint,.code-line,.step-circle').forEach((el, ei) => {
+        if (el.closest('.decor-layer')) return;
+        el.dataset.editId = `${si}-${ei}`;
+        el.classList.add('editable');
+      });
+    });
+  }
+
+  restore() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(this.key) || '{}'); } catch (e) { saved = {}; }
+    document.querySelectorAll('.editable').forEach((el) => {
+      const val = saved[el.dataset.editId];
+      if (val != null) el.textContent = val;
+    });
+  }
+
+  bind() {
+    this.toggle.addEventListener('click', () => this.toggleMode());
+    this.hotzone.addEventListener('click', () => this.toggleMode());
+    this.hotzone.addEventListener('mouseenter', () => { clearTimeout(this.hideTimer); this.toggle.classList.add('show'); });
+    this.hotzone.addEventListener('mouseleave', () => {
+      this.hideTimer = setTimeout(() => { if (!this.isActive) this.toggle.classList.remove('show'); }, 400);
+    });
+    this.toggle.addEventListener('mouseenter', () => clearTimeout(this.hideTimer));
+    this.toggle.addEventListener('mouseleave', () => {
+      this.hideTimer = setTimeout(() => { if (!this.isActive) this.toggle.classList.remove('show'); }, 400);
+    });
+    document.addEventListener('keydown', (e) => {
+      if ((e.key === 'e' || e.key === 'E') && !e.target.isContentEditable && !e.metaKey && !e.ctrlKey) this.toggleMode();
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); this.save(); this.download(); }
+    });
+  }
+
+  toggleMode() {
+    this.isActive = !this.isActive;
+    document.body.classList.toggle('editing', this.isActive);
+    this.toggle.classList.toggle('active', this.isActive);
+    document.querySelectorAll('.editable').forEach((el) => {
+      el.contentEditable = this.isActive ? 'true' : 'false';
+      el.spellcheck = false;
+    });
+    if (!this.isActive) this.save();
+  }
+
+  save() {
+    const data = {};
+    document.querySelectorAll('.editable').forEach((el) => { data[el.dataset.editId] = el.textContent; });
+    localStorage.setItem(this.key, JSON.stringify(data));
+  }
+
+  download() {
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelectorAll('.edit-hotzone,.edit-toggle').forEach((n) => n.remove());
+    clone.querySelectorAll('[contenteditable]').forEach((n) => n.removeAttribute('contenteditable'));
+    clone.body.classList.remove('editing');
+    const slides = clone.querySelectorAll('.slide');
+    slides.forEach((s, i) => { s.classList.toggle('active', i === 0); s.classList.toggle('visible', i === 0); s.classList.remove('play', 'answered'); });
+    const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'CSP05-15_高精度加减_动画课件.html';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+}
+
+/* === BOOT === */
+const deck = new SlidePresentation();
+window.deck = deck;
+window.inlineEditor = new InlineEditor(deck);
+</script>
+</body>
+</html>

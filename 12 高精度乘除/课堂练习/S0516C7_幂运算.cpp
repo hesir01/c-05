@@ -13,7 +13,7 @@ using namespace std;
 const int MAXD = 600;  // 9^500 约 477 位，开 600 足够
 int num[MAXD];         // 逆序存储：num[0] 是个位
 int len = 1;           // 当前位数
-
+// 程序的入口
 int main() {
     int a, b;
     cin >> a >> b;

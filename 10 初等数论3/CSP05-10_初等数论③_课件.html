@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>初等数论 ③ · CSP05 课件</title>
+
+<!-- Fonts: Google Fonts，全部在浏览器加载，无本地依赖 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+
+<style>
+/* === THEME TOKENS === */
+:root{
+  --stage-bg:#0f1815;
+  --slide-bg:#0f1815;
+  --chalk:#f3ead7;
+  --muted:#a9b7ad;
+  --amber:#ffc86b;
+  --mint:#78d7b2;
+  --coral:#ff7864;
+  --line:rgba(243,234,215,.18);
+  --panel:rgba(243,234,215,.045);
+  --ease-out-expo:cubic-bezier(.16,1,.3,1);
+}
+
+/* === MANDATORY FIXED-STAGE BASE (viewport-base.css, in full) === */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* === GLOBAL STAGE ATMOSPHERE === */
+/* 每一页共用的黑板呼吸感：径向光 + 斜向粉笔纹理 + 左侧章节脊 */
+*{box-sizing:border-box}
+.slide::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 78% 38%,rgba(120,215,178,.10),transparent 36%),
+    radial-gradient(circle at 12% 88%,rgba(255,200,107,.08),transparent 34%),
+    repeating-linear-gradient(135deg,rgba(243,234,215,.022) 0 2px,transparent 2px 9px);
+  pointer-events:none;
+}
+.slide::after{
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:2px;
+  background:linear-gradient(90deg,var(--amber),var(--mint) 42%,transparent 78%);
+  opacity:.85;
+}
+.spine{position:absolute;left:92px;top:0;bottom:0;width:1px;background:var(--line)}
+.spine b{
+  position:absolute;top:88px;left:-16px;
+  width:33px;height:33px;border-radius:50%;
+  background:var(--amber);color:#101915;
+  font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.kicker{
+  position:absolute;left:158px;top:96px;
+  font-family:'IBM Plex Mono',monospace;font-size:21px;
+  letter-spacing:5px;color:var(--mint);text-transform:uppercase;
+}
+.slide-title{
+  position:absolute;left:150px;top:190px;width:1280px;margin:0;
+  font-family:'Fraunces','Noto Serif SC',serif;
+  font-weight:900;font-size:72px;line-height:1.16;letter-spacing:-2px;
+  color:var(--chalk);
+}
+.slide-title.compact{font-size:62px;letter-spacing:-1px}
+.slide-title em{font-style:normal;color:var(--amber)}
+.slide-title code{font-family:'IBM Plex Mono',monospace;font-size:.72em;font-weight:500;letter-spacing:0;color:var(--amber)}
+.lead{
+  position:absolute;left:158px;top:334px;width:1180px;margin:0;
+  font-family:'Noto Sans SC',sans-serif;font-size:33px;line-height:1.62;
+  color:#cbd4cc;
+}
+.note{
+  position:absolute;left:158px;bottom:88px;
+  font-family:'IBM Plex Mono',monospace;font-size:22px;
+  color:#8ca094;letter-spacing:1px;
+}
+.tag{
+  display:inline-block;
+  font-family:'IBM Plex Mono',monospace;font-size:19px;
+  color:var(--amber);border:1px solid rgba(255,200,107,.42);
+  border-radius:999px;padding:6px 16px;background:rgba(255,200,107,.06);
+}
+.formula{
+  font-family:'IBM Plex Mono','Noto Sans SC',monospace;
+  font-size:50px;line-height:1.35;color:var(--chalk);letter-spacing:1px;
+}
+.formula b{color:var(--coral);font-weight:700}
+.formula i{font-style:normal;color:var(--mint)}
+.formula-card{
+  position:absolute;left:158px;top:520px;width:1160px;
+  padding:36px 44px;border:1px solid var(--line);border-left:4px solid var(--amber);
+  background:var(--panel);border-radius:4px;
+}
+.formula-card.compact{top:486px;padding:30px 40px}
+.formula-card .formula{font-size:46px}
+.examples{
+  position:absolute;left:158px;top:520px;width:1160px;
+  font-family:'IBM Plex Mono','Noto Sans SC',monospace;
+  font-size:40px;line-height:1.85;color:var(--chalk);
+}
+.examples .ok{color:var(--mint)}
+.examples .no{color:var(--coral)}
+.mini-code{
+  font-family:'IBM Plex Mono',monospace;font-size:24px;line-height:1.72;
+  color:#d8e1d8;white-space:pre-wrap;
+}
+.mini-code .c{color:var(--mint)}
+.mini-code .a{color:var(--amber)}
+
+/* === RIGHT RAIL / PRIME FINGERPRINT === */
+/* 风格 C 的核心图形：右侧“质数指纹”竖轨，可在任意内容页复用 */
+.rail{
+  position:absolute;right:142px;top:210px;width:432px;height:660px;
+  border-left:1px solid var(--line);padding-left:52px;
+  display:flex;flex-direction:column;justify-content:center;gap:18px;
+}
+.rail .rail-label{
+  font-family:'IBM Plex Mono',monospace;font-size:19px;
+  letter-spacing:4px;color:var(--muted);margin-bottom:8px;
+}
+.tile{
+  position:relative;min-height:104px;
+  border:1px solid var(--line);border-radius:8px;background:var(--panel);
+  display:flex;align-items:center;padding:0 28px;overflow:hidden;
+  font-family:'Fraunces','Noto Serif SC',serif;font-weight:900;font-size:58px;
+  color:var(--chalk);
+}
+.tile::after{
+  content:"";position:absolute;right:-34px;top:-34px;
+  width:140px;height:140px;border:1px solid var(--line);border-radius:50%;
+}
+.tile small{
+  font-family:'IBM Plex Mono',monospace;font-size:21px;
+  color:var(--amber);margin-left:auto;margin-right:10px;z-index:1;
+}
+.tile.mint small{color:var(--mint)}
+.tile.coral small{color:var(--coral)}
+.rail-line{
+  font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:27px;
+  color:var(--chalk);line-height:1.65;
+}
+.rail-line b{color:var(--amber)}
+
+/* === ANSWER REVEAL === */
+/* 答案默认隐藏，按 A 或点“答案”按钮出现；打印时强制出现 */
+.answer-card{
+  position:absolute;left:158px;top:700px;width:1160px;
+  padding:26px 38px;border:1px solid rgba(255,200,107,.42);
+  border-left:4px solid var(--amber);border-radius:4px;
+  background:rgba(255,200,107,.06);
+  visibility:hidden;opacity:0;transform:translateY(16px);
+  transition:opacity .5s var(--ease-out-expo),transform .5s var(--ease-out-expo),visibility .5s;
+}
+body.answers .answer-card{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+.answer-label{
+  font-family:'IBM Plex Mono',monospace;font-size:18px;letter-spacing:4px;
+  color:var(--amber);margin-bottom:8px;
+}
+.answer-main{
+  font-family:'IBM Plex Mono','Noto Sans SC',monospace;
+  font-size:42px;line-height:1.4;color:var(--chalk);font-weight:700;
+}
+.answer-sub{
+  font-family:'Noto Sans SC',sans-serif;font-size:24px;color:var(--muted);
+  margin-top:8px;line-height:1.5;
+}
+
+/* === CARDS / ROUTE / TOOLS === */
+.route-grid{
+  position:absolute;left:158px;top:430px;width:1320px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:26px;
+}
+.route-item{
+  min-height:286px;padding:34px 32px;border:1px solid var(--line);
+  border-radius:8px;background:var(--panel);
+}
+.route-item .idx{
+  font-family:'IBM Plex Mono',monospace;font-size:22px;color:var(--amber);
+}
+.route-item h4{
+  margin:22px 0 14px;font-family:'Fraunces','Noto Serif SC',serif;
+  font-size:38px;color:var(--chalk);font-weight:900;
+}
+.route-item p{
+  margin:0;font-family:'Noto Sans SC',sans-serif;font-size:25px;
+  line-height:1.6;color:#bcc8bd;
+}
+.tool-grid{
+  position:absolute;left:158px;top:448px;width:1320px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:26px;
+}
+.tool{
+  min-height:250px;padding:30px;border:1px solid var(--line);
+  border-radius:8px;background:var(--panel);
+}
+.tool h4{
+  margin:0 0 18px;font-family:'IBM Plex Mono',monospace;
+  font-size:25px;color:var(--mint);letter-spacing:2px;
+}
+.tool p{
+  margin:0;font-family:'Noto Sans SC',sans-serif;font-size:25px;
+  line-height:1.55;color:var(--chalk);
+}
+.tool code{
+  display:block;margin-top:16px;font-family:'IBM Plex Mono',monospace;
+  font-size:22px;color:var(--amber);
+}
+.section-number{
+  position:absolute;left:128px;top:214px;
+  font-family:'Fraunces',serif;font-weight:900;font-size:320px;
+  line-height:1;color:rgba(243,234,215,.10);
+}
+.section-title{
+  position:absolute;left:168px;top:456px;margin:0;
+  font-family:'Fraunces','Noto Serif SC',serif;font-weight:900;
+  font-size:108px;color:var(--chalk);letter-spacing:-4px;
+}
+.section-sub{
+  position:absolute;left:172px;top:626px;
+  font-family:'Noto Sans SC',sans-serif;font-size:36px;color:#cbd4cc;
+}
+.section-tags{
+  position:absolute;left:172px;top:724px;display:flex;gap:16px;
+}
+
+/* === TITLE SLIDE === */
+/* 标题页保持预览 style-c 的原始版式与节奏 */
+.title-slide h1{
+  position:absolute;left:150px;top:246px;width:1000px;margin:0;
+  font-family:'Fraunces','Noto Serif SC',serif;font-weight:900;
+  font-size:132px;line-height:1.04;color:var(--chalk);letter-spacing:-4px;
+}
+.title-slide h1 em{font-style:normal;color:var(--amber)}
+.title-slide .sub{
+  position:absolute;left:158px;top:552px;width:940px;
+  font-family:'Noto Sans SC',sans-serif;font-size:34px;line-height:1.65;
+  color:#cbd4cc;
+}
+.title-formula{
+  position:absolute;left:158px;top:724px;
+}
+
+/* === ENTRANCE MOTION === */
+/* 编辑/动画：所有元素由 .visible 统一触发，上面 d1–d6 控制错峰 */
+.reveal{
+  opacity:0;transform:translateY(26px);
+  transition:opacity .9s var(--ease-out-expo),transform .9s var(--ease-out-expo);
+}
+.slide.visible .reveal{opacity:1;transform:none}
+.d1{transition-delay:.05s}.d2{transition-delay:.18s}.d3{transition-delay:.34s}
+.d4{transition-delay:.50s}.d5{transition-delay:.66s}.d6{transition-delay:.82s}
+.rail .tile:nth-child(3){transition-delay:.58s}
+.rail .tile:nth-child(4){transition-delay:.70s}
+.rail .tile:nth-child(5){transition-delay:.82s}
+
+/* === OUTSIDE-STAGE CONTROLS === */
+/* 控制条在 1920×1080 舞台之外，不参与幻灯片排版 */
+.deck-controls{
+  display:flex;align-items:center;gap:12px;
+  padding:8px 12px;border:1px solid var(--line);border-radius:999px;
+  background:rgba(15,24,21,.86);backdrop-filter:blur(8px);
+  font-family:'IBM Plex Mono',monospace;
+}
+.deck-controls button{
+  width:44px;height:44px;border:1px solid var(--line);border-radius:50%;
+  background:transparent;color:var(--chalk);font-size:20px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.deck-controls button:hover{border-color:var(--amber);color:var(--amber)}
+.deck-controls .wide{width:auto;padding:0 20px;border-radius:999px;font-size:16px}
+.counter{min-width:112px;text-align:center;font-size:17px;color:var(--muted)}
+.progress{position:fixed;left:0;top:0;height:3px;width:100%;background:#1c2924;z-index:1001}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--mint));transition:width .35s var(--ease-out-expo)}
+.hint{
+  position:fixed;left:28px;bottom:24px;z-index:1000;
+  font-family:'IBM Plex Mono',monospace;font-size:14px;color:#75877b;
+}
+.toast{
+  position:fixed;right:28px;bottom:24px;z-index:1002;
+  font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--amber);
+  opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:none}
+
+/* 小屏只收起舞台外的控制条，不改动 1920×1080 幻灯片内部排版 */
+@media (max-width:700px){
+  .hint{display:none}
+  .deck-controls{transform:translateX(-50%) scale(.78);transform-origin:bottom center;bottom:12px}
+  .toast{right:12px;bottom:84px}
+}
+
+/* === INLINE EDITING AFFORDANCE === */
+/* 不用 CSS ~ 兄弟选择器：JS 负责 hover 400ms 宽限，避免按钮消失 */
+.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000;cursor:pointer}
+.edit-toggle{
+  position:fixed;top:16px;left:16px;z-index:10001;
+  width:48px;height:48px;border-radius:50%;border:1px solid var(--amber);
+  background:#101915;color:var(--amber);font-size:21px;cursor:pointer;
+  opacity:0;pointer-events:none;transition:opacity .3s ease;
+}
+.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto}
+body.editing .edit-toggle{opacity:1;pointer-events:auto}
+body.editing [contenteditable="true"]{outline:1px dashed rgba(255,200,107,.65);outline-offset:6px;border-radius:3px}
+
+/* === PRINT ADJUSTMENTS === */
+/* 打印/导出 PDF 时展示答案，隐藏屏幕交互提示 */
+@media print{
+  body{background:#fff}
+  .answer-card{visibility:visible!important;opacity:1!important;transform:none!important}
+  .progress,.hint,.toast,.edit-hotzone,.edit-toggle{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+  <main class="deck-stage" id="deckStage" aria-label="初等数论③课件">
+
+    <!-- === SLIDE 01 · TITLE === -->
+    <section class="slide title-slide active" id="s01">
+      <div class="spine"><b>10</b></div>
+      <div class="kicker reveal d1">CSP05 · Prime Fingerprint</div>
+      <h1 class="reveal d2">初等数论 <em>③</em></h1>
+      <p class="sub reveal d3">一条质数指纹，串起因数公式与 GESP 真题。</p>
+      <div class="formula title-formula reveal d4">360 = <b>2³</b> × <i>3²</i> × 5 → d = 24</div>
+      <div class="rail reveal d5">
+        <div class="rail-label">FACTOR CODE</div>
+        <div class="tile">2³<small>8</small></div>
+        <div class="tile mint">3²<small>9</small></div>
+        <div class="tile coral">5¹<small>5</small></div>
+      </div>
+      <div class="note reveal d6">6 · 28 · 496 · B-SMOOTH · 有限小数</div>
+    </section>
+
+    <!-- === SLIDE 02 · ROUTE MAP === -->
+    <section class="slide" id="s02">
+      <div class="spine"><b>10</b></div>
+      <div class="kicker reveal d1">ROUTE MAP / 20 页</div>
+      <h2 class="slide-title reveal d2">今天只做一件事：<em>把数拆开</em></h2>
+      <p class="lead reveal d3">从唯一分解出发，先拿两条公式，再回到 10 道课堂真题。</p>
+      <div class="route-grid reveal d4">
+        <div class="route-item"><div class="idx">01 / 工具</div><h4>先看结构</h4><p>36 的因数对，引出“质数指纹”.</p></div>
+        <div class="route-item"><div class="idx">02 / 公式</div><h4>按式计算</h4><p>d(n) 数因数，σ(n) 求因数和。</p></div>
+        <div class="route-item"><div class="idx">03 / 真题</div><h4>回到题目</h4><p>特殊数、判定题、预处理与二分。</p></div>
+      </div>
+      <div class="note reveal d5">目标：看到 n，先想到 n = ∏ pᵢ^aᵢ</div>
+    </section>
+
+    <!-- === SLIDE 03 · TOOLBOX === -->
+    <section class="slide" id="s03">
+      <div class="spine"><b>10</b></div>
+      <div class="kicker reveal d1">WARM UP / 旧知识</div>
+      <h2 class="slide-title reveal d2">三把旧刀，先磨快</h2>
+      <p class="lead reveal d3">分解、筛法、最大公约数——这节课会反复用。</p>
+      <div class="tool-grid reveal d4">
+        <div class="tool"><h4>GCD</h4><p>辗转相除，把两个数磨到最小的公共积木。</p><code>gcd(36,24) = 12</code></div>
+        <div class="tool"><h4>SIEVE</h4><p>埃氏筛从质数出发，划掉它的倍数。</p><code>2, 3, 5, 7, 11 …</code></div>
+        <div class="tool"><h4>SPF</h4><p>筛时记下每个数的最小质因子，后面分解更快。</p><code>spf[60] = 2</code></div>
+      </div>
+      <div class="note reveal d5">今天的新知识，就装在这三把刀的刀柄上。</div>
+    </section>
+
+    <!-- === SLIDE 04 · HOOK 36 === -->
+    <section class="slide" id="s04">
+      <div class="spine"><b>10</b></div>
+      <div class="kicker reveal d1">HOOK / 密码锁</div>
+      <h2 class="slide-title reveal d2">36 有多少种开法？</h2>
+      <p class="lead reveal d3">先枚举因子对：1×36，2×18，3×12，4×9，6×6——一共 9 个因数。</p>
+      <div class="formula-card reveal d4"><div class="formula">d(36) = <b>9</b></div></div>
+      <div class="rail reveal d5">
+        <div class="rail-label">36 = 2² × 3²</div>
+        <div class="tile">2²<small>4</small></div>
+        <div class="tile mint">3²<small>9</small></div>
+        <div class="rail-line">两种积木，<br>却决定了 <b>9</b> 种切法。</div>
+      </div>
+      <div class="note reveal d6">如果 n 很大，还能一对一对数吗？</div>
+    </section>
+
+    <!-- === SLIDE 05 · UNIQUE FACTORIZATION === -->
+    <section class="slide" id="s05">
+      <div class="spine"><b>10</b></div>
+      <div class="kicker reveal d1">NEW CONCEPT / 唯一分解定理</div>
+      <h2 class="slide-title reveal d2">每个整数都有<em>质数指纹</em></h2>
+      <p class="lead reveal d3">不计顺序，分解方式唯一。质数是化学元素，分解式就是分子式。</p>
+      <div class="formula-card reveal d4"><div class="formula">n = p<sub>1</sub><sup>a₁</sup> × p<sub>2</sub><sup>a₂</sup> × … × p<sub>k</sub><sup>aₖ</sup></div></div>
+      <div class="rail reveal d5">
+        <div class="rail-label">360 · FINGERPRINT</div>
+        <div class="tile">2³<small>8</small></div>
+        <div class="tile mint">3²<small>9</small></div>
+        <div class="tile coral">5¹<small>5</small></div>
+      </div>
+      <div class="note reveal d6">指数 = 这种质因子出现的次数；顺序不算，指数才算。</div>
+    </section>
+
+    <!-- === SLIDE 06 · d(n) === -->
+    <section class="slide" id="s06">
+      <div class="spine"><b>10</b></div>
+      <div class="kicker reveal d1">FORMULA 01 / 因数个数</div>
+      <h2 class="slide-title reveal d2">因数个数：<em>指数 + 1</em>，再相乘</h2>
+      <p class="lead reveal d3">pᵢ 可以取 0、1、…、aᵢ 次，共 (aᵢ+1) 种选择；各质因子独立。</p>
+      <div class="formula-card reveal d4"><div class="formula">d(360) = (3+1)(2+1)(1+1) = <b>24</b></div></div>
+      <div class="rail reveal d5">
+        <div class="rail-label">CHOICES</div>
+        <div class="tile">2³<small>4 种</small></div>
+        <div class="tile mint">3²<small>3 种</small></div>
+        <div class="tile coral">5¹<small>2 种</small></div>
+      </div>
+      <div class="note reveal d6">小试：pq 的因数个数 = 2 × 2 = 4。</div>
+    </section>
+
+    <!-- === SLIDE 07 · sigma(n) === -->
+    <section class="slide" id="s07">
+      <div class="spine"><b>10</b></div>
+      <div class="kicker reveal d1">FORMULA 02 / 因数之和</div>
+      <h2 class="slide-title reveal d2">因数和：每条指纹凑一个<em>等比和</em></h2>
+      <p class="lead reveal d3">既然每个质因子的幂可以独立选择，求和也能拆成几段相乘。</p>
+      <div class="formula-card reveal d4"><div class="formula">σ(12) = (1+2+4)(1+3) = <b>28</b></div></div>
+      <div class="rail reveal d5">
+        <div class="rail-label">SIGMA(360)</div>
+        <div class="rail-line"><b>1+2+4+8</b> = 15</div>
+        <div class="rail-line"><b>1+3+9</b> = 13</div>
+        <div class="rail-line"><b>1+5</b> = 6</div>
+        <div class="rail-line">15 × 13 × 6 = <b>1170</b></div>
+      </div>
+      <div class="note reveal d6">验证：1+2+3+4+6+12 = 28 ✓</div>
+    </section>
+
+    <!-- === SLIDE 08 · PERFECT NUMBERS === -->
+    <section class="slide" id="s08">
+      <div class="spine"><b>10</b></div>
+      <div class="kicker reveal d1">SPECIAL / 完全数</div>
+      <h2 class="slide-title reveal d2">完全数：真因数和刚好<em>等于自己</em></h2>
+      <p class="lead reveal d3">用 σ(n) 先求所有因数和，再减去 n 本身。</p>
+      <div class="formula-card reveal d4"><div class="formula">σ(n) − n = <b>n</b></div></div>
+      <div class="examples reveal d5">6 = 1+2+3<br>28 = 1+2+4+7+14</div>
+      <div class="rail reveal d5">
+        <div class="rail-label">PERFECT LIST</div>
+        <div class="tile">6<small>✓</small></div>
+        <div class="tile mint">28<small>✓</small></div>
+        <div class="tile coral">496<small>✓</small></div>
+        <div class="rail-line">8128 也是完全数。</div>
+      </div>
+      <div class="note reveal d6">小悬念：奇数完全数至今没有被发现。</div>
+    </section>
+
+    <!-- === SLIDE 09 · SECTION: 10 PROBLEMS === -->
+    <section class="slide" id="s09">
+      <div class="spine"><b>III</b></div>
+      <div class="kicker reveal d1">PRACTICE / 课堂练习</div>
+      <div class="section-number reveal d2">10</div>
+      <h2 class="section-title reveal d3">真题闯关</h2>
+      <div class="section-sub reveal d4">三种动作：分解 · 判定 · 计数</div>
+      <div class="section-tags reveal d5">
+        <span class="tag">A 公式直取</span>
+        <span class="tag">B 特殊数</span>
+        <span class="tag">C 预处理与二分</span>
+      </div>
+      <div class="note reveal d6">先独立想 30 秒，再按 A 看答案。</div>
+    </section>
+
+    <!-- === SLIDE 10 · S0513A6 OBJECTIVE === -->
+    <section class="slide" id="s10">
+      <div class="spine"><b>01</b></div>
+      <div class="kicker reveal d1">S0513A6 / 客观题</div>
+      <h2 class="slide-title reveal d2">10 连答：知识点大闯关</h2>
+      <p class="lead reveal d3">抢答 10 道题，重点回扣分解格式、不同质因子、因数公式与有限小数。</p>
+      <div class="rail reveal d4">
+        <div class="rail-label">QUICK RECALL</div>
+        <div class="rail-line">d(360) = <b>24</b></div>
+        <div class="rail-line">pq 有 <b>4</b> 个因数</div>
+        <div class="rail-line">28 是 <b>完全数</b></div>
+        <div class="rail-line">1 既不是质数，也不是合数</div>
+      </div>
+      <div class="answer-card reveal d5">
+        <div class="answer-label">ANSWER KEY</div>
+        <div class="answer-main">D  B  D  C  C  B  A  A  A  B</div>
+        <div class="answer-sub">第 1～10 题依次；错一题，就回扣对应公式。</div>
+      </div>
+      <div class="note reveal d6">按 A 显示 / 隐藏所有答案。</div>
+    </section>
+
+    <!-- === SLIDE 11 · FACTORIZATION OUTPUT === -->
+    <section class="slide" id="s11">
+      <div class="spine"><b>02</b></div>
+      <div class="kicker reveal d1">GESP202309C5T3 / 因数分解</div>
+      <h2 class="slide-title reveal d2 compact">把积木按格式摆好：<code>p^cnt</code></h2>
+      <p class="lead reveal d3">试除到 √N；若最后 N &gt; 1，它本身就是一个大质因子。</p>
+      <div class="formula-card compact reveal d4">
+        <div class="mini-code"><span class="c">for</span> (i=2; i*i&lt;=N; i++) 除尽 i；
+<span class="c">if</span> (N&gt;1) 加入 (N, 1)；
+次数为 1 → <span class="a">只写 p</span>，不写 ^1。</div>
+      </div>
+      <div class="rail reveal d5">
+        <div class="rail-label">N = 72</div>
+        <div class="tile">2³<small>3 次</small></div>
+        <div class="tile mint">3¹<small>1 次</small></div>
+        <div class="rail-line">用 " * " 连接，注意空格。</div>
+      </div>
+      <div class="answer-card reveal d6">
+        <div class="answer-label">OUTPUT</div>
+        <div class="answer-main">2^3 * 3</div>
+        <div class="answer-sub">不是 2^3*3，也不是 2^3 * 3^1。</div>
+      </div>
+    </section>
+
+    <!-- === SLIDE 12 · S0513A1 d(n) === -->
+    <section class="slide" id="s12">
+      <div class="spine"><b>03</b></div>
+      <div class="kicker reveal d1">S0513A1 / 求因数个数</div>
+      <h2 class="slide-title reveal d2">每个指数加一，然后相乘</h2>
+      <p class="lead reveal d3">分解 72；把每个 cnt+1 乘进 ans；若剩余大质数，记得再乘 2。</p>
+      <div class="formula-card compact reveal d4"><div class="formula">72 = 2³ × 3² → (3+1)(2+1)</div></div>
+      <div class="rail reveal d5">
+        <div class="rail-label">KEY LINES</div>
+        <div class="mini-code">ans = <span class="a">1</span>;
+ans *= (cnt + 1);
+<span class="c">if</span> (n &gt; 1) ans *= <span class="a">2</span>;
+用 long long。</div>
+      </div>
+      <div class="answer-card reveal d6">
+        <div class="answer-label">OUTPUT</div>
+        <div class="answer-main">12</div>
+        <div class="answer-sub">4 × 3 = 12，别把 ans 初始化成 0。</div>
+      </div>
+    </section>
+
+    <!-- === SLIDE 13 · S0513A2 sigma(n) === -->
+    <section class="slide" id="s13">
+      <div class="spine"><b>04</b></div>
+      <div class="kicker reveal d1">S0513A2 / 求因数之和</div>
+      <h2 class="slide-title reveal d2">等比和逐段累加，再相乘</h2>
+      <p class="lead reveal d3">对每个质因子算 1+p+…+p^cnt；pow 与 sum 都从 1 开始。</p>
+      <div class="formula-card compact reveal d4"><div class="formula">12 = 2² × 3¹ → (1+2+4)(1+3)</div></div>
+      <div class="rail reveal d5">
+        <div class="rail-label">KEY LINES</div>
+        <div class="mini-code">sum = <span class="a">1</span>; pow = <span class="a">1</span>;
+<span class="c">for</span> (k=1; k&lt;=cnt; k++) {
+  pow *= p; sum += pow;
+}
+ans *= sum;</div>
+      </div>
+      <div class="answer-card reveal d6">
+        <div class="answer-label">OUTPUT</div>
+        <div class="answer-main">28</div>
+        <div class="answer-sub">7 × 4 = 28；1+2+3+4+6+12 正好也是 28。</div>
+      </div>
+    </section>
+
+    <!-- === SLIDE 14 · LUCKY NUMBER === -->
+    <section class="slide" id="s14">
+      <div class="spine"><b>05</b></div>
+      <div class="kicker reveal d1">GESP202406C5T4 / 幸运数字</div>
+      <h2 class="slide-title reveal d2">幸运数字：恰好<em>两种</em>质因子</h2>
+      <p class="lead reveal d3">同一个质因子必须除干净，只数“种类 kinds”，不数出现次数。</p>
+      <div class="examples reveal d4"><span class="ok">12 = 2² × 3 → 2 种 ✓</span><br><span class="no">30 = 2 × 3 × 5 → 3 种 ✗</span></div>
+      <div class="rail reveal d5">
+        <div class="rail-label">JUDGE</div>
+        <div class="rail-line">kinds == <b>2</b></div>
+        <div class="mini-code"><span class="c">while</span> (t%i==0) t/=i;
+<span class="c">if</span> (t&gt;1) kinds++;</div>
+        <div class="rail-line">输出 1 / 0。</div>
+      </div>
+      <div class="answer-card reveal d6">
+        <div class="answer-label">CHECK</div>
+        <div class="answer-main">12 → 1；30 → 0</div>
+        <div class="answer-sub">别忘了循环结束后剩余的 t&gt;1 大质数。</div>
+      </div>
+    </section>
+
+    <!-- === SLIDE 15 · WONDERFUL NUMBER === -->
+    <section class="slide" id="s15">
+      <div class="spine"><b>06</b></div>
+      <div class="kicker reveal d1">GESP202412C5T3 / 奇妙数字</div>
+      <h2 class="slide-title reveal d2 compact">奇妙数字：指数分给 <em>1+2+…+k</em></h2>
+      <p class="lead reveal d3">奇妙数字形如 pᵃ。对 pᵉ，最多选 k 个，使 k(k+1)/2 ≤ e。</p>
+      <div class="formula-card compact reveal d4"><div class="formula">72 = 2³ × 3¹ → k = 2 + 1</div></div>
+      <div class="rail reveal d5">
+        <div class="rail-label">2³ 的分法</div>
+        <div class="rail-line">1 ≤ 3 ✓</div>
+        <div class="rail-line">1+2 ≤ 3 ✓</div>
+        <div class="rail-line">1+2+3 &gt; 3 ✗</div>
+        <div class="rail-line">3¹ 只能取 1 个。</div>
+      </div>
+      <div class="answer-card reveal d6">
+        <div class="answer-label">OUTPUT</div>
+        <div class="answer-main">3&nbsp;&nbsp;（2¹, 2², 3¹）</div>
+        <div class="answer-sub">while 退出后记得 k--；同一质因子的不同指数也算不同奇妙数字。</div>
+      </div>
+    </section>
+
+    <!-- === SLIDE 16 · B-SMOOTH === -->
+    <section class="slide" id="s16">
+      <div class="spine"><b>07</b></div>
+      <div class="kicker reveal d1">GESP202403C5T4 / B-smooth</div>
+      <h2 class="slide-title reveal d2 compact">B-smooth：最大质因子不超过 B</h2>
+      <p class="lead reveal d3">约定 1 也算；剥质因子时，最后一次拿到的 spf 才是最大质因子。</p>
+      <div class="formula-card compact reveal d4"><div class="formula">n=10, B=3 → {1,2,3,4,6,8,9}</div></div>
+      <div class="rail reveal d5">
+        <div class="rail-label">KEY LINES</div>
+        <div class="mini-code"><span class="c">while</span> (t&gt;1) {
+  largest = spf[t];
+  t /= spf[t];
+}
+<span class="c">if</span> (largest&lt;=B) cnt++;</div>
+      </div>
+      <div class="answer-card reveal d6">
+        <div class="answer-label">OUTPUT</div>
+        <div class="answer-main">7 个</div>
+        <div class="answer-sub">5、7、10 的最大质因子 &gt; 3，被淘汰。</div>
+      </div>
+    </section>
+
+    <!-- === SLIDE 17 · SPF FAST FACTORIZATION === -->
+    <section class="slide" id="s17">
+      <div class="spine"><b>08</b></div>
+      <div class="kicker reveal d1">S0512A5 / SPF 快速分解</div>
+      <h2 class="slide-title reveal d2">先记积木，再剥洋葱</h2>
+      <p class="lead reveal d3">预处理每个数的最小质因子；重复因子逐个输出，不去重。</p>
+      <div class="formula-card compact reveal d4"><div class="formula">60 → 30 → 15 → 5 → 1</div></div>
+      <div class="rail reveal d5">
+        <div class="rail-label">PREPROCESS</div>
+        <div class="mini-code"><span class="c">if</span> (minPF[i]==0) {
+  minPF[i]=i;
+  <span class="c">for</span> (j=i; j&lt;=n; j+=i)
+    <span class="c">if</span> (!minPF[j]) minPF[j]=i;
+}</div>
+      </div>
+      <div class="answer-card reveal d6">
+        <div class="answer-label">OUTPUT</div>
+        <div class="answer-main">2 2 3 5</div>
+        <div class="answer-sub">筛倍数从 j=i 开始；只给还没赋值的位置写 minPF。</div>
+      </div>
+    </section>
+
+    <!-- === SLIDE 18 · TERMINATING DECIMAL === -->
+    <section class="slide" id="s18">
+      <div class="spine"><b>09</b></div>
+      <div class="kicker reveal d1">GESP202603C5T3 / 有限不循环小数</div>
+      <h2 class="slide-title reveal d2 compact">分母只剩 <em>2 和 5</em>，小数才能停</h2>
+      <p class="lead reveal d3">1/a 能化成有限小数 ⇔ a = 2ˣ × 5ʸ。先生成全部“终止数”，排序后二分统计。</p>
+      <div class="formula-card compact reveal d4"><div class="formula">a ∈ {2,4,5,8,10,16,20,25,…}</div></div>
+      <div class="rail reveal d5">
+        <div class="rail-label">BINARY SEARCH</div>
+        <div class="mini-code"><span class="c">for</span> (p2=1; p2&lt;=LIM; p2*=2)
+  <span class="c">for</span> (p5=1; p2*p5&lt;=LIM; p5*=5)
+    term.push(p2*p5);
+sort(term);
+lower_bound(L) / upper_bound(R);</div>
+      </div>
+      <div class="answer-card reveal d6">
+        <div class="answer-label">COUNT</div>
+        <div class="answer-main">upper_bound(R) − lower_bound(L)</div>
+        <div class="answer-sub">别忘了 sort；也别用 lower_bound 找右端点。</div>
+      </div>
+    </section>
+
+    <!-- === SLIDE 19 · TRAILING ZEROS === -->
+    <section class="slide" id="s19">
+      <div class="spine"><b>10</b></div>
+      <div class="kicker reveal d1">S0513C8 / 阶乘末尾的零</div>
+      <h2 class="slide-title reveal d2">数 5，不数 10</h2>
+      <p class="lead reveal d3">每个 10 = 2×5；2 总是够用，关键是 n! 里有多少个 5。</p>
+      <div class="formula-card compact reveal d4"><div class="formula">ans = n/5 + n/25 + n/125 + …</div></div>
+      <div class="rail reveal d5">
+        <div class="rail-label">LEGENDRE</div>
+        <div class="rail-line">25/5 = <b>5</b></div>
+        <div class="rail-line">25/25 = <b>1</b></div>
+        <div class="rail-line">25 额外再贡献一个 5。</div>
+        <div class="rail-line">100 → 20 + 4。</div>
+      </div>
+      <div class="answer-card reveal d6">
+        <div class="answer-label">OUTPUT</div>
+        <div class="answer-main">25! → 6；100! → 24</div>
+        <div class="answer-sub">只算 n/5 会漏掉 25、125 这些“额外贡献”。</div>
+      </div>
+    </section>
+
+    <!-- === SLIDE 20 · SUMMARY === -->
+    <section class="slide" id="s20">
+      <div class="spine"><b>END</b></div>
+      <div class="kicker reveal d1">SUMMARY / 指纹在手</div>
+      <h2 class="slide-title reveal d2">公式不是背的，是<em>拆出来</em>的</h2>
+      <p class="lead reveal d3">质数是元素，分解式是分子式；因数问题大多可以“按式计算”。</p>
+      <div class="formula-card reveal d4">
+        <div class="formula">n = ∏ pᵢ^aᵢ<br>d(n) = ∏(aᵢ+1)<br>σ(n) = ∏(1+pᵢ+…+pᵢ^aᵢ)</div>
+      </div>
+      <div class="rail reveal d5">
+        <div class="rail-label">NEXT LESSON</div>
+        <div class="rail-line">阶段综合训练 ②</div>
+        <div class="rail-line"><b>递归 · 链表 · 数论</b></div>
+        <div class="rail-line">三线合练，检验下半程成色。</div>
+      </div>
+      <div class="note reveal d6">THE END · 10 道题全部收束到同一条指纹</div>
+    </section>
+
+  </main>
+</div>
+
+<!-- === OUTSIDE-STAGE UI === -->
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+<div class="hint">← → 翻页 · Space 下一页 · A 答案 · E 编辑</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<nav class="deck-controls" aria-label="幻灯片控制">
+  <button id="prevBtn" aria-label="上一页">←</button>
+  <span class="counter" id="counter">01 / 20</span>
+  <button id="nextBtn" aria-label="下一页">→</button>
+  <button class="wide" id="answerBtn" aria-label="显示或隐藏答案">答案 A</button>
+</nav>
+
+<div class="edit-hotzone" aria-hidden="true"></div>
+<button class="edit-toggle" id="editToggle" title="编辑模式 (E)" aria-label="编辑模式">✎</button>
+
+<script>
+/* === INLINE EDITOR === */
+/* 默认提供轻量编辑：E 开关、hover 按钮、localStorage 自动保存、Ctrl+S 导出。 */
+class InlineEditor {
+  constructor(stage) {
+    this.stage = stage;
+    this.isActive = false;
+    this.key = 'csp05-number-theory-3-courseware';
+    this.toggle = document.getElementById('editToggle');
+    this.hotzone = document.querySelector('.edit-hotzone');
+    this.toast = document.getElementById('toast');
+    this.hideTimeout = null;
+    this.selector = '.kicker,.slide-title,h1,.sub,.title-formula,.lead,.note,.formula,.rail-label,.rail-line,.mini-code,.route-item,.tool,.section-title,.section-sub,.tag,.tile,.examples,.answer-card,.answer-main,.answer-sub,.answer-label';
+    this.bind();
+    this.load();
+  }
+
+  bind() {
+    this.toggle.addEventListener('click', () => this.toggleEditMode());
+    this.hotzone.addEventListener('click', () => this.toggleEditMode());
+    this.hotzone.addEventListener('mouseenter', () => {
+      clearTimeout(this.hideTimeout);
+      this.toggle.classList.add('show');
+    });
+    this.hotzone.addEventListener('mouseleave', () => {
+      this.hideTimeout = setTimeout(() => {
+        if (!this.isActive) this.toggle.classList.remove('show');
+      }, 400);
+    });
+    this.toggle.addEventListener('mouseenter', () => clearTimeout(this.hideTimeout));
+    this.toggle.addEventListener('mouseleave', () => {
+      this.hideTimeout = setTimeout(() => {
+        if (!this.isActive) this.toggle.classList.remove('show');
+      }, 400);
+    });
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        this.saveAndExport();
+      }
+    });
+    this.stage.addEventListener('input', () => {
+      if (this.isActive) {
+        localStorage.setItem(this.key, this.stage.innerHTML);
+        this.say('已自动保存');
+      }
+    });
+  }
+
+  toggleEditMode() {
+    this.isActive = !this.isActive;
+    document.body.classList.toggle('editing', this.isActive);
+    this.toggle.classList.toggle('active', this.isActive);
+    this.toggle.classList.toggle('show', this.isActive);
+    this.stage.querySelectorAll(this.selector).forEach(el => {
+      el.setAttribute('contenteditable', this.isActive ? 'true' : 'false');
+    });
+    this.say(this.isActive ? '编辑模式：点击文字即可改' : '已退出编辑');
+  }
+
+  load() {
+    const saved = localStorage.getItem(this.key);
+    if (saved) this.stage.innerHTML = saved;
+  }
+
+  saveAndExport() {
+    localStorage.setItem(this.key, this.stage.innerHTML);
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+    const body = clone.querySelector('body');
+    if (body) body.classList.remove('editing');
+    const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+    const blob = new Blob([html], {type: 'text/html;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'CSP05-13_初等数论③_课件.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    this.say('已导出 HTML');
+  }
+
+  say(text) {
+    this.toast.textContent = text;
+    this.toast.classList.add('show');
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => this.toast.classList.remove('show'), 1600);
+  }
+}
+
+/* === SLIDE PRESENTATION CONTROLLER === */
+/* 固定舞台缩放 + 键盘 / 触摸 / 滚轮翻页 + 答案开关 + 进度指示。 */
+class SlidePresentation {
+  constructor(editor) {
+    this.editor = editor;
+    this.slides = Array.from(document.querySelectorAll('.slide'));
+    this.total = this.slides.length;
+    this.current = 0;
+    this.wheelLocked = false;
+    this.counter = document.getElementById('counter');
+    this.progress = document.getElementById('progressBar');
+    this.answerBtn = document.getElementById('answerBtn');
+    this.setupStageScale();
+    this.setupControls();
+    this.setupKeyboard();
+    this.setupTouch();
+    this.setupWheel();
+    this.showSlide(0);
+    this.updateAnswerButton();
+  }
+
+  setupStageScale() {
+    const fit = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const factor = Math.min(w / 1920, h / 1080);
+      const x = (w - 1920 * factor) / 2;
+      const y = (h - 1080 * factor) / 2;
+      document.getElementById('deckStage').style.transform =
+        'translate(' + x + 'px,' + y + 'px) scale(' + factor + ')';
+    };
+    fit();
+    window.addEventListener('resize', fit);
+  }
+
+  setupControls() {
+    document.getElementById('prevBtn').addEventListener('click', () => this.prev());
+    document.getElementById('nextBtn').addEventListener('click', () => this.next());
+    this.answerBtn.addEventListener('click', () => this.toggleAnswers());
+  }
+
+  setupKeyboard() {
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (this.editor.isActive || tag === 'INPUT' || tag === 'TEXTAREA') {
+        if (e.key === 'Escape') this.editor.toggleEditMode();
+        return;
+      }
+      const k = e.key;
+      if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') {
+        e.preventDefault(); this.next();
+      } else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') {
+        e.preventDefault(); this.prev();
+      } else if (k === 'Home') {
+        e.preventDefault(); this.showSlide(0);
+      } else if (k === 'End') {
+        e.preventDefault(); this.showSlide(this.total - 1);
+      } else if (k === 'a' || k === 'A') {
+        e.preventDefault(); this.toggleAnswers();
+      } else if (k === 'e' || k === 'E') {
+        e.preventDefault(); this.editor.toggleEditMode();
+      }
+    });
+  }
+
+  setupTouch() {
+    let startX = 0, startY = 0;
+    this.slides.forEach(slide => {
+      slide.addEventListener('touchstart', (e) => {
+        startX = e.changedTouches[0].screenX;
+        startY = e.changedTouches[0].screenY;
+      }, {passive: true});
+      slide.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].screenX - startX;
+        const dy = e.changedTouches[0].screenY - startY;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+          dx < 0 ? this.next() : this.prev();
+        }
+      }, {passive: true});
+    });
+  }
+
+  setupWheel() {
+    window.addEventListener('wheel', (e) => {
+      if (this.wheelLocked || this.editor.isActive) return;
+      if (Math.abs(e.deltaY) < 24) return;
+      this.wheelLocked = true;
+      e.deltaY > 0 ? this.next() : this.prev();
+      setTimeout(() => { this.wheelLocked = false; }, 650);
+    }, {passive: true});
+  }
+
+  showSlide(index) {
+    this.current = Math.max(0, Math.min(index, this.total - 1));
+    this.slides.forEach((slide, i) => {
+      const on = i === this.current;
+      slide.classList.toggle('active', on);
+      slide.classList.toggle('visible', on);
+      slide.setAttribute('aria-hidden', on ? 'false' : 'true');
+    });
+    const n = String(this.current + 1).padStart(2, '0');
+    this.counter.textContent = n + ' / ' + String(this.total).padStart(2, '0');
+    this.progress.style.width = ((this.current + 1) / this.total * 100) + '%';
+  }
+
+  next() { this.showSlide(this.current + 1); }
+  prev() { this.showSlide(this.current - 1); }
+
+  toggleAnswers() {
+    document.body.classList.toggle('answers');
+    this.updateAnswerButton();
+  }
+
+  updateAnswerButton() {
+    const on = document.body.classList.contains('answers');
+    this.answerBtn.textContent = on ? '隐藏 A' : '答案 A';
+    this.answerBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+
+/* 初始化顺序：先恢复编辑内容，再缓存幻灯片节点。 */
+const editor = new InlineEditor(document.getElementById('deckStage'));
+new SlidePresentation(editor);
+</script>
+</body>
+</html>

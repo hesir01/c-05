@@ -22,8 +22,8 @@ int main() {
     long long a, b;
     cin >> a >> b;
 
-    long long g = gcd(a, b);          // 最大公约数
-    long long l = a / g * b;          // 最小公倍数：先除后乘
+    long long g = gcd(a, b); // 最大公约数
+    long long l = a / g * b; // 最小公倍数：先除后乘
 
     cout << g << endl;
     cout << l << endl;

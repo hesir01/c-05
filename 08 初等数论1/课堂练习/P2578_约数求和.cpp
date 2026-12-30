@@ -17,25 +17,27 @@ long long powmod(long long a, long long b) {
     long long res = 1 % MOD;
     a %= MOD;
     while (b > 0) {
-        if (b % 2 == 1) res = (res * a) % MOD;
+        if (b % 2 == 1)
+            res = (res * a) % MOD;
         a = (a * a) % MOD;
         b /= 2;
     }
     return res;
 }
 
-// 求 a 在模 MOD 下的逆元（MOD 为素数，用费马小定理）
-long long inv(long long a) {
-    return powmod(a, MOD - 2);
-}
 
-// 计算 1 + p + p^2 + ... + p^k  (mod 9901)
+
+
+// 计算 1 + p + p^2 + ... + p^k  (mod 9901)     = p^(k+1) -1   /  p-1
 long long geo(long long p, long long k) {
     p %= MOD;
-    if (p == 1) return (k + 1) % MOD;          // p ≡ 1 时退化为项数
+    if (p == 1)
+        return (k + 1) % MOD; // p ≡ 1 时退化为项数
     long long num = (powmod(p, k + 1) - 1 + MOD) % MOD;
-    long long den = p - 1;
-    return (num * inv(den)) % MOD;
+    // 求 p-1 在模 MOD 下的逆元（MOD 为素数，用费马小定理）
+    // 除以  p-1, 可以转为乘以 （p-1)^(MOD-2)
+    long long den = powmod(p-1, MOD - 2);
+    return (num * den) % MOD;
 }
 
 // 把质因子 p（指数 e）累加到表中
@@ -45,7 +47,10 @@ int cnt = 0;
 
 void add(long long p, long long e) {
     for (int i = 0; i < cnt; i++) {
-        if (prime[i] == p) { expo[i] += e; return; }
+        if (prime[i] == p) {
+            expo[i] += e;
+            return;
+        }
     }
     prime[cnt] = p;
     expo[cnt] = e;
@@ -56,25 +61,32 @@ int main() {
     long long A, B;
     cin >> A >> B;
 
-    if (A == 0) { cout << 0 << endl; return 0; }
+    if (A == 0) {
+        cout << 0 << endl;
+        return 0;
+    }
 
     // 分解 A 的质因数
     long long x = A;
-    for (long long d = 2; d * d <= x; ) {
+    for (long long d = 2; d * d <= x;) {
         if (x % d == 0) {
             long long e = 0;
-            while (x % d == 0) { x /= d; e++; }
+            while (x % d == 0) {
+                x /= d;
+                e++;
+            }
             add(d, e);
         } else {
             d++;
         }
     }
-    if (x > 1) add(x, 1);
+    if (x > 1)
+        add(x, 1);
 
     // 约数和
     long long ans = 1;
     for (int i = 0; i < cnt; i++) {
-        long long k = expo[i] * B;             // A^B 中指数是 e*B
+        long long k = expo[i] * B; // A^B 中指数是 e*B
         ans = (ans * geo(prime[i], k)) % MOD;
     }
 

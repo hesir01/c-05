@@ -32,14 +32,14 @@ void add(long long p, long long e) {
 int main() {
     int n;
     cin >> n;
-
+    // 质因数分解 
     for (int k = 0; k < n; k++) {
         long long x;
         cin >> x;
         // 试除法分解 x 的质因数
         for (long long d = 2; d * d <= x; ) {
             if (x % d == 0) {
-                long long e = 0;
+                long long e = 0; // 记录当前的次方
                 while (x % d == 0) { x /= d; e++; }
                 add(d, e);
             } else {

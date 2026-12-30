@@ -21,10 +21,11 @@ int main() {
     long long l, r;
     cin >> l >> r;
 
-    long long cnt = 0;  // 互质对的个数
+    long long cnt = 0; // 互质对的个数
     for (long long i = l; i <= r; i++) {
         for (long long j = i + 1; j <= r; j++) {
-            if (gcd(i, j) == 1) cnt++;
+            if (gcd(i, j) == 1)
+                cnt++;
         }
     }
 

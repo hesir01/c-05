@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>初等数论 ② · 筛法 | CSP05 第 09 章</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap">
+    <style>
+
+/* ===========================================
+   SECTION 1 — THEME TOKENS
+   Change these variables to restyle the whole deck.
+   =========================================== */
+:root {
+    --peach: #f5e6dc;
+    --lav: #e4dff0;
+    --ink: #241f26;
+    --muted: #6d626c;
+    --paper: rgba(255, 255, 255, 0.86);
+    --pink: #f0b4d4;
+    --mint: #c8f0d8;
+    --yellow: #f0f0c8;
+    --sky: #d7eaf5;
+    --cream: #fffdf8;
+    --coral: #e2607f;
+    --green: #3f7d63;
+    --amber: #a8700f;
+    --slide-bg: var(--peach);
+    --font: 'Outfit', 'Noto Sans SC', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { font-family: var(--font); color: var(--ink); }
+
+/* === MANDATORY FIXED-STAGE BASE (viewport-base.css, in full) === */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+
+/* ===========================================
+   SECTION 2 — SLIDE SURFACE & CHROME
+   Every inner slide shares one grid-texured pastel field.
+   =========================================== */
+.inner-slide {
+    background: linear-gradient(115deg, #f6e7dd 0%, #f9eee8 56%, #e7e1f1 100%);
+}
+.inner-slide::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+        linear-gradient(rgba(36, 31, 38, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(36, 31, 38, 0.045) 1px, transparent 1px);
+    background-size: 76px 76px;
+    pointer-events: none;
+}
+.inner-slide::after {
+    content: '';
+    position: absolute; right: -130px; top: -170px;
+    width: 520px; height: 520px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(240, 180, 212, 0.55), rgba(200, 240, 216, 0.16) 68%, transparent 72%);
+    pointer-events: none;
+}
+.frame {
+    position: relative; z-index: 2;
+    height: 100%; padding: 82px 110px 92px;
+    display: flex; flex-direction: column;
+}
+.kicker {
+    font-family: var(--mono); font-size: 23px; font-weight: 700;
+    letter-spacing: 0.14em; color: var(--green); text-transform: uppercase;
+}
+.title {
+    font-size: 74px; font-weight: 800; line-height: 1.22;
+    letter-spacing: -0.015em; margin-top: 20px; max-width: 1580px;
+}
+.title em { font-style: normal; color: var(--coral); }
+.sub { font-size: 32px; line-height: 1.5; color: var(--muted); margin-top: 16px; }
+.body { flex: 1; min-height: 0; margin-top: 44px; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+.page-no {
+    position: absolute; left: 110px; bottom: 40px; z-index: 3;
+    font-family: var(--mono); font-size: 21px; letter-spacing: 0.12em; color: #8a7c86;
+}
+.topic-tag {
+    position: absolute; right: 110px; bottom: 34px; z-index: 3;
+    font-size: 22px; font-weight: 600; color: #7c6e78;
+    background: rgba(255, 255, 255, 0.62); border-radius: 999px; padding: 10px 24px;
+}
+
+/* ===========================================
+   SECTION 3 — REVEAL ANIMATIONS
+   .visible is toggled by the slide controller.
+   =========================================== */
+.reveal {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity 0.66s var(--ease), transform 0.66s var(--ease);
+    transition-delay: var(--d, 0s);
+}
+.slide.visible .reveal { opacity: 1; transform: none; }
+.pop { opacity: 0; transform: scale(0.94) translateY(18px); }
+
+/* ===========================================
+   SECTION 4 — CARDS, PILLS, CALLOUTS
+   =========================================== */
+.cards { display: grid; gap: 28px; }
+.cards.c3 { grid-template-columns: repeat(3, 1fr); }
+.cards.c2 { grid-template-columns: repeat(2, 1fr); }
+.card {
+    background: var(--paper); border-radius: 28px; padding: 38px 40px;
+    box-shadow: 0 20px 44px rgba(103, 72, 90, 0.09);
+    display: flex; flex-direction: column; gap: 18px;
+}
+.card.accent-pink { background: #fbe3ef; }
+.card.accent-mint { background: #def4e9; }
+.card.accent-yellow { background: #f8f5d8; }
+.card.accent-sky { background: #e4f1fa; }
+.card h3 { font-size: 38px; font-weight: 800; line-height: 1.28; }
+.card p { font-size: 27px; line-height: 1.58; color: #4e444d; }
+.card .big { font-family: var(--mono); font-size: 46px; font-weight: 700; color: var(--coral); line-height: 1.3; }
+.card .mono { font-family: var(--mono); font-size: 26px; background: rgba(255,255,255,.7); border-radius: 12px; padding: 10px 16px; }
+.warn { font-size: 24px; line-height: 1.5; color: #9a4257; background: #ffe8ec; border-radius: 14px; padding: 12px 18px; margin-top: auto; }
+.tag {
+    align-self: flex-start; font-family: var(--mono); font-size: 21px; font-weight: 700;
+    letter-spacing: 0.06em; border-radius: 999px; padding: 9px 20px;
+    background: var(--pink); color: #5c2a40;
+}
+.tag.mint { background: var(--mint); color: #22513c; }
+.tag.yellow { background: #f6e79b; color: #6b5210; }
+.tag.sky { background: var(--sky); color: #27536b; }
+.pill-row { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+.pill {
+    font-size: 26px; font-weight: 600; border-radius: 999px;
+    padding: 14px 28px; background: rgba(255,255,255,.8);
+}
+.pill.hot { background: var(--yellow); }
+.pill.coral { background: #ffe1e9; color: #9a4257; }
+.pill.mint { background: var(--mint); color: #22513c; }
+.banner {
+    font-size: 34px; font-weight: 700; line-height: 1.5; text-align: center;
+    background: rgba(255,255,255,.72); border-radius: 22px; padding: 22px 30px;
+}
+.banner b { color: var(--coral); }
+.hero-word { font-size: 88px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
+.hero-word span { color: var(--coral); }
+.tiny { font-size: 25px; color: var(--muted); line-height: 1.6; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: center; }
+
+/* ===========================================
+   SECTION 5 — CODE BLOCKS
+   =========================================== */
+.code-wrap { display: flex; gap: 36px; align-items: flex-start; }
+.code {
+    flex: 1; min-width: 0; font: 400 27px/1.52 var(--mono);
+    background: rgba(255,255,255,.92); border-radius: 26px; padding: 22px 26px;
+    box-shadow: 0 20px 44px rgba(103,72,90,.1); white-space: pre; overflow: hidden;
+    color: #2d2730;
+}
+.ln { display: block; padding: 0 14px; border-radius: 8px; min-height: 1.52em; }
+.ln.hl { background: #fff0b8; box-shadow: inset 5px 0 0 var(--coral); font-weight: 700; }
+.code-notes { width: 348px; display: flex; flex-direction: column; gap: 20px; }
+.code-notes div { background: var(--mint); border-radius: 20px; padding: 20px 24px; font-size: 25px; line-height: 1.5; }
+.code-notes div:nth-child(2) { background: var(--yellow); }
+.code-notes div:nth-child(3) { background: #ffe1e9; }
+
+/* ===========================================
+   SECTION 6 — FLOW / COMPARISON / TABLE
+   =========================================== */
+.flow { display: flex; align-items: stretch; gap: 24px; }
+.flow .step-card {
+    flex: 1; background: var(--paper); border-radius: 26px; padding: 34px 34px;
+    box-shadow: 0 18px 40px rgba(103,72,90,.08);
+}
+.flow .step-card .n {
+    width: 64px; height: 64px; border-radius: 50%; background: var(--coral); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font: 700 32px var(--mono); margin-bottom: 22px;
+}
+.flow .step-card h3 { font-size: 34px; margin-bottom: 12px; }
+.flow .step-card p { font-size: 26px; line-height: 1.55; color: #514751; }
+.flow .arrow { align-self: center; font: 700 62px var(--mono); color: #b7a2af; }
+.cmp { width: 100%; border-collapse: separate; border-spacing: 0 12px; font-size: 29px; }
+.cmp th { text-align: left; font-size: 24px; letter-spacing: .08em; color: var(--muted); padding: 0 30px 6px; font-weight: 600; }
+.cmp td { background: rgba(255,255,255,.8); padding: 20px 30px; }
+.cmp td:first-child { border-radius: 16px 0 0 16px; font-weight: 700; width: 26%; }
+.cmp td:last-child { border-radius: 0 16px 16px 0; }
+.cmp tr.best td { background: #fff3cf; }
+.kpi-row { display: flex; gap: 30px; }
+.kpi { flex: 1; background: var(--paper); border-radius: 26px; padding: 42px 38px; text-align: center; }
+.kpi .v { font: 700 76px var(--mono); color: var(--coral); line-height: 1.15; }
+.kpi .l { font-size: 26px; color: var(--muted); margin-top: 18px; }
+
+/* ===========================================
+   SECTION 7 — INTERACTIVE SIEVE DEMO (slide 4)
+   JS fills the grid; .run replays the crossing-out animation.
+   =========================================== */
+.sieve-slide .sub { font-size: 28px; line-height: 1.45; }
+.sieve-layout { display: flex; gap: 56px; align-items: center; }
+.steps { width: 730px; height: max-content; padding-bottom: 30px; display: flex; flex-direction: column; gap: 14px; }
+.step {
+    opacity: 0; transform: translateX(-16px);
+    font-size: 26px; line-height: 1.45; background: rgba(255,255,255,.72);
+    border-radius: 18px; padding: 14px 24px;
+}
+.slide.visible .step { animation: stepOn 0.55s var(--ease) var(--d, 0s) forwards; }
+@keyframes stepOn { to { opacity: 1; transform: none; } }
+.step b { color: var(--coral); font-weight: 800; }
+.sieve-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; width: 700px; }
+.sg-num {
+    position: relative; height: 72px; border-radius: 14px; background: rgba(255,255,255,.82);
+    display: flex; align-items: center; justify-content: center;
+    font: 600 30px var(--mono); color: var(--ink);
+}
+.sg-num.prime { background: #fff3b0; box-shadow: inset 0 0 0 3px var(--pink); color: #a4451e; }
+.sg-num i {
+    position: absolute; left: 9%; right: 9%; top: 50%; height: 3px;
+    background: var(--coral); transform: rotate(-24deg) scaleX(0); transform-origin: left;
+}
+.sieve-grid.run .pg2 i { animation: strike .4s .7s forwards; }
+.sieve-grid.run .pg3 i { animation: strike .4s 1.8s forwards; }
+.sieve-grid.run .pg5 i { animation: strike .4s 2.9s forwards; }
+.sieve-grid.run .pg7 i { animation: strike .4s 3.8s forwards; }
+.sieve-grid.run .sg-num.prime { animation: glow .55s 4.5s forwards; }
+@keyframes strike { to { transform: rotate(-24deg) scaleX(1); } }
+@keyframes glow { to { box-shadow: 0 0 0 4px var(--coral), 0 0 28px rgba(226,96,127,.32); transform: scale(1.05); } }
+
+/* ===========================================
+   SECTION 8 — NUMBER CHAINS / QUIZ / MISTAKES
+   =========================================== */
+.chain { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.chain .node {
+    font: 700 54px var(--mono); background: #fff3b0; border-radius: 18px; padding: 16px 28px;
+}
+.chain .op { font: 700 30px var(--mono); color: var(--coral); }
+.q-card { cursor: pointer; user-select: none; transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+.q-card:hover { transform: translateY(-6px); box-shadow: 0 26px 52px rgba(103,72,90,.16); }
+.q-card .options { font-size: 26px; line-height: 1.65; color: #514751; }
+.q-card .answer {
+    opacity: 0; max-height: 0; overflow: hidden;
+    transition: opacity .35s ease, max-height .35s ease, margin .35s ease;
+    font-size: 29px; font-weight: 800; color: #22513c;
+    background: var(--mint); border-radius: 16px; padding: 0 20px;
+}
+.q-card.revealed .answer { opacity: 1; max-height: 140px; padding: 14px 20px; margin-top: 6px; }
+.mistake { display: flex; gap: 20px; align-items: flex-start; background: var(--paper); border-radius: 20px; padding: 24px 26px; }
+.mistake .x { font: 700 34px var(--mono); color: var(--coral); }
+.mistake p { font-size: 25px; line-height: 1.5; }
+.mistake b { color: var(--green); }
+
+/* ===========================================
+   SECTION 9 — COVER SLIDE (style A)
+   =========================================== */
+.cover {
+    font-family: var(--font); color: var(--ink);
+    background: linear-gradient(90deg, var(--peach) 0 54%, var(--lav) 54% 100%);
+}
+.cover::after {
+    content: ''; position: absolute; inset: 0 0 0 54%;
+    background-image:
+        linear-gradient(rgba(36,31,38,.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(36,31,38,.055) 1px, transparent 1px);
+    background-size: 72px 72px; pointer-events: none;
+}
+.cover .left { position: relative; z-index: 2; width: 54%; height: 100%; padding: 96px 90px 80px 110px; display: flex; flex-direction: column; }
+.cover .badge { align-self: flex-start; background: var(--mint); border-radius: 999px; padding: 14px 30px; font-size: 24px; font-weight: 600; }
+.cover h1 { font-size: 118px; line-height: 1.08; font-weight: 800; letter-spacing: -.02em; margin-top: 52px; }
+.cover h1 em { font-style: normal; color: var(--coral); }
+.cover h2 { font-size: 46px; font-weight: 500; line-height: 1.4; margin-top: 30px; }
+.cover .lead { font-size: 30px; line-height: 1.6; color: #4b4450; margin-top: 26px; max-width: 760px; }
+.cover .pills { display: flex; gap: 18px; margin-top: auto; }
+.cover .pill { padding: 16px 30px; font-size: 26px; font-weight: 600; }
+.cover .pill:nth-child(1) { background: var(--yellow); }
+.cover .pill:nth-child(2) { background: var(--pink); }
+.cover .pill:nth-child(3) { background: var(--mint); }
+.cover .page-no { bottom: 42px; }
+.cover .right { position: relative; z-index: 2; width: 46%; height: 100%; padding: 110px 90px; display: flex; flex-direction: column; align-items: flex-end; }
+.cover .caption { font-size: 26px; font-weight: 600; letter-spacing: .04em; margin-bottom: 28px; }
+.cover .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; width: 700px; }
+.cover .num { height: 84px; border-radius: 16px; background: rgba(255,255,255,.82); display: flex; align-items: center; justify-content: center; font: 600 32px var(--mono); }
+.cover .num.prime { background: #fff3b0; color: #a4451e; box-shadow: inset 0 0 0 3px var(--pink); }
+.cover .num.cross { color: #b6aeb8; text-decoration: line-through; text-decoration-color: var(--coral); text-decoration-thickness: 3px; opacity: .62; }
+.cover .legend { margin-top: 34px; font-size: 24px; color: #5c5364; text-align: right; line-height: 1.7; }
+
+/* ===========================================
+   SECTION 10 — PRESENTATION CHROME (outside stage)
+   =========================================== */
+.deck-controls {
+    display: flex; align-items: center; gap: 16px;
+    background: rgba(36,31,38,.82); color: #fff; border-radius: 999px;
+    padding: 10px 18px; font-size: 18px; backdrop-filter: blur(8px);
+    opacity: .55; transition: opacity .25s ease;
+}
+.deck-controls:hover { opacity: 1; }
+.deck-controls button {
+    width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(255,255,255,.16); color: #fff; font-size: 18px;
+}
+.deck-controls button:hover { background: var(--coral); }
+.deck-controls .track { width: 220px; height: 5px; border-radius: 99px; background: rgba(255,255,255,.22); overflow: hidden; }
+.deck-controls .track i { display: block; height: 100%; width: 0; background: var(--mint); transition: width .35s var(--ease); }
+.deck-controls .count { font-family: var(--mono); letter-spacing: .06em; min-width: 66px; text-align: center; }
+.deck-controls .topic { color: rgba(255,255,255,.72); max-width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle {
+    position: fixed; top: 18px; left: 18px; z-index: 10001;
+    border: 0; border-radius: 14px; padding: 10px 16px; font-size: 18px; cursor: pointer;
+    background: #fff; color: var(--ink); box-shadow: 0 8px 24px rgba(0,0,0,.16);
+    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-toggle.active { background: var(--coral); color: #fff; }
+.edit-hint {
+    position: fixed; top: 18px; left: 110px; z-index: 10001; display: none;
+    background: rgba(36,31,38,.86); color: #fff; border-radius: 12px; padding: 10px 16px; font-size: 17px;
+}
+.edit-hint.show { display: block; }
+@media (max-width: 620px) {
+    .deck-controls { gap: 10px; padding: 8px 12px; font-size: 15px; max-width: calc(100vw - 20px); }
+    .deck-controls .topic, .deck-controls .track { display: none; }
+    .deck-controls .count { min-width: auto; }
+}
+
+    </style>
+</head>
+<body>
+    <!-- ===========================================
+         DECK STAGE — all slides authored at 1920×1080
+         =========================================== -->
+    <div class="deck-viewport">
+        <main class="deck-stage" id="deckStage">
+<section class="slide cover visible active" data-topic="封面 · 初等数论 ②">
+  <div class="left">
+    <span class="badge reveal" style="--d:.1s">CSP 05 · 第 09 章 · 初等数论</span>
+    <h1 class="reveal" style="--d:.2s">初等数论 <em>②</em></h1>
+    <h2 class="reveal" style="--d:.32s">把合数筛出去，<br>留下的都是质数</h2>
+    <p class="lead reveal" style="--d:.42s">一节课，让 1 到 10⁷ 以内的质数全部现身。</p>
+    <div class="pills">
+      <span class="pill reveal" style="--d:.52s">埃氏筛</span>
+      <span class="pill reveal" style="--d:.6s">线性筛</span>
+      <span class="pill reveal" style="--d:.68s">质数表</span>
+    </div>
+    <span class="page-no">01 / 23</span>
+  </div>
+  <div class="right">
+    <span class="caption reveal" style="--d:.4s">2 ~ 50，谁会被划掉？</span>
+    <div class="grid"><div class="num prime reveal" style="--d:0.60s">2</div><div class="num prime reveal" style="--d:0.62s">3</div><div class="num cross reveal" style="--d:0.64s">4</div><div class="num prime reveal" style="--d:0.66s">5</div><div class="num cross reveal" style="--d:0.68s">6</div><div class="num prime reveal" style="--d:0.70s">7</div><div class="num cross reveal" style="--d:0.72s">8</div><div class="num cross reveal" style="--d:0.74s">9</div><div class="num cross reveal" style="--d:0.76s">10</div><div class="num prime reveal" style="--d:0.78s">11</div><div class="num cross reveal" style="--d:0.80s">12</div><div class="num prime reveal" style="--d:0.82s">13</div><div class="num cross reveal" style="--d:0.84s">14</div><div class="num cross reveal" style="--d:0.86s">15</div><div class="num cross reveal" style="--d:0.88s">16</div><div class="num prime reveal" style="--d:0.90s">17</div><div class="num cross reveal" style="--d:0.92s">18</div><div class="num prime reveal" style="--d:0.94s">19</div><div class="num cross reveal" style="--d:0.96s">20</div><div class="num cross reveal" style="--d:0.98s">21</div><div class="num cross reveal" style="--d:1.00s">22</div><div class="num prime reveal" style="--d:1.02s">23</div><div class="num cross reveal" style="--d:1.04s">24</div><div class="num cross reveal" style="--d:1.06s">25</div><div class="num cross reveal" style="--d:1.08s">26</div><div class="num cross reveal" style="--d:1.10s">27</div><div class="num cross reveal" style="--d:1.12s">28</div><div class="num prime reveal" style="--d:1.14s">29</div><div class="num cross reveal" style="--d:1.16s">30</div><div class="num prime reveal" style="--d:1.18s">31</div><div class="num cross reveal" style="--d:1.20s">32</div><div class="num cross reveal" style="--d:1.22s">33</div><div class="num cross reveal" style="--d:1.24s">34</div><div class="num cross reveal" style="--d:1.26s">35</div><div class="num cross reveal" style="--d:1.28s">36</div><div class="num prime reveal" style="--d:1.30s">37</div><div class="num cross reveal" style="--d:1.32s">38</div><div class="num cross reveal" style="--d:1.34s">39</div><div class="num cross reveal" style="--d:1.36s">40</div><div class="num prime reveal" style="--d:1.38s">41</div><div class="num cross reveal" style="--d:1.40s">42</div><div class="num prime reveal" style="--d:1.42s">43</div><div class="num cross reveal" style="--d:1.44s">44</div><div class="num cross reveal" style="--d:1.46s">45</div><div class="num cross reveal" style="--d:1.48s">46</div><div class="num prime reveal" style="--d:1.50s">47</div><div class="num cross reveal" style="--d:1.52s">48</div><div class="num cross reveal" style="--d:1.54s">49</div><div class="num cross reveal" style="--d:1.56s">50</div></div>
+    <p class="legend reveal" style="--d:1s">黄色 = 留下来的质数<br>划掉 = 被更小质数筛掉的合数</p>
+  </div>
+</section><section class="slide inner-slide " data-topic="开场 · 今天三件事">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">TODAY · 今天学什么</div>
+        <h2 class="title reveal" style="--d:.14s">今天，只带走 <em>三件事</em></h2>
+        
+        <div class="body"><div class="cards c3"><div class="card accent-mint reveal pop" style="--d:.3s">
+        <span class="tag ">① 会写</span>
+        <h3>埃氏筛模板</h3><p>从 i² 开始划掉质数的倍数</p><p>一秒找全 10⁷ 以内的质数</p><div class="mono">for (j = i*i; j &lt;= n; j += i)</div>
+    </div><div class="card accent-yellow reveal pop" style="--d:.42s">
+        <span class="tag mint">② 会讲</span>
+        <h3>线性筛为什么快</h3><p>一句 break，让每个合数只被筛一次</p><p>能对着黑板把道理讲给同学听</p><div class="mono">if (i % primes[j] == 0) break;</div>
+    </div><div class="card accent-sky reveal pop" style="--d:.54s">
+        <span class="tag yellow">③ 会用</span>
+        <h3>质数表的威力</h3><p>预处理一次，后面的查询都是秒回</p><p>计数、第 k 个、孪生质数、分解</p><div class="mono">primes[k-1] · notPrime[x]</div>
+    </div></div><div class="banner reveal" style="--d:.68s">关键词：<b>空间换时间</b> —— 多开一个数组，省下亿万次计算</div></div>
+      </div>
+      <span class="page-no">02 / 23</span>
+      <span class="topic-tag">开场 · 今天三件事</span>
+    </section><section class="slide inner-slide " data-topic="01 · 从试除到筛法">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">01 · 从上节课说起</div>
+        <h2 class="title reveal" style="--d:.14s">与其问「谁质」，不如问「<em>谁合</em>」</h2>
+        
+        <div class="body"><div class="cards c2"><div class="card accent-pink reveal pop" style="--d:.3s">
+        <span class="tag ">上节课</span>
+        <h3>逐个判断：试除法 O(√n)</h3><p>判断一个数是不是质数，试除到 √n 就够了</p><p>但要 1~10⁷ 的全部质数呢？</p><div class="big">10⁷ × √10⁷ ≈ 3×10¹⁰ 次</div><div class="warn">⚠️ 远远超过 1 秒时限，跑不完</div>
+    </div><div class="card accent-mint reveal pop" style="--d:.44s">
+        <span class="tag mint">今天</span>
+        <h3>主动筛掉：从 2 开始点名</h3><p>2 是质数 → 4、6、8、10… 全部划掉</p><p>3 没被划 → 质数！再划掉它的倍数</p><div class="big">剩下的全是质数 ✨</div><div class="warn">💡 互动：6 的最小质因数是谁？12 呢？（都是 2）</div>
+    </div></div><div class="banner reveal" style="--d:.6s">思路反转：<b>合数一定是某个更小质数的倍数</b> —— 那就从质数出发，成批划掉</div></div>
+      </div>
+      <span class="page-no">03 / 23</span>
+      <span class="topic-tag">01 · 从试除到筛法</span>
+    </section><section class="slide inner-slide sieve-slide" data-topic="02 · 手算一遍筛法">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">02 · 动手试一试</div>
+        <h2 class="title reveal" style="--d:.14s">黑板上写下 <em>2~50</em>，一起点名</h2>
+        <p class="sub reveal" style="--d:.22s">埃氏筛，全名埃拉托斯特尼筛法，是一种古老且简单的用来找出一定范围内所有的质数的算法，<br>公元前250年由希腊数学家埃拉托斯特尼提出。</p>
+        <div class="body"><div class="sieve-layout">
+      <div class="steps"><div class="step" style="--d:.5s"><b>①</b> 2 是质数 → 划掉 <b>4 6 8 10 …</b>（2 的倍数）</div><div class="step" style="--d:1.6s"><b>②</b> 3 没被划 → 质数！从 <b>9</b> 开始划（6 已被 2 划过）</div><div class="step" style="--d:2.7s"><b>③</b> 5 没被划 → 质数！从 <b>25</b> 开始划</div><div class="step" style="--d:3.9s"><b>④</b> 到 <b>√50 ≈ 7</b> 就停 —— 剩下的全是质数！</div>
+        <div class="tiny reveal" style="--d:4.6s;margin-top:6px;color:var(--coral);font-weight:700;font-size:27px">留下：2 3 5 7 11 13 17 19 23 29 31 37 41 43 47</div>
+      </div>
+      <div class="sieve-grid" id="sieveGrid"></div>
+    </div></div>
+      </div>
+      <span class="page-no">04 / 23</span>
+      <span class="topic-tag">02 · 手算一遍筛法</span>
+    </section><section class="slide inner-slide " data-topic="03 · 埃氏筛模板">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">03 · 埃氏筛三步</div>
+        <h2 class="title reveal" style="--d:.14s">把「点名」写成程序，只要 <em>三步</em></h2>
+        
+        <div class="body"><div class="flow">
+      <div class="step-card reveal" style="--d:.3s"><div class="n">1</div><h3>全部当质数</h3><p>开一个数组，0 和 1 先标成合数，其余先假设是质数。</p></div>
+      <div class="arrow reveal" style="--d:.38s">→</div>
+      <div class="step-card reveal" style="--d:.46s"><div class="n">2</div><h3>从 i² 划倍数</h3><p>遇到没被划掉的 i，它就是质数；把 i², i²+i, i²+2i … 全标成合数。</p></div>
+      <div class="arrow reveal" style="--d:.54s">→</div>
+      <div class="step-card reveal" style="--d:.62s"><div class="n">3</div><h3>收集质数表</h3><p>顺序扫一遍，没被划掉的数存进 primes[]，以后随查随用。</p></div>
+    </div>
+    <div class="banner reveal" style="--d:.74s">为什么一定筛得干净？<b>合数必有更小的质因数</b>，它一定被更早的质数划掉过</div></div>
+      </div>
+      <span class="page-no">05 / 23</span>
+      <span class="topic-tag">03 · 埃氏筛模板</span>
+    </section><section class="slide inner-slide " data-topic="03 · 埃氏筛代码">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">03 · 竞赛必备模板</div>
+        <h2 class="title reveal" style="--d:.14s">埃氏筛，<em>14 行</em>就够</h2>
+        
+        <div class="body"><div class="code-wrap">
+      <div class="code reveal" style="--d:.3s"><pre class="code"><span class="ln">const int MAXN = 1e7 + 5;</span><span class="ln">bool notPrime[MAXN];   // true = 合数</span><span class="ln">int primes[700000], cnt;</span><span class="ln"></span><span class="ln">void sieve(int n) {</span><span class="ln">    notPrime[0] = notPrime[1] = true;</span><span class="ln">    for (int i = 2; i &lt;= n; i++) {</span><span class="ln">        if (!notPrime[i]) {</span><span class="ln hl">            primes[cnt++] = i;                      // 收进质数表</span><span class="ln hl">            for (long long j = 1LL*i*i; j &lt;= n; j += i)</span><span class="ln">                notPrime[j] = true;               // 从 i² 开始筛</span><span class="ln">        }</span><span class="ln">    }</span><span class="ln">}</span></pre></div>
+      <div class="code-notes">
+        <div class="reveal" style="--d:.44s">notPrime[x] 为 true 表示「x 是合数」，默认 false。</div>
+        <div class="reveal" style="--d:.54s">i*i 要写 1LL*i*i：int 相乘可能溢出。</div>
+        <div class="reveal" style="--d:.64s">收质数表才枚举到 n；只求合数标记，到 √n 就够。</div>
+      </div>
+    </div></div>
+      </div>
+      <span class="page-no">06 / 23</span>
+      <span class="topic-tag">03 · 埃氏筛代码</span>
+    </section><section class="slide inner-slide " data-topic="04 · 为什么从 i² 开始">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">04 · 两个关键细节 ①</div>
+        <h2 class="title reveal" style="--d:.14s">i = 5 时，为什么从 <em>25</em> 开始？</h2>
+        
+        <div class="body"><div class="hero-word reveal" style="--d:.3s">10　15　20 <span>已经被划掉了</span></div>
+    <div class="pill-row reveal" style="--d:.42s">
+      <span class="pill coral">10 = 2 × 5 → 被 2 划掉</span>
+      <span class="pill coral">15 = 3 × 5 → 被 3 划掉</span>
+      <span class="pill coral">20 = 2 × 10 → 被 2 划掉</span>
+      <span class="pill hot">25 = 5 × 5 → 第一个该由 5 划的</span>
+    </div>
+    <div class="banner reveal" style="--d:.56s">2i、3i、…、(i−1)i 里都有<b>比 i 更小的质因数</b>，早就被筛过了 —— 再筛就是重复劳动</div>
+    <div class="tiny reveal" style="--d:.68s">板书口诀：从 2i 开始也对，从 i² 开始更快。</div></div>
+      </div>
+      <span class="page-no">07 / 23</span>
+      <span class="topic-tag">04 · 为什么从 i² 开始</span>
+    </section><section class="slide inner-slide " data-topic="04 · 复杂度与速度">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">04 · 两个关键细节 ②</div>
+        <h2 class="title reveal" style="--d:.14s">筛到 <em>√n</em> 就够了，而且快得离谱</h2>
+        
+        <div class="body"><div class="two-col">
+      <div class="card accent-mint reveal" style="--d:.3s">
+        <h3>为什么 √n 就够？</h3>
+        <p>任何一个合数，都一定有一个 ≤ √n 的质因数。</p>
+        <p>所以只要把 ≤ √n 的质数的倍数全划掉，更大的合数一个也跑不掉。</p>
+        <div class="warn">💡 需要「质数表」时才继续枚举到 n，把剩下的质数收进 primes[]</div>
+      </div>
+      <div class="kpi-row" style="flex-direction:column">
+        <div class="kpi reveal" style="--d:.44s"><div class="v">O(n log log n)</div><div class="l">n/2 + n/3 + n/5 + …，接近线性</div></div>
+        <div class="kpi reveal" style="--d:.56s"><div class="v">0.1 秒</div><div class="l">n = 10⁷ 时实测；10⁶ 内有 78498 个质数</div></div>
+      </div>
+    </div>
+    <div class="banner reveal" style="--d:.7s">3×10¹⁰ 次 → 接近线性：<b>这就是好算法的力量</b></div></div>
+      </div>
+      <span class="page-no">08 / 23</span>
+      <span class="topic-tag">04 · 复杂度与速度</span>
+    </section><section class="slide inner-slide " data-topic="05 · 重复劳动">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">05 · 埃氏筛的小麻烦</div>
+        <h2 class="title reveal" style="--d:.14s">同一个 <em>12</em>，被筛了两次</h2>
+        
+        <div class="body"><div class="hero-word reveal" style="--d:.3s">12 = <span>2 × 6</span> = <span>3 × 4</span></div>
+    <div class="cards c2">
+      <div class="card accent-pink reveal" style="--d:.44s"><h3>轮到质数 2</h3><p>2 的倍数里划掉 12 ✓</p><div class="big">第 1 次</div></div>
+      <div class="card accent-pink reveal" style="--d:.56s"><h3>轮到质数 3</h3><p>3 的倍数里又划掉 12</p><div class="big">第 2 次（白干）</div></div>
+    </div>
+    <div class="banner reveal" style="--d:.7s">数越大，重复越多。<b>能不能让每个合数只被筛一次？</b> → 线性筛登场</div></div>
+      </div>
+      <span class="page-no">09 / 23</span>
+      <span class="topic-tag">05 · 重复劳动</span>
+    </section><section class="slide inner-slide " data-topic="05 · 线性筛机制">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">05 · 线性筛（欧拉筛）</div>
+        <h2 class="title reveal" style="--d:.14s">每个合数只被<em>最小质因数</em>处决一次</h2>
+        
+        <div class="body"><div class="flow">
+      <div class="step-card reveal" style="--d:.3s"><div class="n">1</div><h3>枚举每个 i</h3><p>不管 i 是质数还是合数，都轮到它。</p></div>
+      <div class="arrow reveal" style="--d:.38s">→</div>
+      <div class="step-card reveal" style="--d:.46s"><div class="n">2</div><h3>用质数表去筛</h3><p>拿质数表里每个 p，划掉 i×p（不超过 n）。</p></div>
+      <div class="arrow reveal" style="--d:.54s">→</div>
+      <div class="step-card reveal" style="--d:.62s"><div class="n">3</div><h3>整除就停</h3><p>一旦 p 整除 i，立刻 break，后面的质数不再用。</p></div>
+    </div>
+    <div class="banner reveal" style="--d:.74s">结果：每个合数<b>只由它的最小质因数</b>划掉一次 → 总次数 O(n)</div></div>
+      </div>
+      <span class="page-no">10 / 23</span>
+      <span class="topic-tag">05 · 线性筛机制</span>
+    </section><section class="slide inner-slide " data-topic="05 · break 推演">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">05 · 关键的那句 break</div>
+        <h2 class="title reveal" style="--d:.14s">拿 <em>i = 6</em> 在黑板上推一遍</h2>
+        
+        <div class="body"><div class="cards c2">
+      <div class="card accent-mint reveal" style="--d:.3s">
+        <span class="tag mint">正确做法</span>
+        <h3>6 % 2 == 0 → 立刻停</h3>
+        <p>先用 2 划掉 2×6 = 12，然后 break。</p>
+        <div class="mono">12 的最小质因数是 2 ✔</div>
+        <div class="warn">只在「12 该出现的地方」出现一次</div>
+      </div>
+      <div class="card accent-pink reveal" style="--d:.44s">
+        <span class="tag">假如不 break</span>
+        <h3>继续用 3 划掉 3×6 = 18</h3>
+        <p>可 18 的最小质因数是 2，轮到 i = 9 时还会被 2×9 再筛一次 → 重复！</p>
+        <div class="warn">⚠️ 重复标记又回来了，白忙一场</div>
+      </div>
+    </div>
+    <div class="banner reveal" style="--d:.6s">break 保证：<b>i×p 只由最小质因数 p 划掉</b>，绝不重复</div></div>
+      </div>
+      <span class="page-no">11 / 23</span>
+      <span class="topic-tag">05 · break 推演</span>
+    </section><section class="slide inner-slide " data-topic="05 · 线性筛代码">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">05 · 线性筛模板</div>
+        <h2 class="title reveal" style="--d:.14s">比埃氏筛只多了一句 <em>break</em></h2>
+        
+        <div class="body"><div class="code-wrap">
+      <div class="code reveal" style="--d:.3s"><pre class="code"><span class="ln">void linearSieve(int n) {</span><span class="ln">    notPrime[0] = notPrime[1] = true;</span><span class="ln">    for (int i = 2; i &lt;= n; i++) {</span><span class="ln">        if (!notPrime[i]) primes[cnt++] = i;</span><span class="ln">        for (int j = 0; j &lt; cnt &amp;&amp; 1LL*i*primes[j] &lt;= n; j++) {</span><span class="ln">            notPrime[i * primes[j]] = true;</span><span class="ln hl">            if (i % primes[j] == 0) break;   // 关键！</span><span class="ln">        }</span><span class="ln">    }</span><span class="ln">}</span></pre></div>
+      <div class="code-notes">
+        <div class="reveal" style="--d:.44s">质数表 primes[] 是边筛边长的，j 只扫到 cnt。</div>
+        <div class="reveal" style="--d:.54s">1LL*i*primes[j] 防止乘法溢出。</div>
+        <div class="reveal" style="--d:.64s">break 一加，每个合数只被拜访一次 → O(n)。</div>
+      </div>
+    </div></div>
+      </div>
+      <span class="page-no">12 / 23</span>
+      <span class="topic-tag">05 · 线性筛代码</span>
+    </section><section class="slide inner-slide " data-topic="06 · 两筛对比">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">06 · 两筛怎么选</div>
+        <h2 class="title reveal" style="--d:.14s">日常用哪个？<em>看需求</em></h2>
+        
+        <div class="body"><table class="cmp reveal" style="--d:.3s">
+      <tr><th>比一比</th><th>埃氏筛</th><th>线性筛（欧拉筛）</th></tr>
+      <tr><td>复杂度</td><td>O(n log log n)</td><td>O(n)</td></tr>
+      <tr><td>代码难度</td><td>简单，好背</td><td>稍复杂，多一句 break</td></tr>
+      <tr><td>实测（n=10⁷）</td><td>约 0.1~0.2 秒</td><td>约 0.1 秒</td></tr>
+      <tr class="best"><td>扩展性</td><td>一般</td><td>能顺带求 minPF、欧拉函数等</td></tr>
+    </table>
+    <div class="banner reveal" style="--d:.52s">结论：<b>日常写埃氏筛</b>（好写、缓存友好）；要顺带维护别的数论函数时，上<b>线性筛</b></div></div>
+      </div>
+      <span class="page-no">13 / 23</span>
+      <span class="topic-tag">06 · 两筛对比</span>
+    </section><section class="slide inner-slide " data-topic="07 · 质数表四大应用">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">07 · 空间换时间</div>
+        <h2 class="title reveal" style="--d:.14s">质数表：<em>预处理一次，查询无数次</em></h2>
+        
+        <div class="body"><div class="cards c2"><div class="card accent-mint reveal pop" style="--d:.3s">
+        <span class="tag ">质数计数</span>
+        <h3>cnt 就是答案</h3><p>筛完顺手统计个数；区间内个数用前缀和</p><p>10⁶ 内 78498 个，10⁷ 内 664579 个</p>
+    </div><div class="card accent-yellow reveal pop" style="--d:.4s">
+        <span class="tag mint">第 k 个质数</span>
+        <h3>primes[k−1] 直接读</h3><p>第 10000 个质数约 104729 → 筛到 120000</p><p>注意数组下标从 0 开始</p>
+    </div><div class="card accent-sky reveal pop" style="--d:.5s">
+        <span class="tag yellow">孪生质数</span>
+        <h3>相邻差 2 的一对</h3><p>扫描质数表，看 p 与 p+2 是否都在</p><p>(3,5) 与 (5,7) 是两对，都要输出</p>
+    </div><div class="card accent-pink reveal pop" style="--d:.6s">
+        <span class="tag sky">哥德巴赫验证</span>
+        <h3>枚举 p，查 n−p</h3><p>用 notPrime[] 查表，一次 O(1)</p><p>找到第一组就输出并 break</p>
+    </div></div></div>
+      </div>
+      <span class="page-no">14 / 23</span>
+      <span class="topic-tag">07 · 质数表四大应用</span>
+    </section><section class="slide inner-slide " data-topic="08 · 最小质因数 minPF">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">08 · 筛法的副产品</div>
+        <h2 class="title reveal" style="--d:.14s">minPF：分解 60 只要 <em>4 步</em></h2>
+        
+        <div class="body"><div class="chain reveal" style="--d:.3s">
+      <span class="node">60</span><span class="op">÷2 →</span>
+      <span class="node">30</span><span class="op">÷2 →</span>
+      <span class="node">15</span><span class="op">÷3 →</span>
+      <span class="node">5</span><span class="op">÷5 →</span>
+      <span class="node">1</span>
+    </div>
+    <div class="cards c2">
+      <div class="card accent-yellow reveal" style="--d:.44s">
+        <h3>预处理：第一个抓住 x 的质数</h3>
+        <p>筛的时候，只在 minPF[x] 还没被认领时写入：</p>
+        <div class="mono">if (minPF[j] == j) minPF[j] = i;</div>
+      </div>
+      <div class="card accent-mint reveal" style="--d:.56s">
+        <h3>分解：一路除下去</h3>
+        <p>反复 x /= minPF[x]，直到 x 变成 1。</p>
+        <div class="mono">60 = 2 × 2 × 3 × 5</div>
+      </div>
+    </div>
+    <div class="banner reveal" style="--d:.7s">上节课 O(√x) → 现在 <b>O(log x)</b>；60 的分解链就是 2 → 2 → 3 → 5</div></div>
+      </div>
+      <span class="page-no">15 / 23</span>
+      <span class="topic-tag">08 · 最小质因数 minPF</span>
+    </section><section class="slide inner-slide " data-topic="09 · A 组练习 ①">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">09 · 课堂练习 A 组 ①</div>
+        <h2 class="title reveal" style="--d:.14s">先拿 <em>基础题</em> 练手</h2>
+        
+        <div class="body"><div class="cards c3"><div class="card accent-yellow reveal pop" style="--d:.3s">
+        <span class="tag ">S0512A6</span>
+        <h3>课堂客观题</h3><p>10 道选择＋判断，抢答讲评</p><p>答案：C C C A B B A A B B</p><div class="warn">⚠️ 不是所有奇数都是质数：9、15、21 都是合数</div>
+    </div><div class="card accent-mint reveal pop" style="--d:.42s">
+        <span class="tag mint">S0512A1</span>
+        <h3>筛出 2~n 的质数</h3><p>手算 n=10：划掉 4 6 8 10 9</p><p>剩下 2 3 5 7</p><div class="warn">⚠️ i*i 用 long long；最后一个数后别多空格</div>
+    </div><div class="card accent-sky reveal pop" style="--d:.54s">
+        <span class="tag yellow">S0512A3</span>
+        <h3>第 k 个质数</h3><p>先筛到 120000，再读 primes[k−1]</p><p>第 5 个质数 = primes[4] = 11</p><div class="warn">⚠️ 别忘了 k−1；范围筛小了就找不到</div>
+    </div></div><div class="banner reveal" style="--d:.68s">课堂互动：猜猜 <b>第 10000 个质数</b> 有多大？（约 104729）</div></div>
+      </div>
+      <span class="page-no">16 / 23</span>
+      <span class="topic-tag">09 · A 组练习 ①</span>
+    </section><section class="slide inner-slide " data-topic="09 · A 组练习 ②">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">09 · 课堂练习 A 组 ②</div>
+        <h2 class="title reveal" style="--d:.14s">质数表和 <em>分解链</em> 上手</h2>
+        
+        <div class="body"><div class="cards c2"><div class="card accent-pink reveal pop" style="--d:.3s">
+        <span class="tag ">S0512A4</span>
+        <h3>孪生质数</h3><p>n=15 时：质数 2 3 5 7 11 13</p><p>输出 (3,5)、(5,7)、(11,13) 三对</p><div class="warn">⚠️ (3,5) 和 (5,7) 是两对；循环条件写 p+2 &lt;= n 防越界</div>
+    </div><div class="card accent-mint reveal pop" style="--d:.44s">
+        <span class="tag mint">S0512A5</span>
+        <h3>用 minPF 快速分解</h3><p>60 → 30 → 15 → 5 → 1</p><p>每次输出 minPF[x] 再除掉它</p><div class="warn">⚠️ 预处理时「只在未确定时写入」，无条件覆盖会变成最大质因数</div>
+    </div></div><div class="banner reveal" style="--d:.6s">课堂互动：接力说出 <b>100 以内的孪生质数对</b>；扮演「最小质因数警察」报数</div></div>
+      </div>
+      <span class="page-no">17 / 23</span>
+      <span class="topic-tag">09 · A 组练习 ②</span>
+    </section><section class="slide inner-slide " data-topic="10 · B 组练习">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">10 · 课堂练习 B 组</div>
+        <h2 class="title reveal" style="--d:.14s">筛完质数表，<em>还能玩什么</em>？</h2>
+        
+        <div class="body"><div class="cards c3"><div class="card accent-yellow reveal pop" style="--d:.3s">
+        <span class="tag ">S0512B1</span>
+        <h3>哥德巴赫猜想验证</h3><p>n=10 → 3 + 7（p=2 时 8 不是质数）</p><p>枚举 p &lt;= n/2，找到就 break</p><div class="warn">⚠️ 忘记 break 会输出多组解</div>
+    </div><div class="card accent-mint reveal pop" style="--d:.42s">
+        <span class="tag mint">S0512B2</span>
+        <h3>偶数与奇数质数</h3><p>唯一的偶质数是 2，其余全奇数</p><p>n=10：共 4 个 → 偶 1、奇 3</p><div class="warn">⚠️ n &lt; 2 时偶数质数算 0 个</div>
+    </div><div class="card accent-sky reveal pop" style="--d:.54s">
+        <span class="tag yellow">P2007</span>
+        <h3>半质数</h3><p>[1,10] 里：4、6、9、10 共 4 个</p><p>cnt[i] = cnt[i/spf[i]] + 1，再做前缀和</p><div class="warn">⚠️ 12 = 2×2×3 有 3 个质因子，不是半质数</div>
+    </div></div><div class="banner reveal" style="--d:.68s">半质数 = 恰好<b>两个</b>质因子（可以相同，如 4 = 2×2）</div></div>
+      </div>
+      <span class="page-no">18 / 23</span>
+      <span class="topic-tag">10 · B 组练习</span>
+    </section><section class="slide inner-slide " data-topic="11 · C 组挑战题">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">11 · 课堂练习 C 组</div>
+        <h2 class="title reveal" style="--d:.14s">挑战题：<em>最大质因数</em> 与 <em>区间筛</em></h2>
+        
+        <div class="body"><div class="cards c2"><div class="card accent-pink reveal pop" style="--d:.3s">
+        <span class="tag ">S0512C5</span>
+        <h3>最大质因数</h3><p>60 的质因数 2、3、5 → 答案是 5</p><p>预处理时 maxPF[j] = i <b>无条件覆盖</b></p><div class="warn">⚠️ 与 SPF 正好相反：SPF 只在未确定时写，最大质因数要一直覆盖</div>
+    </div><div class="card accent-sky reveal pop" style="--d:.44s">
+        <span class="tag mint">S0512C4</span>
+        <h3>区间筛 [L, R]</h3><p>R 可达 10¹²，但区间长度 ≤ 10⁶：只铺一小段地毯</p><p>先筛出 ≤ √R 的基础质数，再划掉 [L,R] 里它们的倍数</p><div class="mono">start = max(p², ceil(L/p)·p)</div><div class="warn">⚠️ 用 long long；特判 L == 1（1 不是质数）</div>
+    </div></div><div class="banner reveal" style="--d:.6s">手算 [10,20]：基础质数 2、3 → 剩下 <b>11 13 17 19</b></div></div>
+      </div>
+      <span class="page-no">19 / 23</span>
+      <span class="topic-tag">11 · C 组挑战题</span>
+    </section><section class="slide inner-slide " data-topic="12 · GESP 抢答题">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">12 · GESP 真题演练</div>
+        <h2 class="title reveal" style="--d:.14s">三道抢答题，<em>点卡片看答案</em></h2>
+        
+        <div class="body"><div class="cards c3"><div class="card q-card reveal" style="--d:.3s">
+        <span class="tag ">抢答题 1 · 选择</span><h3>埃氏筛求 1~n 内所有质数的时间复杂度是？</h3>
+        <div class="options">A. O(n)　B. O(n log n)　C. O(n log log n)　D. O(n√n)</div><div class="answer">答案 C　·　Σ n/p ≈ n log log n</div>
+    </div><div class="card q-card reveal" style="--d:.42s">
+        <span class="tag mint">判断题 2</span><h3>线性筛里 if (i % primes[j] == 0) break; 保证每个合数只被最小质因数筛一次。</h3>
+        <div class="options">对？还是错？</div><div class="answer">答案 ✓ 正确　·　否则 i×p′ 会被更小的质因数重复标记</div>
+    </div><div class="card q-card reveal" style="--d:.54s">
+        <span class="tag yellow">抢答题 3 · 选择</span><h3>内层从 i×i 开始，而不是 2×i，原因是？</h3>
+        <div class="options">A. 防越界　B. 更小倍数已被筛过　C. i² 内无合数　D. 没原因</div><div class="answer">答案 B　·　2i…(i−1)i 早被更小质数筛掉了</div>
+    </div></div><div class="banner reveal" style="--d:.68s">讲评时回扣三件事：<b>复杂度 · break · 从 i² 开始</b></div></div>
+      </div>
+      <span class="page-no">20 / 23</span>
+      <span class="topic-tag">12 · GESP 抢答题</span>
+    </section><section class="slide inner-slide " data-topic="13 · 常见错误清单">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">13 · 踩坑清单</div>
+        <h2 class="title reveal" style="--d:.14s">这六个坑，<em>全班都容易掉</em></h2>
+        
+        <div class="body"><div class="cards c3" style="gap:22px"><div class="mistake reveal" style="--d:0.28s"><span class="x">✕</span><p><b>i*i 溢出</b><br>内层 j 用 int 会炸 → 一律 <b>1LL*i*i</b> 或 long long。</p></div><div class="mistake reveal" style="--d:0.35s"><span class="x">✕</span><p><b>1 不是质数</b><br>初始化时记得 <b>notPrime[0] = notPrime[1] = true</b>。</p></div><div class="mistake reveal" style="--d:0.42s"><span class="x">✕</span><p><b>SPF / 最大质因数</b><br>SPF 只在未确定时写；最大质因数要<b>无条件覆盖</b>。</p></div><div class="mistake reveal" style="--d:0.49s"><span class="x">✕</span><p><b>区间筛起点</b><br>start = (L+p−1)/p*p 向上取整，别忘了 max(p², …)。</p></div><div class="mistake reveal" style="--d:0.56s"><span class="x">✕</span><p><b>孪生质数漏对</b><br>(3,5) 和 (5,7) 是<b>两对</b>，都要输出。</p></div><div class="mistake reveal" style="--d:0.63s"><span class="x">✕</span><p><b>半质数判断</b><br>12 = 2×2×3 是 3 个质因子，<b>不是</b>半质数。</p></div></div><div class="banner reveal" style="--d:.78s">写完代码先问自己：<b>0、1 处理了吗？i*i 会溢出吗？多输出空格了吗？</b></div></div>
+      </div>
+      <span class="page-no">21 / 23</span>
+      <span class="topic-tag">13 · 常见错误清单</span>
+    </section><section class="slide inner-slide " data-topic="14 · 小结与预告">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">14 · 课堂小结</div>
+        <h2 class="title reveal" style="--d:.14s">今天到手的 <em>四件工具</em></h2>
+        
+        <div class="body"><div class="cards c2">
+      <div class="card accent-mint reveal" style="--d:.3s"><h3>① 埃氏筛</h3><p>质数的倍数全是合数；从 i² 筛起；O(n log log n)，日常首选。</p></div>
+      <div class="card accent-yellow reveal" style="--d:.4s"><h3>② 线性筛</h3><p>i % primes[j] == 0 就 break；合数只被最小质因数处决一次；O(n)。</p></div>
+      <div class="card accent-sky reveal" style="--d:.5s"><h3>③ 质数表</h3><p>预处理一次，计数 / 第 k 个 / 孪生对 / 查表判定全变 O(1)。</p></div>
+      <div class="card accent-pink reveal" style="--d:.6s"><h3>④ minPF</h3><p>筛法副产品；质因数分解从 O(√x) 提速到 O(log x)。</p></div>
+    </div>
+    <div class="banner reveal" style="--d:.72s">下节课数论收官：<b>质因数分解与唯一分解定理</b> —— 一个数的「质数指纹」，能算出约数个数与约数和 💡</div></div>
+      </div>
+      <span class="page-no">22 / 23</span>
+      <span class="topic-tag">14 · 小结与预告</span>
+    </section><section class="slide inner-slide " data-topic="15 · 课后挑战">
+      <div class="frame">
+        <div class="kicker reveal" style="--d:.05s">15 · 课后挑战</div>
+        <h2 class="title reveal" style="--d:.14s">把今天的模板，<em>变成自己的</em></h2>
+        
+        <div class="body"><div class="cards c2">
+      <div class="card accent-mint reveal" style="--d:.3s">
+        <span class="tag mint">必做</span><h3>三件小事</h3>
+        <p>① 默写埃氏筛模板，用 n = 100 验证输出。</p>
+        <p>② 写出前 20 个质数，标出其中所有孪生质数对。</p>
+        <p>③ 手算 180 的最小质因数分解与最大质因数。</p>
+      </div>
+      <div class="card accent-yellow reveal" style="--d:.44s">
+        <span class="tag yellow">提高</span><h3>再来两题</h3>
+        <p>① 用区间筛求 [10¹², 10¹²+1000] 中的质数个数。</p>
+        <p>② 思考：怎么快速求 1~n 每个数的约数个数？（提示：SPF）</p>
+        <p>③ 查资料：哥德巴赫猜想目前被验证到什么程度？</p>
+      </div>
+    </div>
+    <div class="banner reveal" style="--d:.62s">限时挑战：<b>10 分钟</b>默写完整 SPF 预处理代码　·　把埃氏筛、SPF、区间筛三个模板整理进笔记本 ✏️</div></div>
+      </div>
+      <span class="page-no">23 / 23</span>
+      <span class="topic-tag">15 · 课后挑战</span>
+    </section>
+        </main>
+    </div>
+
+    <!-- ===========================================
+         PRESENTATION CHROME — lives outside the stage
+         =========================================== -->
+    <nav class="deck-controls" aria-label="幻灯片导航">
+        <button id="prevBtn" aria-label="上一页">←</button>
+        <span class="topic" id="topic">封面 · 初等数论 ②</span>
+        <span class="track"><i id="progress"></i></span>
+        <span class="count" id="count">01 / 23</span>
+        <button id="nextBtn" aria-label="下一页">→</button>
+    </nav>
+
+    <!-- Inline editing: hover top-left corner or press E -->
+    <div class="edit-hotzone" title="编辑模式"></div>
+    <button class="edit-toggle" id="editToggle" title="编辑模式（E）">✏️ 编辑</button>
+    <div class="edit-hint" id="editHint">编辑模式：点任意文字修改 · Ctrl+S 保存为 HTML · E 退出</div>
+
+
+<script>
+/* ===========================================
+   SECTION 11 — SLIDE CONTROLLER
+   Fixed 1920×1080 stage scaled uniformly to any viewport.
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.stage = document.getElementById('deckStage');
+        const fromHash = parseInt(location.hash.slice(1), 10);
+        this.i = (fromHash >= 1 && fromHash <= this.slides.length) ? fromHash - 1 : 0;
+        this.lastWheel = 0;
+        this.touchX = 0; this.touchY = 0;
+        this.sieveGrid = document.getElementById('sieveGrid');
+        this.buildSieveGrid();
+        this.fit();
+        addEventListener('resize', () => this.fit());
+        this.bind();
+        this.show(this.i);
+    }
+
+    fit() {
+        const f = Math.min(innerWidth / 1920, innerHeight / 1080);
+        this.stage.style.transform = `translate(${(innerWidth - 1920 * f) / 2}px, ${(innerHeight - 1080 * f) / 2}px) scale(${f})`;
+    }
+
+    bind() {
+        addEventListener('keydown', (e) => {
+            if (e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true') return;
+            if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); this.next(); }
+            else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); this.prev(); }
+            else if (e.key === 'Home') this.show(0);
+            else if (e.key === 'End') this.show(this.slides.length - 1);
+        });
+        addEventListener('wheel', (e) => {
+            if (Date.now() - this.lastWheel < 620 || Math.abs(e.deltaY) < 18) return;
+            this.lastWheel = Date.now();
+            e.deltaY > 0 ? this.next() : this.prev();
+        }, { passive: true });
+        addEventListener('touchstart', (e) => { this.touchX = e.changedTouches[0].clientX; this.touchY = e.changedTouches[0].clientY; }, { passive: true });
+        addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].clientX - this.touchX;
+            const dy = e.changedTouches[0].clientY - this.touchY;
+            if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? this.next() : this.prev();
+        }, { passive: true });
+        document.getElementById('prevBtn').addEventListener('click', () => this.prev());
+        document.getElementById('nextBtn').addEventListener('click', () => this.next());
+        document.querySelectorAll('.q-card').forEach((card) => {
+            card.addEventListener('click', () => card.classList.toggle('revealed'));
+        });
+    }
+
+    next() { this.show(this.i + 1); }
+    prev() { this.show(this.i - 1); }
+
+    show(n) {
+        this.i = Math.max(0, Math.min(n, this.slides.length - 1));
+        this.slides.forEach((s, k) => {
+            s.classList.toggle('active', k === this.i);
+            s.classList.toggle('visible', k === this.i);
+        });
+        const topic = this.slides[this.i].dataset.topic || '';
+        document.getElementById('count').textContent = `${String(this.i + 1).padStart(2, '0')} / ${this.slides.length}`;
+        document.getElementById('topic').textContent = topic;
+        document.getElementById('progress').style.width = `${(this.i + 1) / this.slides.length * 100}%`;
+        // Replay the sieve animation each time its slide is entered.
+        if (this.slides[this.i].classList.contains('sieve-slide')) {
+            this.sieveGrid.classList.remove('run');
+            void this.sieveGrid.offsetWidth;
+            this.sieveGrid.classList.add('run');
+        }
+        document.querySelectorAll('.q-card.revealed').forEach((c) => c.classList.remove('revealed'));
+    }
+
+    /* 2..50 grid: crossing step comes from each number's smallest prime factor. */
+    buildSieveGrid() {
+        const primes = new Set([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]);
+        for (let n = 2; n <= 50; n++) {
+            let p = 0;
+            for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = d; break; }
+            const div = document.createElement('div');
+            div.className = 'sg-num ' + (primes.has(n) ? 'prime' : 'pg' + (p <= 7 ? p : 7) + ' cross');
+            div.innerHTML = n + (primes.has(n) ? '' : '<i></i>');
+            this.sieveGrid.appendChild(div);
+        }
+    }
+}
+
+/* ===========================================
+   SECTION 12 — INLINE TEXT EDITING
+   Hover top-left corner or press E; Ctrl+S saves an HTML file.
+   =========================================== */
+class InlineEditor {
+    constructor() {
+        this.key = 'csp05-12-deck-edits-v1';
+        this.active = false;
+        this.targets = Array.from(document.querySelectorAll('.frame h1, .frame h2, .frame h3, .frame p, .frame td, .frame th, .cover h1, .cover h2, .cover .lead, .cover .pill, .cover .legend'));
+        this.toggleBtn = document.getElementById('editToggle');
+        this.hint = document.getElementById('editHint');
+        this.restore();
+        const hotzone = document.querySelector('.edit-hotzone');
+        let hide = null;
+        const showBtn = () => { clearTimeout(hide); this.toggleBtn.classList.add('show'); };
+        const hideBtn = () => { hide = setTimeout(() => { if (!this.active) this.toggleBtn.classList.remove('show'); }, 400); };
+        hotzone.addEventListener('mouseenter', showBtn);
+        hotzone.addEventListener('mouseleave', hideBtn);
+        hotzone.addEventListener('click', () => this.toggle());
+        this.toggleBtn.addEventListener('mouseenter', showBtn);
+        this.toggleBtn.addEventListener('mouseleave', hideBtn);
+        this.toggleBtn.addEventListener('click', () => this.toggle());
+        addEventListener('keydown', (e) => {
+            const editing = e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true';
+            if ((e.key === 'e' || e.key === 'E') && !editing) this.toggle();
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); this.save(); this.download(); }
+        });
+    }
+    toggle() {
+        this.active = !this.active;
+        this.targets.forEach((el) => {
+            if (this.active) el.setAttribute('contenteditable', 'true');
+            else el.removeAttribute('contenteditable');
+        });
+        this.toggleBtn.classList.toggle('active', this.active);
+        this.hint.classList.toggle('show', this.active);
+        if (!this.active) this.save();
+    }
+    save() { try { localStorage.setItem(this.key, JSON.stringify(this.targets.map((t) => t.innerHTML))); } catch (e) {} }
+    restore() {
+        try {
+            const data = JSON.parse(localStorage.getItem(this.key) || 'null');
+            if (Array.isArray(data) && data.length === this.targets.length) data.forEach((html, i) => { this.targets[i].innerHTML = html; });
+        } catch (e) {}
+    }
+    download() {
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[contenteditable]').forEach((el) => el.removeAttribute('contenteditable'));
+        const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'CSP05-12_初等数论2_课件.html';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+}
+
+new SlidePresentation();
+new InlineEditor();
+</script>
+
+</body>
+</html>

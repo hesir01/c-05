@@ -25,6 +25,7 @@ int main() {
     for (int i = 2; i <= E; i++) {
         if (spf[i] == 0) {       // i 是质数
             spf[i] = i;
+            // i的倍数的最小质因数都是i
             for (long long j = (long long)i; j <= E; j += i) {
                 if (spf[(int)j] == 0) spf[(int)j] = i;
             }

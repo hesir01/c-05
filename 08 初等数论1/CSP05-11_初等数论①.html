@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSP05-11 初等数论①</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --stage-bg:#080a12; --slide-bg:#080a12;
+  --panel:#0f1320; --panel2:#121829;
+  --ink:#f4f7ff; --mut:#8a93a8; --cyan:#26e8cf; --yellow:#ffe600; --coral:#ff6b5a;
+  --line:rgba(38,232,207,.22); --line2:rgba(255,230,0,.22);
+  --code-bg:#05070e;
+  --c-kw:#26e8cf; --c-fn:#ffe600; --c-num:#ff9d5c; --c-str:#7fe0cf; --c-com:#5b6478; --c-pun:#9aa6bd;
+  --serif:'Noto Sans SC',sans-serif; --sans:'Noto Sans SC',sans-serif; --mono:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(.16,1,.3,1); --dur:.7s;
+}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:transparent}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000}
+.deck-controls button{font-family:var(--mono);font-size:15px;color:var(--cyan);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 16px;margin:0 5px;cursor:pointer}
+@page{size:1920px 1080px;margin:0}
+@media print{html,body{width:1920px;height:auto;overflow:visible;background:#080a12;-webkit-print-color-adjust:exact;print-color-adjust:exact}.deck-viewport{position:static;overflow:visible;background:#080a12}.deck-stage{position:static;width:auto;height:auto;transform:none!important;background:#080a12}.slide{position:relative!important;inset:auto!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;background:#080a12;break-after:page;page-break-after:always}.slide:last-child{break-after:auto;page-break-after:auto}.deck-controls{display:none!important}.reveal{opacity:1!important;transform:none!important}.drill .a{opacity:1!important}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}}
+.atmos{position:absolute;inset:0;z-index:0;background:
+  linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:60px 60px;opacity:.45;
+  -webkit-mask-image:radial-gradient(circle at 30% 35%,#000 0%,transparent 80%);
+  mask-image:radial-gradient(circle at 30% 35%,#000 0%,transparent 80%);}
+.atmos::before{content:"";position:absolute;left:-300px;top:-300px;width:1000px;height:1000px;background:radial-gradient(circle,rgba(255,230,0,.16),transparent 62%)}
+.atmos::after{content:"";position:absolute;right:-240px;bottom:-300px;width:860px;height:860px;background:radial-gradient(circle,rgba(38,232,207,.15),transparent 62%)}
+.scan{position:absolute;inset:0;z-index:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px);pointer-events:none}
+.kicker{font-family:var(--mono);font-weight:700;font-size:25px;color:var(--cyan);letter-spacing:2px;margin-bottom:18px}
+.kicker::before{content:"// "}
+.s-title{font-family:var(--serif);font-weight:900;font-size:64px;line-height:1.12;color:var(--ink)}
+.s-title em{color:var(--yellow);font-style:normal;text-shadow:0 0 26px rgba(255,230,0,.4)}
+.lead{font-family:var(--sans);font-weight:500;font-size:30px;line-height:1.65;color:var(--mut);margin-top:16px}
+.muted{color:var(--mut)}
+.inner{position:absolute;left:120px;top:120px;right:120px;bottom:84px;display:flex;flex-direction:column;z-index:1}
+.bullets{list-style:none;display:flex;flex-direction:column;gap:16px;margin-top:22px}
+.bullets li{font-family:var(--sans);font-size:28px;line-height:1.6;color:var(--ink);padding-left:44px;position:relative}
+.bullets li::before{content:"▸";position:absolute;left:0;top:2px;color:var(--cyan);font-family:var(--mono);font-weight:700}
+.bullets li b{color:var(--cyan)}
+.bullets li .n{color:var(--yellow);font-family:var(--mono);font-weight:700;margin-right:12px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:30px}
+.card{border:1px solid var(--line);border-radius:14px;padding:26px 28px;background:var(--panel);box-shadow:0 0 30px rgba(38,232,207,.08)}
+.card .ch{font-family:var(--mono);font-size:22px;color:var(--cyan);letter-spacing:1px;margin-bottom:12px}
+.card .ch b{color:var(--yellow)}
+.card h3{font-family:var(--serif);font-weight:700;font-size:32px;color:var(--ink);margin-bottom:10px}
+.card p{font-family:var(--sans);font-size:24px;line-height:1.6;color:var(--mut)}
+.code{border:1px solid var(--line);border-radius:14px;background:var(--code-bg);overflow:hidden;box-shadow:0 0 36px rgba(38,232,207,.10);margin-top:20px}
+.code .bar{height:42px;display:flex;align-items:center;gap:9px;padding:0 18px;border-bottom:1px solid var(--line)}
+.code .dot{width:12px;height:12px;border-radius:50%}
+.code .dot.r{background:#ff5f56}.code .dot.y{background:#ffbd2e}.code .dot.g{background:#27c93f}
+.code .fname{font-family:var(--mono);font-size:17px;color:var(--cyan);margin-left:8px}
+.code pre{margin:0;padding:20px 26px;font-family:var(--mono);font-size:23px;line-height:1.5;color:#e7ecf7;white-space:pre;overflow:auto}
+.code .c{color:var(--c-com);font-style:italic}
+.code .k{color:var(--c-kw)}
+.code .fn{color:var(--c-fn);font-weight:700}
+.code .n{color:var(--c-num)}
+.ctable{border-collapse:collapse;margin-top:22px;width:100%;font-family:var(--sans);font-size:25px}
+.ctable th,.ctable td{border:1px solid var(--line);padding:14px 18px;text-align:left;color:var(--ink);line-height:1.5}
+.ctable th{background:rgba(38,232,207,.12);color:var(--cyan);font-weight:700;font-family:var(--mono);font-size:22px}
+.ctable tr td:first-child{font-family:var(--mono);color:var(--yellow);font-weight:700}
+.callout{border-left:5px solid var(--yellow);background:var(--panel);border-radius:0 12px 12px 0;padding:20px 26px;margin-top:22px}
+.callout .h{font-family:var(--mono);font-size:21px;color:var(--cyan);letter-spacing:1px;margin-bottom:8px}
+.callout p{font-family:var(--sans);font-size:26px;line-height:1.62;color:var(--ink)}
+.note{border:1px dashed var(--cyan);border-radius:12px;background:var(--panel);padding:18px 24px;margin-top:20px}
+.note .h{font-family:var(--mono);font-size:21px;color:var(--yellow);margin-bottom:6px}
+.note p{font-family:var(--sans);font-size:25px;line-height:1.6;color:var(--ink)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:22px;align-items:start}
+.drill{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:22px 28px;margin-top:18px}
+.drill .q{font-family:var(--sans);font-weight:700;font-size:27px;color:var(--ink);line-height:1.55}
+.drill .a{font-family:var(--sans);font-weight:400;font-size:24px;color:var(--mut);margin-top:10px;line-height:1.6;opacity:0;transition:opacity .25s}
+body.answers .drill .a,body.editing .drill .a{opacity:1}
+.ctable.compact th,.ctable.compact td{padding:10px 18px}
+.drill .a b{color:var(--yellow)}
+.section{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding-left:160px;padding-right:160px;z-index:1}
+.section .num{font-family:var(--serif);font-weight:900;font-size:230px;color:rgba(38,232,207,.18);line-height:.9;text-shadow:0 0 50px rgba(38,232,207,.25)}
+.section .name{font-family:var(--serif);font-weight:900;font-size:84px;color:var(--ink);margin-top:-22px}
+.section .name em{color:var(--cyan);font-style:normal}
+.section .desc{font-family:var(--sans);font-weight:400;font-size:30px;color:var(--mut);margin-top:16px;max-width:1100px;line-height:1.6}
+.title-wrap{position:absolute;left:130px;top:0;width:1660px;height:1080px;display:flex;flex-direction:column;justify-content:center;z-index:1}
+.title-wrap .term{position:absolute;left:0;top:96px;display:flex;align-items:center;gap:10px}
+.title-wrap .term .d{width:13px;height:13px;border-radius:50%;background:#ff5f56}.title-wrap .term .d.y{background:#ffbd2e}.title-wrap .term .d.g{background:#27c93f}
+.title-wrap .term .t{font-family:var(--mono);font-size:18px;color:var(--mut);margin-left:8px}
+.title-wrap h1{font-family:var(--serif);font-weight:900;font-size:120px;color:var(--ink);line-height:1.04;margin:22px 0 18px;text-shadow:0 0 40px rgba(255,230,0,.12)}
+.title-wrap h1 em{color:var(--yellow);font-style:normal;text-shadow:0 0 30px rgba(255,230,0,.5)}
+.title-wrap .lead{font-family:var(--sans);font-size:36px}
+.title-wrap .meta{margin-top:34px;display:flex;gap:16px;font-family:var(--mono);font-size:22px;color:var(--mut);flex-wrap:wrap}
+.title-wrap .chip{border:1px solid var(--line);border-radius:8px;padding:10px 18px;background:rgba(38,232,207,.05)}
+.title-wrap .chip.hot{background:var(--yellow);color:#080a12;border-color:var(--yellow)}
+.vlabel{position:absolute;right:66px;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-family:var(--mono);font-size:22px;letter-spacing:6px;color:rgba(38,232,207,.55);z-index:1}
+.closing{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;z-index:1}
+.closing h2{font-family:var(--serif);font-weight:900;font-size:76px;color:var(--ink);max-width:1400px;line-height:1.12}
+.closing h2 em{color:var(--cyan);font-style:normal}
+.closing p{font-family:var(--sans);font-size:29px;color:var(--mut);margin-top:22px;max-width:1180px;line-height:1.62}
+.closing .next{font-family:var(--mono);font-size:24px;color:var(--yellow);margin-top:28px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.visible .reveal{opacity:1;transform:translateY(0)}
+.progress{position:fixed;left:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--cyan),var(--yellow));z-index:1000;transition:width .4s var(--ease)}
+.counter{position:fixed;right:26px;bottom:20px;z-index:1000;font-family:var(--mono);font-size:15px;color:#7e8aa0}
+.hint{position:fixed;left:26px;bottom:20px;z-index:1000;font-family:var(--mono);font-size:13px;color:#7e8aa0;opacity:.85}
+.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000;cursor:pointer}
+.edit-toggle{position:fixed;top:14px;left:14px;z-index:10001;opacity:0;pointer-events:none;transition:opacity .3s;background:var(--panel);border:1px solid var(--line);color:var(--cyan);border-radius:10px;width:46px;height:46px;font-size:22px;cursor:pointer}
+.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto}
+body.editing [contenteditable="true"]{outline:2px dashed var(--yellow);outline-offset:4px;border-radius:6px}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--cyan);color:#05070e;font-family:var(--mono);font-weight:700;padding:12px 26px;border-radius:10px;z-index:10002;transition:transform .4s var(--ease)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}.slide{position:relative!important;display:block!important;visibility:visible!important;opacity:1!important;height:1080px;break-after:page}.deck-stage{position:static!important;height:auto!important;transform:none!important}html,body,.deck-viewport{position:static!important;overflow:visible!important;height:auto!important}.drill .a{opacity:1!important}</style></noscript>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+<div class="atmos"></div><div class="scan"></div>
+
+<!-- 1 封面 -->
+<section class="slide title active visible">
+  <div class="vlabel">NUMBER THEORY · 数论</div>
+  <div class="title-wrap">
+    <div class="term"><span class="d"></span><span class="d y"></span><span class="d g"></span><span class="t">csp@number_theory — zsh</span></div>
+    <div class="kicker reveal" style="transition-delay:.05s">CSP 信奥编程课堂 — 初等数论 ① · 建议 3 课时</div>
+    <h1 class="reveal" style="transition-delay:.18s">初等数论 <em>①</em><br>整数的<em>秘密</em></h1>
+    <div class="lead reveal" style="transition-delay:.34s">约数 &amp; 倍数 · 素数判定 · 唯一分解定理 · 约数个数与约数和 · GCD / LCM · 取模</div>
+    <div class="meta reveal" style="transition-delay:.5s">
+      <span class="chip hot">🧮 算法竞赛地基</span>
+      <span class="chip">C++ · O(√n) · 取模</span>
+      <span class="chip">穹狼科创 · 菠萝老师</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2 课程目标 -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker reveal" style="transition-delay:.05s">// 课程目标 🎯</div>
+    <h2 class="s-title reveal" style="transition-delay:.15s">六件工具，今天入手</h2>
+    <div class="cards">
+      <div class="card reveal" style="transition-delay:.28s"><div class="ch">① 约数与素数</div><h3>成对枚举 · 试除</h3><p>O(√n) 枚举约数、试除判素数；1 非素非合、2 唯一偶素数。</p></div>
+      <div class="card reveal" style="transition-delay:.40s"><div class="ch">② 唯一分解定理</div><h3>拆到质数为止</h3><p>n = ∏p^e，试除到 √n 补尾巴；乘积只合并指数。</p></div>
+      <div class="card reveal" style="transition-delay:.52s"><div class="ch">③ 约数个数与和</div><h3>两条公式</h3><p>∏(e+1) 与 ∏(1+p+…+p^e)，对应 P2138 / P2139 / P2578。</p></div>
+    </div>
+    <div class="cards" style="margin-top:26px">
+      <div class="card reveal" style="transition-delay:.64s"><div class="ch">④ 模运算</div><h3>边算边取模</h3><p>加乘先取模、减法 +m；答案取模 10⁹+7 / 9901。</p></div>
+      <div class="card reveal" style="transition-delay:.76s"><div class="ch">⑤ GCD</div><h3>欧几里得</h3><p>递归与循环两写法：gcd(a,b)=gcd(b,a%b)，O(log n)。</p></div>
+      <div class="card reveal" style="transition-delay:.88s"><div class="ch">⑥ LCM 与互质</div><h3>先除后乘</h3><p>a/gcd×b 防溢出；孩子把 6/8 化成 3/4，就是本课的直接应用。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 知识回顾 -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker reveal" style="transition-delay:.05s">// 知识回顾 🔗 · 10 分钟</div>
+    <h2 class="s-title reveal" style="transition-delay:.15s">从贪心算法，进入数论单元</h2>
+    <div class="two-col">
+      <ul class="bullets reveal" style="transition-delay:.28s">
+        <li>上节课收官的是<strong>贪心算法</strong>：每步局部最优，排序 + 一遍扫描。从今天起进入<strong>初等数论</strong>——一个「算法与数学交织」的新单元，共三课。</li>
+        <li>好消息：约数、质数、最大公约数孩子数学课见过；新任务是把它们<strong>变成代码</strong>，对齐 OJ 本章 10 道题（1 套客观题 + 9 道编程题）。</li>
+        <li>互动：18 的所有约数？（1,2,3,6,9,18，约数成对）；30 拆质因数？（2×3×5）；gcd(105,45) 走几步？（105→45→15→0，得 15）</li>
+      </ul>
+      <div class="callout reveal" style="transition-delay:.40s">
+        <div class="h">👩‍🏫 教师引导</div>
+        <p>怎么判断 n 是不是偶数？<span class="n">n % 2 == 0</span>——<span class="n">%</span> 就是取余数，本课的主角。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 新知导入 -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker reveal" style="transition-delay:.05s">// 新知导入 🎬</div>
+    <h2 class="s-title reveal" style="transition-delay:.15s">网购加密的秘密</h2>
+    <ul class="bullets reveal" style="transition-delay:.28s">
+      <li>你每天网购、聊天、转账，数据在网络里传输却不怕被偷看——因为 <strong>HTTPS 加密</strong>。</li>
+      <li>它的数学根基：把一个<strong>几百位的大合数</strong>分解成两个质数的乘积。15 = 3×5 人人会分；大数字大到几百位，最快的计算机也要算上万年！</li>
+      <li>「看似简单的整数，藏着无穷的秘密」——这就是数论。今天从地基开始：拆质因数、数约数、求 GCD，正好对应 OJ 本章练习。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 5 知识点1 约数 -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker reveal" style="transition-delay:.05s">// 知识点 1 · 约数与倍数：成对出现 🔴</div>
+    <h2 class="s-title reveal" style="transition-delay:.15s">约数成对，只枚举到 √n</h2>
+    <div class="code reveal" style="transition-delay:.28s">
+      <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="fname">divisors.cpp</span></div>
+      <pre><span class="c">// a % b == 0 记 b|a：b 是 a 的约数，a 是 b 的倍数</span>
+<span class="k">for</span> (<span class="k">int</span> i = 1; (<span class="k">long long</span>)i * i &lt;= n; i++) {
+    <span class="k">if</span> (n % i == 0) {
+        cout &lt;&lt; i &lt;&lt; <span class="c">" "</span>;                  <span class="c">// 小的一半</span>
+        <span class="k">if</span> (i != n / i) cout &lt;&lt; n / i &lt;&lt; <span class="c">" "</span>;  <span class="c">// 大的一半（平方数防重）</span>
+    }
+}</pre>
+    </div>
+    <div class="note reveal" style="transition-delay:.44s"><div class="h">⚠️ 溢出防护 · OJ 提醒</div><p>关键观察：找到小约数 i，就同时得到大约数 n/i。<strong>约数成对</strong>，只需枚举 i ≤ √n。循环条件用 <span class="n">i*i&lt;=n</span> 且 i 用 long long 参与乘法——防 i×i 溢出。P2138 / P2139 / P2578 不只要「列出」，还要数个数、求和，得靠后面的唯一分解公式。</p></div>
+  </div>
+</section>
+
+<!-- 6 知识点2 素数 -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker reveal" style="transition-delay:.05s">// 知识点 2 · 素数与合数：试除法 🔴</div>
+    <h2 class="s-title reveal" style="transition-delay:.15s">试到 √n 就够了</h2>
+    <div class="two-col">
+      <div class="code reveal" style="transition-delay:.28s">
+        <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="fname">isPrime.cpp</span></div>
+        <pre><span class="k">bool</span> <span class="fn">isPrime</span>(<span class="k">int</span> n) {
+    <span class="k">if</span> (n &lt; 2) <span class="k">return</span> <span class="k">false</span>;       <span class="c">// 0、1 不是素数</span>
+    <span class="k">for</span> (<span class="k">int</span> i = 2; (<span class="k">long long</span>)i*i &lt;= n; i++)
+        <span class="k">if</span> (n % i == 0) <span class="k">return</span> <span class="k">false</span>;  <span class="c">// 找到约数→合数</span>
+    <span class="k">return</span> <span class="k">true</span>;
+}</pre>
+      </div>
+      <div class="callout reveal" style="transition-delay:.42s">
+        <div class="h">📌 定义与边界</div>
+        <p>素数：大于 1 且只有 1 和自身两个约数（2,3,5,7,11…）。<br><b>1 既不是素数也不是合数</b>；<strong>2 是唯一的偶素数</strong>。<br>把它们相乘就得到所有整数——下一页的<strong>唯一分解定理</strong>。</p>
+      </div>
+    </div>
+    <div class="note reveal" style="transition-delay:.56s"><div class="h">💡 为什么试到 √n</div><p>若 n 有大于 √n 的约数 p，则 n/p 是小于 √n 的约数——早被试出来了。O(√n)，n=10⁹ 时仅需约 3 万次。</p></div>
+  </div>
+</section>
+
+<!-- 7 知识点3 唯一分解定理与质因数分解 -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker reveal" style="transition-delay:.05s">// 知识点 3 · 唯一分解定理与质因数分解 🔴</div>
+    <h2 class="s-title reveal" style="transition-delay:.15s">每个整数，都只有一种拆法</h2>
+    <div class="two-col">
+      <div class="code reveal" style="transition-delay:.28s">
+        <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="fname">factor.cpp</span></div>
+        <pre><span class="c">// n = p1^e1 · p2^e2 · …；下面是 main 内的片段</span>
+<span class="k">long long</span> x; cin &gt;&gt; x;  map&lt;<span class="k">long long</span>,<span class="k">int</span>&gt; ex;
+<span class="k">for</span> (<span class="k">long long</span> d = 2; d * d &lt;= x; ) {
+    <span class="k">if</span> (x % d == 0) { <span class="k">int</span> e = 0;
+        <span class="k">while</span> (x % d == 0) { x /= d; e++; }
+        ex[d] += e;                 <span class="c">// 乘积：指数相加</span>
+    } <span class="k">else</span> d++;
+}
+<span class="k">if</span> (x &gt; 1) ex[x] += 1;         <span class="c">// 剩余的大质因子</span></pre>
+      </div>
+      <div class="callout reveal" style="transition-delay:.42s">
+        <div class="h">📐 由分解得到的两条公式</div>
+        <p>约数个数 <b>d(n) = ∏(eᵢ+1)</b><br>约数和 <b>σ(n) = ∏(1+p+…+p^e)</b><br>例：12 = 2²×3 → 个数 (2+1)(1+1)=6，和 (1+2+4)(1+3)=28。<br><span class="muted" style="font-size:22px">∏ 读作「连乘」：把每个质因子的括号相乘。</span></p>
+      </div>
+    </div>
+    <div class="note reveal" style="transition-delay:.56s"><div class="h">🎯 OJ 对应</div><p>P2138 / P2139：乘积不必真算，各数分解后<strong>合并指数</strong>再套公式（mod 10⁹+7）；P2578：A^B 的指数变成 <b>e×B</b>（mod 9901）；客观题第 4 / 5 / 9 / 10 题直接考定理表述。上机补 <b>#include &lt;bits/stdc++.h&gt;</b>、<b>using namespace std;</b> 和 main 即可照抄。</p></div>
+  </div>
+</section>
+
+<!-- 8 知识点4 同余与模运算 -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker reveal" style="transition-delay:.05s">// 知识点 4 · 同余与模运算 🔴</div>
+    <h2 class="s-title reveal" style="transition-delay:.15s">加乘可先取模，减法记得 +m</h2>
+    <div class="two-col">
+      <ul class="bullets reveal" style="transition-delay:.28s">
+        <li><strong>同余</strong>：a 和 b 除以 m 余数相同，记 a ≡ b (mod m)。例：7 ≡ 2 (mod 5)。</li>
+        <li>用途：大数运算防溢出——「边算边取模」。本章 P2138 / P2139 对 10⁹+7、P2578 对 9901 取模，全靠它。</li>
+      </ul>
+      <div class="code reveal" style="transition-delay:.42s">
+        <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="fname">mod.cpp</span></div>
+        <pre>(a + b) % m = ((a%m) + (b%m)) % m
+(a * b) % m = ((a%m) * (b%m)) % m
+(a - b) % m = ((a%m) - (b%m) + m) % m
+            <span class="c">// ← 减法要 +m 防负数！</span></pre>
+      </div>
+    </div>
+    <div class="callout reveal" style="transition-delay:.56s"><div class="h">🎯 OJ 取模三题</div><p>P2138 / P2139 答案对 <b>10⁹+7</b> 取模，P2578 对 <b>9901</b> 取模。连乘每步取模；减法先 +MOD；模意义下不能直接除，要用逆元（第 3 课时讲，本节先记住不能直接除）。</p></div>
+  </div>
+</section>
+
+<!-- 9 知识点5 GCD -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker reveal" style="transition-delay:.05s">// 知识点 5 · GCD：欧几里得算法 🔴</div>
+    <h2 class="s-title reveal" style="transition-delay:.15s">辗转相除，三步出答案</h2>
+    <div class="two-col">
+      <div class="code reveal" style="transition-delay:.28s">
+        <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="fname">gcd.cpp</span></div>
+        <pre><span class="k">int</span> <span class="fn">gcd</span>(<span class="k">int</span> a, <span class="k">int</span> b) {     <span class="c">// 递归</span>
+    <span class="k">return</span> b == 0 ? a : <span class="fn">gcd</span>(b, a % b);
+}
+<span class="c">// 循环：while(b){ t=a%b; a=b; b=t; } return a;</span>
+<span class="c">// OJ 第1题：gcd(105,45)→gcd(45,15)→gcd(15,0)=15</span></pre>
+      </div>
+      <div class="callout reveal" style="transition-delay:.42s">
+        <div class="h">📜 核心定理</div>
+        <p>gcd(a,b) = gcd(b, a%b)，边界 gcd(a,0) = a。a、b 的最大公约数必整除 a%b（余数 = a−k×b），故规模每步缩小；<b>a &lt; b 时第一轮自动交换</b>。复杂度 O(log n)。</p>
+      </div>
+    </div>
+    <div class="note reveal" style="transition-delay:.56s"><div class="h">🎯 OJ 对应</div><p>客观题考递归序列与「a&lt;b 时循环写法也成立」；编程题 S0511A1 / A4 / A5 / C1 / YTB1207 全以 gcd 为骨架：互质对数、分数约分、∑gcd(i,n)。</p></div>
+  </div>
+</section>
+
+<!-- 10 知识点6 LCM -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker reveal" style="transition-delay:.05s">// 知识点 6 · LCM：一行公式 🔴</div>
+    <h2 class="s-title reveal" style="transition-delay:.15s">先除后乘，防止溢出</h2>
+    <div class="two-col">
+      <div class="code reveal" style="transition-delay:.28s">
+        <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="fname">lcm.cpp</span></div>
+        <pre><span class="k">long long</span> <span class="fn">lcm</span>(<span class="k">int</span> a, <span class="k">int</span> b) {
+    <span class="k">return</span> (<span class="k">long long</span>)a / <span class="fn">gcd</span>(a, b) * b;
+}</pre>
+      </div>
+      <div class="callout reveal" style="transition-delay:.42s">
+        <div class="h">📐 公式</div>
+        <p>lcm(a,b) = a / gcd(a,b) × b ——<strong>先除后乘！</strong>若先乘后除，a×b 可能溢出 int；先除后乘保证中间结果不超过 lcm 本身。</p>
+      </div>
+    </div>
+    <div class="note reveal" style="transition-delay:.56s"><div class="h">⚠️ OJ 第 8 题口径</div><p>客观题「<b>a*b/gcd</b> 能否求 LCM」官方判 <b>A 正确</b>（公式数学上成立）；但 S0511A1 的 a,b≤10⁹，int 下 a*b 会溢出，写代码仍须 <b>a/gcd*b</b> + long long。互质：gcd=1（如 8 和 15）。</p></div>
+  </div>
+</section>
+
+<!-- 11 抢答时间 ⚡ -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker reveal" style="transition-delay:.05s">// 动手试 ⚡ · 先别翻页，先自己算</div>
+    <h2 class="s-title reveal" style="transition-delay:.15s">抢答时间：三道口头题</h2>
+    <div class="drill reveal" style="transition-delay:.28s"><div class="q">① 18 的约数有几个？把它们全写出来。</div><div class="a">6 个：1、2、3、6、9、18（成对：1×18、2×9、3×6）。</div></div>
+    <div class="drill reveal" style="transition-delay:.40s"><div class="q">② 30 的唯一分解是什么？为什么 30 = 5×6 不算？</div><div class="a">30 = 2×3×5；6 还能拆成 2×3，没有拆到全是质数。</div></div>
+    <div class="drill reveal" style="transition-delay:.52s"><div class="q">③ gcd(105,45) 的递归序列是什么？最后返回几？</div><div class="a">gcd(105,45) → gcd(45,15) → gcd(15,0) = 15。</div></div>
+    <div class="callout reveal" style="transition-delay:.64s"><div class="h">🙋 教师引导</div><p>让学生先举手口答，三题都答完再按 <b>A</b> 显示答案，别急着翻页。</p></div>
+  </div>
+</section>
+
+<!-- 12 上机练习 · 热身组 💻 -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker reveal" style="transition-delay:.05s">// 上机练习 💻 · 热身组（先算 OJ 样例，再提交）</div>
+    <h2 class="s-title reveal" style="transition-delay:.15s">三道必过题，样例先自己算</h2>
+    <div class="drill reveal" style="transition-delay:.28s"><div class="q">S0511A1 · 最大公约数与最小公倍数　输入 <b>12 18</b>，输出？</div><div class="a">第一行 6，第二行 36（gcd=6，lcm=12/6×18=36）。</div></div>
+    <div class="drill reveal" style="transition-delay:.40s"><div class="q">S0511A2 · 判断素数　n=4，输入 <b>2 4 7 9</b>，输出？</div><div class="a">Yes No Yes No。再试 OJ 第二组 1 13 100 → No Yes No（1 非素数）。</div></div>
+    <div class="drill reveal" style="transition-delay:.52s"><div class="q">S0511A5 · 最简分数化简　输入 <b>6 8</b>，输出？</div><div class="a">3/4（分子分母同除 gcd=2）；第二组 12 15 → 4/5。</div></div>
+    <div class="callout reveal" style="transition-delay:.64s"><div class="h">⌨️ 上机要求</div><p>先写出样例答案，再到 OJ 敲完整程序；互相检查 <b>a*b</b> 有没有溢出、有没有写成 <b>a/gcd*b</b>。</p></div>
+  </div>
+</section>
+
+<!-- 13 上机练习 · 挑战组 💻 -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker reveal" style="transition-delay:.05s">// 上机练习 💻 · 挑战组（第 2、3 课时做）</div>
+    <h2 class="s-title reveal" style="transition-delay:.15s">分解质因数之后，再数约数</h2>
+    <div class="drill reveal" style="transition-delay:.28s"><div class="q">P2138 · 乘积的约数个数　n=5，输入 <b>3 2 4 18 11</b>，输出？</div><div class="a">40。乘积 = 2⁴×3³×11 → (4+1)(3+1)(1+1) = 40。</div></div>
+    <div class="drill reveal" style="transition-delay:.40s"><div class="q">P2139 · 乘积的约数和　n=5，输入 <b>3 2 4 18 11</b>，输出？</div><div class="a">14880。(1+2+4+8+16)(1+3+9+27)(1+11) = 31×40×12。</div></div>
+    <div class="drill reveal" style="transition-delay:.52s"><div class="q">P2578 · 约数求和　输入 <b>2 3</b>，输出？先想 A^B 的指数怎么处理。</div><div class="a">15。2³=8，约数和 1+2+4+8=15；A^B 的质因子指数要 ×B。</div></div>
+    <div class="callout reveal" style="transition-delay:.64s"><div class="h">📌 提示</div><p>这三题靠 ∏(e+1) 与 ∏(1+p+…+p^e)；P2578 的快速幂与逆元留到第 3 课时再讲。</p></div>
+  </div>
+</section>
+
+<!-- 14 OJ 客观题演练（S0511A6） -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker reveal" style="transition-delay:.05s">// OJ 客观题演练 ⚡ · S0511A6（按 A 显示答案）</div>
+    <h2 class="s-title reveal" style="transition-delay:.15s">5 选择 + 5 判断，先自己算</h2>
+    <div class="drill reveal" style="transition-delay:.28s"><div class="q">1.（选择）gcd(105,45) 的递归调用序列？　A.→(45,60)→(60,15)→(15,0)　B.→(45,15)→(15,0)　C.→(60,45)→(15,45)　D.→(15,45)→(15,0)</div><div class="a">答案：<b>B</b>。105%45=15，45%15=0，返回 15。</div></div>
+    <div class="drill reveal" style="transition-delay:.40s"><div class="q">4.（选择）按唯一分解定理，正确的是？　A.18=3×6　B.28=4×7　C.36=2×3×6　D.30=2×3×5</div><div class="a">答案：<b>D</b>。必须拆到全是质数；6、4 还能继续拆。</div></div>
+    <div class="drill reveal" style="transition-delay:.52s"><div class="q">8.（判断）int lcm(int a,int b){ return a*b/gcd(a,b); } 能求最小公倍数。（A=正确，B=错误）</div><div class="a">答案：<b>A（OJ 官方口径）</b>。公式数学上成立；但 S0511A1 数据到 10⁹，代码仍要写 a/gcd*b + long long 防溢出。</div></div>
+    <div class="drill reveal" style="transition-delay:.64s"><div class="q">10.（判断）大于 1 的自然数都可分解成若干个「不同」质数的乘积，且唯一。（ ）</div><div class="a">答案：<b>B 错误</b>。质因数可重复（4=2²）；定理说的是「质数幂的乘积」。</div></div>
+  </div>
+</section>
+
+<!-- 15 OJ 编程题题单（本章 10 题） -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker reveal" style="transition-delay:.05s">// 课堂练习对应表 · OJ 08 初等数论1（10 题）</div>
+    <h2 class="s-title reveal" style="transition-delay:.15s">每一题，落到一个知识点</h2>
+    <table class="ctable compact" style="font-size:22px;margin-top:12px">
+      <tr><th>题号</th><th>题目</th><th>对应知识点 / 易错点</th></tr>
+      <tr><td>S0511A6</td><td>初等数论① · 课堂客观题</td><td>5 选择 + 5 判断；课上抢答后讲评</td></tr>
+      <tr><td>S0511A1</td><td>最大公约数与最小公倍数</td><td>gcd + a/gcd×b；a,b≤10⁹ 用 long long</td></tr>
+      <tr><td>S0511A2</td><td>判断素数</td><td>试除到 √x；1 非素、2 唯一偶素数</td></tr>
+      <tr><td>S0511A4</td><td>区间互质对数</td><td>双重循环 + gcd=1；l,r≤1000</td></tr>
+      <tr><td>S0511A5</td><td>最简分数化简</td><td>分子分母同除 gcd，输出 (p/g)/(q/g)，如 6 8 → 3/4</td></tr>
+      <tr><td>S0511C1</td><td>GCD 之和</td><td>∑gcd(i,n)；答案 long long</td></tr>
+      <tr><td>P2138</td><td>乘积的约数个数</td><td>合并指数 + ∏(e+1)；mod 10⁹+7</td></tr>
+      <tr><td>P2139</td><td>乘积的约数和</td><td>合并指数 + ∏(1+p+…+p^e)；mod 10⁹+7</td></tr>
+      <tr><td>P2578</td><td>约数求和</td><td>A^B 指数×B；快速幂 + 逆元；mod 9901</td></tr>
+      <tr><td>YTB1207</td><td>求最大公约数问题</td><td>gcd 循环/递归，a,b&lt;10⁹</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 16 小结 -->
+<section class="slide closing">
+  <h2 class="reveal" style="transition-delay:.1s">数论第一课，<em>六件工具</em>入手</h2>
+  <p class="reveal" style="transition-delay:.3s">
+    <strong>约数枚举 / 素数判定：</strong>成对 √n、试除 √n；<strong>唯一分解定理：</strong>n = ∏p^e，乘积只合并指数；<br>
+    <strong>约数个数 / 约数和：</strong>∏(e+1) 与 ∏(1+p+…+p^e)；<br>
+    <strong>模运算：</strong>加减乘边算边取模、除法用逆元；<br>
+    <strong>GCD：</strong>欧几里得 O(log n)，递归与循环皆可；<strong>LCM：</strong>a/gcd×b，先除后乘防溢出。
+  </p>
+  <div class="next reveal" style="transition-delay:.5s">下节课（OJ 09）—— 埃氏筛 / 线性筛 + 最小质因数快速分解；第 3 课（OJ 10）再求因数个数、因数之和与阶乘末尾的零 💡</div>
+</section>
+
+</main>
+</div>
+
+<div class="deck-controls"><button type="button" id="prevBtn">‹ 上一页</button><button type="button" id="ansBtn">显示答案 (A)</button><button type="button" id="nextBtn">下一页 ›</button></div>
+<div class="progress" id="progress"></div>
+<div class="counter" id="counter"></div>
+<div class="hint">← → 翻页 · 空格 · 滚轮 · A 显示答案</div>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="编辑模式 (E)">✏️</button>
+<div class="toast" id="toast"></div>
+
+<script>
+function setupScale(){
+  const stage=document.getElementById('deckStage');
+  const f=Math.min(innerWidth/1920,innerHeight/1080);
+  const x=(innerWidth-1920*f)/2, y=(innerHeight-1080*f)/2;
+  stage.style.transform='translate('+x+'px,'+y+'px) scale('+f+')';
+}
+addEventListener('resize',setupScale);setupScale();
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+function show(i){
+  cur=Math.max(0,Math.min(i,slides.length-1));
+  document.body.classList.remove('answers');
+  const ab=document.getElementById('ansBtn'); if(ab)ab.textContent='显示答案 (A)';
+  slides.forEach((s,k)=>{s.classList.toggle('active',k===cur);s.classList.toggle('visible',k===cur);});
+  const p=document.getElementById('progress'); if(p)p.style.width=((cur+1)/slides.length*100)+'%';
+  const c=document.getElementById('counter'); if(c)c.textContent=(cur+1)+' / '+slides.length;
+}
+addEventListener('keydown',e=>{
+  if(e.target.getAttribute&&e.target.getAttribute('contenteditable'))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(cur+1);}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1);}
+  else if(e.key==='Home'){show(0);} else if(e.key==='End'){show(slides.length-1);}
+  else if(e.key==='a'||e.key==='A'){toggleAnswers();}
+});
+let lastWheel=0;
+addEventListener('wheel',e=>{ const t=Date.now(); if(Math.abs(e.deltaY)<30||t-lastWheel<450)return; lastWheel=t; show(cur+(e.deltaY>0?1:-1)); },{passive:true});
+let tx=0; addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>50)show(cur+(dx<0?1:-1));},{passive:true});
+show(0);
+const btnPrev=document.getElementById('prevBtn'),btnNext=document.getElementById('nextBtn'),btnAns=document.getElementById('ansBtn');
+btnPrev.onclick=()=>show(cur-1); btnNext.onclick=()=>show(cur+1);
+function toggleAnswers(){const on=document.body.classList.toggle('answers');btnAns.textContent=on?'隐藏答案 (A)':'显示答案 (A)';}
+btnAns.onclick=toggleAnswers;
+const EDIT_KEY='{{SECRET_5n11thry9}}', EDIT_SEL='.s-title,.lead,.bullets li,.card h3,.card p,.callout p,.note p,.drill .q,.drill .a,.closing p,.closing h2,.title-wrap h1,.title-wrap .lead';
+const editor={isActive:false,
+  toggle(){this.isActive=!this.isActive;document.body.classList.toggle('editing',this.isActive);const t=document.getElementById('editToggle');t.classList.toggle('active',this.isActive);if(this.isActive){this.bind();this.applySaved();}else{this.save();}},
+  bind(){let n=0;document.querySelectorAll(EDIT_SEL).forEach(el=>{el.setAttribute('data-edit','e'+(n++));el.setAttribute('contenteditable','true');});},
+  applySaved(){try{const s=localStorage.getItem(EDIT_KEY);if(!s)return;const m=JSON.parse(s);m.forEach(([k,txt])=>{const el=document.querySelector('[data-edit="'+k+'"]');if(el)el.innerHTML=txt;});}catch(e){}},
+  save(){const map=[];document.querySelectorAll('[data-edit]').forEach(el=>{map.push([el.getAttribute('data-edit'),el.innerHTML]);});localStorage.setItem(EDIT_KEY,JSON.stringify(map));this.toast('已保存');},
+  toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1400);}};
+document.getElementById('editToggle').addEventListener('click',()=>{editor.toggle();});
+const hz=document.getElementById('editHotzone'),et=document.getElementById('editToggle');let hideT=null;
+hz.addEventListener('mouseenter',()=>{clearTimeout(hideT);et.classList.add('show');});
+hz.addEventListener('mouseleave',()=>{hideT=setTimeout(()=>{if(!editor.isActive)et.classList.remove('show');},400);});
+et.addEventListener('mouseenter',()=>clearTimeout(hideT));
+et.addEventListener('mouseleave',()=>{hideT=setTimeout(()=>{if(!editor.isActive)et.classList.remove('show');},400);});
+hz.addEventListener('click',()=>{editor.toggle();});
+addEventListener('keydown',e=>{if((e.key==='e'||e.key==='E')&&!e.target.getAttribute('contenteditable')){editor.toggle();}});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();editor.save();}});
+</script>
+</body>
+</html>
