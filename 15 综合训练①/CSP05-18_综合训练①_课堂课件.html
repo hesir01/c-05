@@ -76,6 +76,13 @@ b.t { color: var(--teal); } b.a { color: var(--amber); } b.c { color: var(--cora
 @keyframes glow  { 0%,100% { box-shadow: 0 0 0 rgba(255,183,3,0); } 50% { box-shadow: 0 0 30px rgba(255,183,3,.6); } }
 @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
 @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+@keyframes hop { 0% { transform: translate(var(--hop-from, 0px), 0) scale(1); } 50% { transform: translate(calc(var(--hop-from, 0px) / 2), -64px) scale(1.12); } 100% { transform: none; } }
+@keyframes splash { 0% { opacity: 0; transform: scale(.3); } 45% { opacity: 1; transform: scale(1.25); } 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes cardIn { 0% { opacity: 0; transform: translateY(46px) scale(.6); } 70% { transform: translateY(-10px) scale(1.08); } 100% { opacity: 1; transform: none; } }
+@keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes noNo { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes flineIn { from { opacity: 0; transform: translateX(-44px); } to { opacity: 1; transform: none; } }
+@keyframes winGlow { 0%,100% { text-shadow: 0 0 0 rgba(255,183,3,0); } 50% { text-shadow: 0 0 34px rgba(255,183,3,.95); } }
 .a { animation-duration: .6s; animation-timing-function: var(--ease); animation-fill-mode: both; animation-delay: var(--d, 0s); }
 .slide.active .a-pop   { animation-name: pop; }
 .slide.active .a-drift { animation-name: drift; }
@@ -206,7 +213,20 @@ td b { color: var(--teal); } td .bad { color: var(--coral); font-weight: 700; }
 .rstone { position: absolute; top: 16px; width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; display: grid; place-items: center; font: 700 26px 'JetBrains Mono'; background: rgba(244,234,216,.1); border: 3px solid var(--line); color: var(--ink); transition: all .35s var(--ease); }
 .rstone.used { border-color: var(--teal); background: rgba(46,196,182,.2); color: var(--teal); }
 .rfrog { position: absolute; top: 108px; font-size: 56px; margin-left: -30px; transition: left .45s var(--ease); }
-.rfail { position: absolute; top: 14px; font: 700 30px 'Noto Sans SC'; color: var(--coral); margin-left: -60px; width: 120px; text-align: center; }
+.rfrog.hop { animation: hop .55s var(--ease); }
+.rfrog.dead { animation: shake .5s var(--ease) 2; }
+.splash { position: absolute; top: 118px; font-size: 34px; pointer-events: none; animation: splash .6s ease-out forwards; margin-left: -17px; }
+.bx.anim { animation: cardIn .5s var(--ease) both; }
+.bx.anim.bump { animation: bump .45s var(--ease); }
+.bx.anim.nono { animation: noNo .5s var(--ease); }
+.drow.anim > .cells .bx { animation: cardIn .45s var(--ease) both; }
+.drow.anim > .cells .bx:nth-child(2) { animation-delay: .12s; }
+.drow.anim > .cells .bx:nth-child(3) { animation-delay: .24s; }
+.drow.anim > .cells .bx:nth-child(4) { animation-delay: .36s; }
+.fline { animation: flineIn .4s var(--ease) both; }
+.big.win { animation: winGlow 1.6s ease-in-out 3; }
+.narr.flash { animation: bump .4s var(--ease); }
+.rfail { position: absolute; top: 172px; font: 700 30px 'Noto Sans SC'; color: var(--coral); margin-left: -60px; width: 120px; text-align: center; animation: rise .4s var(--ease); }
 
 /* ---------- 讲稿与控制条 ---------- */
 #notes {
@@ -880,8 +900,8 @@ pkGo.onclick = () => {
     pkTested[x] = ok;
     $('#pkCars').innerHTML = cars.map((c, i) => {
         const s = c.reduce((a, b) => a + b, 0);
-        return `<div class="drow" style="margin-bottom:14px"><span class="dlab ${ok ? 'l' : 'r'}">车 ${i + 1}</span><div class="cells">${c.map(w => `<div class="bx sm ${ok ? 'l' : 'pk'}">${w}</div>`).join('')}<div style="align-self:center; font:700 26px 'JetBrains Mono'; color:var(--dim); margin-left:12px">= ${s}${s > x ? ' ⚠超载!' : ''}</div></div></div>`;
-    }).join('') + `<div class="narr" style="border-color:${ok ? 'var(--teal)' : 'var(--coral)'}; background:${ok ? 'rgba(46,196,182,.08)' : 'rgba(255,107,107,.08)'}">载量 ${x}：要 <b>${cars.length} 辆</b>，${ok ? `≤ k=${K} → <b style="color:var(--teal)">✓ 可行</b>` : `&gt; k=${K} → <b style="color:var(--coral)">✗ 不可行</b>`}${ok && pkTested[x - 1] === false ? '　🎯 和左边的 ✗ 夹出了分界线：答案就是它！' : ''}</div>`;
+        return `<div class="drow anim" style="margin-bottom:14px"><span class="dlab ${ok ? 'l' : 'r'}">车 ${i + 1}</span><div class="cells">${c.map(w => `<div class="bx sm ${ok ? 'l' : 'pk'}">${w}</div>`).join('')}<div style="align-self:center; font:700 26px 'JetBrains Mono'; color:var(--dim); margin-left:12px">= ${s}${s > x ? ' ⚠超载!' : ''}</div></div></div>`;
+    }).join('') + `<div class="narr flash" style="border-color:${ok ? 'var(--teal)' : 'var(--coral)'}; background:${ok ? 'rgba(46,196,182,.08)' : 'rgba(255,107,107,.08)'}">载量 ${x}：要 <b>${cars.length} 辆</b>，${ok ? `≤ k=${K} → <b style="color:var(--teal)">✓ 可行</b>` : `&gt; k=${K} → <b style="color:var(--coral)">✗ 不可行</b>`}${ok && pkTested[x - 1] === false ? '　🎯 和左边的 ✗ 夹出了分界线：答案就是它！' : ''}</div>`;
     pkStrip();
 };
 pkReset.onclick = () => {
@@ -912,20 +932,21 @@ function rvPlan(d) {
         cur = nxt;
     }
 }
-function rvScene() {
+function rvScene(justHopped = 0, deadNow = false) {
     const d = +rvD.value, used = rvSeq.slice(0, rvI).map(x => x.to).filter(v => typeof v === 'number');
     const frog = rvI === 0 ? 0 : (rvSeq[rvI - 1].to === '岸' ? rL : (rvSeq[rvI - 1].to === null ? rvSeq[rvI - 1].from : rvSeq[rvI - 1].to));
     const dead = rvI > 0 && rvSeq[rvI - 1].to === null;
     rvField.innerHTML =
         `<div class="bank start">起点</div><div class="bank end">对岸</div><div class="water"></div>` +
         rStones.map(s => `<div class="rstone ${used.includes(s) ? 'used' : ''}" style="left:${rvX(s)}px">${s}</div>`).join('') +
-        `<div class="rfrog" style="left:${rvX(frog)}px">🐸</div>` +
+        `<div class="rfrog ${justHopped ? 'hop' : ''} ${deadNow || dead ? 'dead' : ''}" style="left:${rvX(frog)}px; ${justHopped ? `--hop-from:${justHopped - rvX(frog)}px;` : ''}">🐸</div>` +
+        (justHopped && !dead ? `<div class="splash" style="left:${rvX(frog)}px">💧</div>` : '') +
         (dead ? `<div class="rfail" style="left:${rvX(frog)}px">卡死 ✗</div>` : '');
 }
-function rvRender() {
+function rvRender(prevX = 0, deadNow = false) {
     const d = +rvD.value;
     $('#rvDv').textContent = `d = ${d}`;
-    rvScene();
+    rvScene(prevX, deadNow);
     $('#rvNext').disabled = rvSeq.length > 0 && rvI >= rvSeq.length;
     $('#rvReset').disabled = rvI === 0;
     $('#rvS').textContent = rvSeq.length ? `${Math.min(rvI, rvSeq.length)} / ${rvSeq.length}` : '';
@@ -939,10 +960,13 @@ function rvNarr() {
 }
 rvNext.onclick = () => {
     const d = +rvD.value;
-    if (!rvSeq.length || rvSeq.d !== d) { rvSeq = rvPlan(d).seq; rvSeq.d = d; rvI = 0; }
+    let fresh = false;
+    if (!rvSeq.length || rvSeq.d !== d) { rvSeq = rvPlan(d).seq; rvSeq.d = d; rvI = 0; fresh = true; }
+    const prevX = rvI === 0 ? 0 : (rvSeq[rvI - 1].to === '岸' ? rL : (rvSeq[rvI - 1].to === null ? rvSeq[rvI - 1].from : rvSeq[rvI - 1].to));
     if (rvI < rvSeq.length) rvI++;
     $('#rvN').innerHTML = rvNarr();
-    rvRender();
+    const deadNow = rvI > 0 && rvSeq[rvI - 1].to === null;
+    rvRender(fresh && rvI === 1 ? 0 : rvX(prevX), deadNow);
 };
 rvReset.onclick = () => { rvSeq = []; rvI = 0; $('#rvN').innerHTML = rvNarr(); rvRender(); };
 rvD.oninput = () => { rvSeq = []; rvI = 0; $('#rvN').innerHTML = rvNarr(); rvRender(); };
@@ -960,11 +984,17 @@ const acSteps = [
     { sel: [0, 3], bad: [1, 2], cur: 3, last: 8, ans: 2, n: '<b>[5,8]</b>：开始 5 ≥ last(4)，不冲突 → <b style="color:var(--teal)">选！</b>共选 <b>2 个</b>：[1,4] 和 [5,8] ✅' }
 ];
 let acI = 0;
-function acRender() {
+function acRender(animate = false) {
     const st = acSteps[acI];
+    const prev = acI > 0 ? acSteps[acI - 1] : null;
     $('#acRow').innerHTML = acActs.map((a, k) => {
         const cls = st.sel.includes(k) ? 'o' : (st.bad.includes(k) ? 'pk dim' : (k === st.cur ? 'l pk' : ''));
-        return `<div class="bx sm ${cls}"><span class="cap">${a.s},${a.e}</span>${st.sel.includes(k) ? '✓' : st.bad.includes(k) ? '✗' : `${a.s}~${a.e}`}</div>`;
+        let anim = '';
+        if (animate && prev) {
+            if (st.sel.includes(k) && !prev.sel.includes(k)) anim = 'anim bump';       // 刚选中：弹跳
+            else if (st.bad.includes(k) && !prev.bad.includes(k)) anim = 'anim nono';  // 刚拒绝：摇头
+        }
+        return `<div class="bx sm ${cls} ${anim}"><span class="cap">${a.s},${a.e}</span>${st.sel.includes(k) ? '✓' : st.bad.includes(k) ? '✗' : `${a.s}~${a.e}`}</div>`;
     }).join('');
     $('#acLast').textContent = st.last;
     $('#acAns').textContent = st.ans;
@@ -973,7 +1003,7 @@ function acRender() {
     $('#acNext').disabled = acI >= acSteps.length - 1;
     $('#acReset').disabled = acI === 0;
 }
-$('#acNext').onclick = () => { if (acI < acSteps.length - 1) { acI++; acRender(); } };
+$('#acNext').onclick = () => { if (acI < acSteps.length - 1) { acI++; acRender(true); } };
 $('#acReset').onclick = () => { acI = 0; acRender(); };
 acRender();
 
@@ -992,7 +1022,7 @@ let fcI = 0;
 function fcRender() {
     $('#fcLines').innerHTML = fcSteps.slice(0, fcI).map((s, k) =>
         `<div class="fline ${s.sum ? 'base' : s.hot ? 'hot' : ''}">${s.line}${s.sum ? '' : `　<span class="ret">← 记下 ${s.line.match(/\d+/)[0]}</span>`}</div>`
-    ).join('') + (fcI === fcSteps.length ? `<div class="big" style="margin-top:16px">f(12) = 22</div>` : '');
+    ).join('') + (fcI === fcSteps.length ? `<div class="big win" style="margin-top:16px">f(12) = 22</div>` : '');
     $('#fcN').innerHTML = fcI === 0 ? '点「下一步」展开第一层。' : fcSteps[fcI - 1].n;
     $('#fcS').textContent = `${fcI} / ${fcSteps.length}`;
     $('#fcNext').disabled = fcI >= fcSteps.length;
