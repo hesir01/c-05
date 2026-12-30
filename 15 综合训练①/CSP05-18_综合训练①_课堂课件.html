@@ -377,7 +377,7 @@ td b { color: var(--teal); } td .bad { color: var(--coral); font-weight: 700; }
         <div class="code" style="width:1080px; font-size:27px">bool check(long long limit) {
     <span class="line lit">int cnt = 1;</span>                       <span class="cm">// 至少 1 辆</span>
     <span class="line">long long cur = 0;</span>                 <span class="cm">// 当前车已装重量</span>
-    <span class="line frag">for (int i = 0; i &lt; n; i++) {</span>
+    <span class="line frag">for (int i = 1; i &lt;= n; i++) {</span>
     <span class="line frag">    if (cur + a[i] &gt; limit) {  <span class="cm">// 装不下就开新车</span></span>
     <span class="line frag">        cnt++;</span>
     <span class="line frag">        cur = 0;</span>
@@ -399,9 +399,9 @@ td b { color: var(--teal); } td .bad { color: var(--coral); font-weight: 700; }
 <section class="slide" data-note="逐行出现。① 定边界：下界 = 最重行李（不是 0！），上界 = 总重量。③ 二分：闭区间 [l, r]，和第 04 章二分查找同一套写法。让学生说出每行对应口诀哪一步。">
     <h2><span class="no">07</span>第 ①②③ 步合体：二分框架</h2>
     <div class="cols" style="margin-top:34px">
-        <div class="code" style="width:1080px; font-size:26px; line-height:1.55">long long l = *max_element(a, a + n);    <span class="cm">// ②下界：至少装下最重的</span>
+        <div class="code" style="width:1080px; font-size:26px; line-height:1.55">long long l = *max_element(a + 1, a + n + 1);    <span class="cm">// ②下界：至少装下最重的</span>
 long long r = 0;
-for (int i = 0; i &lt; n; i++) {
+for (int i = 1; i &lt;= n; i++) {
     r += a[i];                           <span class="cm">// ②上界：全装一辆车</span>
 }
 long long ans = -1;
@@ -436,7 +436,7 @@ const int MAXN = 100005;
 int n, k; ll a[MAXN];
 bool check(ll limit) {              // 贪心装车：能装就装，装不下开新车
     int cnt = 1; ll sum = 0;
-    for (int i = 0; i &lt; n; ++i) {
+    for (int i = 1; i &lt;= n; ++i) {
         if (sum + a[i] &lt;= limit) sum += a[i];
         else { cnt++; sum = a[i]; if (sum &gt; limit) return false; }
     }
@@ -446,7 +446,7 @@ int main() {
     ios::sync_with_stdio(false); cin.tie(0);
     cin &gt;&gt; n &gt;&gt; k;
     ll l = 0, r = 0, ans = -1;
-    for (int i = 0; i &lt; n; ++i) {
+    for (int i = 1; i &lt;= n; ++i) {
         cin &gt;&gt; a[i]; l = max(l, (ll)a[i]); r += a[i];
     }                                // 下界=最重一件，上界=总重
     while (l &lt;= r) {
@@ -518,11 +518,11 @@ using ll = long long;
 const int MAXN = 100005;
 int n; ll L, x[MAXN];
 bool check(ll d) {
-    ll cur = 0; int i = 0;
+    ll cur = 0; int i = 1;
     while (cur &lt; L) {
         if (cur + d &gt;= L) return true;        // 一步到对岸
         ll nxt = cur;
-        while (i &lt; n &amp;&amp; x[i] &lt;= cur + d) { nxt = x[i]; i++; }  // 跳最远石头
+        while (i &lt;= n &amp;&amp; x[i] &lt;= cur + d) { nxt = x[i]; i++; }  // 跳最远石头
         if (nxt == cur) return false;         // 无石可落 → 卡死
         cur = nxt;
     }
@@ -530,8 +530,8 @@ bool check(ll d) {
 }
 int main() {
     ios::sync_with_stdio(false); cin.tie(0);
-    cin &gt;&gt; n &gt;&gt; L; for (int i = 0; i &lt; n; i++) cin &gt;&gt; x[i];
-    sort(x, x + n);
+    cin &gt;&gt; n &gt;&gt; L; for (int i = 1; i &lt;= n; i++) cin &gt;&gt; x[i];
+    sort(x + 1, x + n + 1);
     ll l = 1, r = L, ans = -1;                // 闭区间 [1, L]
     while (l &lt;= r) {
         ll mid = l + (r - l) / 2;
@@ -550,12 +550,12 @@ int main() {
         <ul class="pts" style="flex:1; font-size:29px">
             <li class="frag"><b class="a">二分对象变了</b>：不是数值，是<b class="a">长度 len</b></li>
             <li class="frag">单调性：时长都 ≥ 1 → <b class="t">段越长和越大</b> ✓</li>
-            <li class="frag">工具：<b class="l">前缀和</b> <span class="mono">pre[i] = a[0..i-1] 之和</span><br><span class="mono" style="color:var(--lav)">段和 = pre[i+len] - pre[i]</span>，O(1) 查询</li>
+            <li class="frag">工具：<b class="l">前缀和</b> <span class="mono">pre[i] = a[1]+…+a[i]（前 i 项之和）</span><br><span class="mono" style="color:var(--lav)">段和 = pre[i] - pre[i-len]</span>，O(1) 查询</li>
             <li class="frag">特判：整段加起来都不够 S → 输出 <b class="c">-1</b></li>
         </ul>
         <div class="code" style="width:820px; font-size:26px">bool check(int len) {
-    <span class="line lit">for (int i = 0; i + len &lt;= n; i++) {</span>
-    <span class="line frag">    if (pre[i + len] - pre[i] &gt;= S) {</span>
+    <span class="line lit">for (int i = len; i &lt;= n; i++) {</span>
+    <span class="line frag">    if (pre[i] - pre[i - len] &gt;= S) {</span>
     <span class="line frag">        return true;</span>
     <span class="line frag">    }</span>
     <span class="line frag">}</span>
@@ -567,7 +567,7 @@ int main() {
 </section>
 
 <!-- ═══════════ 15 P6 代码 ═══════════ -->
-<section class="slide" data-note="强调三处：pre[i+1]=pre[i]+a[i] 的 O(1) 段和、total<S 特判 -1、二分的是段长 len∈[1,n] 而非某个值。">
+<section class="slide" data-note="强调三处：pre[i]=pre[i-1]+a[i]（第 i 个位置存前 i 项之和）、pre[n]<S 特判 -1、二分的是段长 len∈[1,n] 而非某个值。">
     <h2><span class="no">14</span>P6 最短加工段 参考代码</h2>
     <p class="sub">S0508P6_小杨的最短加工段.cpp —— 前缀和 + 二分段长</p>
     <div class="code" style="width:100%; font-size:19px; line-height:1.28; margin-top:16px">#include &lt;bits/stdc++.h&gt;
@@ -576,18 +576,18 @@ using ll = long long;
 const int MAXN = 100005;
 int n; ll S, a[MAXN], pre[MAXN];
 bool check(int len) {
-    for (int i = 0; i + len &lt;= n; i++) {
-        if (pre[i + len] - pre[i] &gt;= S) return true;
+    for (int i = len; i &lt;= n; i++) {
+        if (pre[i] - pre[i - len] &gt;= S) return true;
     }
     return false;
 }
 int main() {
     ios::sync_with_stdio(false); cin.tie(0);
-    cin &gt;&gt; n &gt;&gt; S; ll total = 0;
-    for (int i = 0; i &lt; n; i++) {
-        cin &gt;&gt; a[i]; total += a[i]; pre[i + 1] = pre[i] + a[i];
+    cin &gt;&gt; n &gt;&gt; S;
+    for (int i = 1; i &lt;= n; i++) {
+        cin &gt;&gt; a[i]; pre[i] = pre[i - 1] + a[i];
     }
-    if (total &lt; S) { cout &lt;&lt; -1 &lt;&lt; '\n'; return 0; }
+    if (pre[n] &lt; S) { cout &lt;&lt; -1 &lt;&lt; '\n'; return 0; }
     int l = 1, r = n, ans = -1;               // 二分段长 [1, n]
     while (l &lt;= r) {
         int mid = l + (r - l) / 2;
@@ -651,9 +651,9 @@ bool cmp(const Act &amp;x, const Act &amp;y) {
 <span class="line lit">    return x.e != y.e ? x.e &lt; y.e : x.s &lt; y.s;</span>
 }                                <span class="cm">// 按结束时间；相同则开始早在前</span>
 
-sort(a, a + n, cmp);
+sort(a + 1, a + n + 1, cmp);
 long long last = -1, ans = 0;    <span class="cm">// 初始比谁都小</span>
-for (int i = 0; i &lt; n; i++) {
+for (int i = 1; i &lt;= n; i++) {
 <span class="line frag">    if (a[i].s &gt;= last) {  <span class="cm">// 不冲突就选（相等也算！）</span></span>
 <span class="line frag">        ans++;</span>
 <span class="line frag">        last = a[i].e;</span>
@@ -685,10 +685,10 @@ bool cmp(const Act&amp; x, const Act&amp; y) {
 int main() {
     ios::sync_with_stdio(false); cin.tie(0);
     cin &gt;&gt; n;
-    for (int i = 0; i &lt; n; ++i) cin &gt;&gt; a[i].s &gt;&gt; a[i].e;
-    sort(a, a + n, cmp);
+    for (int i = 1; i &lt;= n; ++i) cin &gt;&gt; a[i].s &gt;&gt; a[i].e;
+    sort(a + 1, a + n + 1, cmp);
     int ans = 0; ll last = -1;       // 上一个选中活动的结束时刻
-    for (int i = 0; i &lt; n; ++i) {
+    for (int i = 1; i &lt;= n; ++i) {
         if (a[i].s &gt;= last) {        // 相等也算相容
             ans++; last = a[i].e;
         }
@@ -747,10 +747,10 @@ bool cmp(const Seg&amp; x, const Seg&amp; y) { return x.r &lt; y.r; }  // 按右
 int main() {
     ios::sync_with_stdio(false); cin.tie(0);
     cin &gt;&gt; n;
-    for (int i = 0; i &lt; n; i++) cin &gt;&gt; a[i].l &gt;&gt; a[i].r;
-    sort(a, a + n, cmp);
+    for (int i = 1; i &lt;= n; i++) cin &gt;&gt; a[i].l &gt;&gt; a[i].r;
+    sort(a + 1, a + n + 1, cmp);
     int ans = 0; ll pos = -1;                 // 已放最后一个点的位置
-    for (int i = 0; i &lt; n; i++) {
+    for (int i = 1; i &lt;= n; i++) {
         if (pos &lt; a[i].l) {                   // 没被覆盖就放新点
             ans++; pos = a[i].r;              // 放在右端点
         }
@@ -841,10 +841,10 @@ bool cmp(const string&amp; x, const string&amp; y) {
 int main() {
     ios::sync_with_stdio(false); cin.tie(0);
     int n; cin &gt;&gt; n;
-    for (int i = 0; i &lt; n; i++) cin &gt;&gt; s[i];
-    sort(s, s + n, cmp);
+    for (int i = 1; i &lt;= n; i++) cin &gt;&gt; s[i];
+    sort(s + 1, s + n + 1, cmp);
     string ans;
-    for (int i = 0; i &lt; n; i++) ans += s[i];
+    for (int i = 1; i &lt;= n; i++) ans += s[i];
     cout &lt;&lt; ans &lt;&lt; '\n';
     return 0;
 }</div>

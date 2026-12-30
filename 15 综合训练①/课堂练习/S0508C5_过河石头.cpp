@@ -7,7 +7,7 @@
 //    若连最近的石头都超过 cur+d 且对岸也超不过，则无法过河，返回 false。
 //    技巧：把对岸 L 当作最后一块"石头"，排序后用贪心每次跳到能到达的最远位置。
 // 4. 二分范围：最少 1，最多 L（一步从 0 跳到 L）。最后输出最小可行 d。
-// 5. 坐标与 L 可达 1e9，但只是坐标比较，int 足够；为稳妥用 long long。
+// 5. 坐标与 L 可达 1e9，但只是坐标比较，int 足够；为稳妥用 long long；数组下标从 1 开始。
 
 #include <bits/stdc++.h>
 using namespace std;
@@ -17,16 +17,16 @@ const int MAXN = 100005;
 
 int n;
 ll L;
-ll x[MAXN];   // 石头位置，外加对岸 L
+ll x[MAXN];   // 石头位置 x[1..n]（升序），对岸 L 单独比较
 
 // 检查：单次最多跳 d 米能否过河
 bool check(ll d) {
     ll cur = 0;          // 当前所在位置
-    int i = 0;
+    int i = 1;
     while (cur < L) {
         // 找到能跳到的最远位置：在 cur+1 .. cur+d 之间选最大的石头，或对岸 L
         ll nxt = cur;    // 下一步能到达的最远位置
-        while (i < n && x[i] <= cur + d) {
+        while (i <= n && x[i] <= cur + d) {
             nxt = x[i];  // 取石头中不超过 cur+d 的最远者
             i++;
         }
@@ -48,10 +48,10 @@ int main() {
     ios::sync_with_stdio(false);
     cin.tie(0);
     cin >> n >> L;
-    for (int i = 0; i < n; ++i) {
+    for (int i = 1; i <= n; ++i) {
         cin >> x[i];
     }
-    sort(x, x + n);   // 石头位置升序（题目保证互不相同，但排序更稳妥）
+    sort(x + 1, x + n + 1);   // 石头位置升序（题目保证互不相同，但排序更稳妥）
     ll l = 1, r = L;      // 二分跳跃距离，闭区间 [l, r]
     ll ans = -1;
     while (l <= r) {

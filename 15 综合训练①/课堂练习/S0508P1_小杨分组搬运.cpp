@@ -4,7 +4,7 @@
 // 3. 二分 x：对每个候选 x，用贪心从左到右装车——能装就继续装，装不下（加上当前件会超 x）就开下一辆车。
 //    统计需要的车辆数 cnt，若 cnt <= k 说明 x 可行，否则不可行。
 // 4. 找到最小的可行 x 即为答案（最大载量的最小值）。
-// 5. 重量可能很大，用 long long 防溢出。
+// 5. 重量可能很大，用 long long 防溢出；数组下标统一从 1 开始。
 
 #include <bits/stdc++.h>
 using namespace std;
@@ -12,13 +12,13 @@ using namespace std;
 typedef long long ll;
 const int MAXN = 100005;
 int n, k;
-ll a[MAXN];
+ll a[MAXN];   // a[1..n]
 
 // 检查：最大载量限制为 limit 时，是否能在 k 辆车内装完
 bool check(ll limit) {
     int cnt = 1;          // 当前已用车辆数，至少 1 辆
     ll sum = 0;           // 当前这辆车已装的累计重量
-    for (int i = 0; i < n; ++i) {
+    for (int i = 1; i <= n; ++i) {
         if (sum + a[i] <= limit) {
             sum += a[i];  // 还能装下，继续装
         } else {
@@ -35,7 +35,7 @@ int main() {
     cin.tie(0);
     cin >> n >> k;
     ll l = 0, r = 0, ans = -1;
-    for (int i = 0; i < n; ++i) {
+    for (int i = 1; i <= n; ++i) {
         cin >> a[i];
         l = max(l, (ll)a[i]);    // 下界：最重的一件
         r += a[i];               // 上界：全部重量之和
