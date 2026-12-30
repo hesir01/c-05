@@ -39,14 +39,16 @@ int main() {
         return 0;
     }
     int left = 1, right = n;
-    while (left < right) {
+    int ans = -1;
+    while (left <= right) {          // 闭区间 [left, right]
         int mid = left + (right - left) / 2;
         if (check(mid)) {
-            right = mid;      // 长度 mid 可行，尝试更短
+            ans = mid;        // mid 可行，记录答案，尝试更小
+            right = mid - 1;
         } else {
-            left = mid + 1;   // 长度 mid 不够，需要更长
+            left = mid + 1;   // mid 不可行，需要更大
         }
     }
-    cout << left << "\n";
+    cout << ans << "\n";
     return 0;
 }

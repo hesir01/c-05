@@ -53,14 +53,16 @@ int main() {
     }
     sort(x, x + n);   // 石头位置升序（题目保证互不相同，但排序更稳妥）
     ll left = 1, right = L;
-    while (left < right) {
+    ll ans = -1;
+    while (left <= right) {          // 闭区间 [left, right]
         ll mid = left + (right - left) / 2;
         if (check(mid)) {
-            right = mid;      // mid 能过河，尝试更小
+            ans = mid;        // mid 可行，记录答案，尝试更小
+            right = mid - 1;
         } else {
-            left = mid + 1;   // mid 不能过河，需要更大
+            left = mid + 1;   // mid 不可行，需要更大
         }
     }
-    cout << left << "\n";
+    cout << ans << "\n";
     return 0;
 }
