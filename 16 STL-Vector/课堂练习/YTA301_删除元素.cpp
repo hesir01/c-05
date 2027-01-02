@@ -1,7 +1,9 @@
-// 思路：vector 存数组，跳过第 x 个位置后输出
-// 1. 三行输入：n、n 个整数、要删除的位置 x；下标统一从 1 开始，a[1..n]。
-// 2. 遍历 a[1..n]，跳过 i == x 的那个元素，其余按原顺序输出。
-// 3. 用 first 标记是否为第一个输出的元素，保证元素间一个空格、行末无多余空格。
+// 思路：用 vector 的 erase 删除指定位置的元素
+// 1. 三行输入：n、n 个整数、要删除的位置 x；下标从 1 开始，a[1..n]，a[0] 占位。
+// 2. 因为 a[0] 占位，数组元素 a[x] 对应的迭代器是 a.begin() + x，
+//    调用 erase(a.begin() + x) 即可把第 x 个位置的元素删掉，后面的元素自动前移。
+// 3. 删除后 vector 长度变为 n，直接输出 a[1..n-1]，元素间一个空格。
+// 4. 用容器自带 erase，不必手动搬移数组元素。
 
 #include <bits/stdc++.h>
 using namespace std;
@@ -17,17 +19,9 @@ int main() {
     }
     int x;
     cin >> x;                      // 要删除的第 x 个位置
-    bool first = true;
-    for (int i = 1; i <= n; ++i) {
-        if (i == x) {
-            continue;              // 跳过被删元素
-        }
-        if (!first) {
-            cout << " ";
-        }
-        cout << a[i];
-        first = false;
+    a.erase(a.begin() + x);        // 删除 a[x]，对应 begin() + x（下标 0 占位）
+    for (int i = 1; i < (int)a.size(); ++i) {
+        cout << a[i] << (i + 1 < (int)a.size() ? " " : "\n");
     }
-    cout << "\n";
     return 0;
 }
